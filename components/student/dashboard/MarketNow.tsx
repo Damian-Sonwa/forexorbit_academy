@@ -24,7 +24,7 @@ export default function MarketNow() {
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="market-now-title" className="lx-kicker">Market now</h2>
         <p className="lx-num text-sm text-ink-subtle">
-          <span className="lx-serif text-2xl leading-none text-ink">{snap ? utcTime(snap.at) : '--:--'}</span> UTC
+          <span className="lx-serif text-xl leading-none text-ink">{snap ? utcTime(snap.at) : '--:--'}</span> UTC
         </p>
       </div>
       <p className="mt-3 text-sm leading-relaxed text-ink-muted" aria-live="polite">{snap ? sessionHeadline(snap) : 'Reading your clock…'}</p>

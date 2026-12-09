@@ -87,7 +87,7 @@ function CatalogEntry({
       </Link>
       <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
         <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-[var(--fo-text-subtle)]">{meta}</p>
-        <h3 className="lx-serif mt-2 text-2xl leading-tight">
+        <h3 className="lx-serif mt-2 text-xl leading-snug">
           <Link href={courseHref} className="hover:text-[var(--fo-brand-strong)]">{course.title}</Link>
         </h3>
         {description ? <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--fo-text-muted)]">{description}</p> : null}
@@ -284,7 +284,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20">
             <div>
               <p className="lx-kicker lx-enter">ForexOrbit Academy · Forex education</p>
-              <h1 className="lx-serif lx-enter mt-6 text-[3.25rem] leading-[0.95] sm:text-7xl xl:text-[5.75rem]" style={{ ['--d' as string]: '0.08s' }}>
+              <h1 className="lx-serif lx-enter mt-6 text-[2.5rem] leading-[1.08] sm:text-5xl xl:text-[3.75rem]" style={{ ['--d' as string]: '0.08s' }}>
                 Learn the market <em className="text-[var(--fo-brand-strong)]">before</em> you trade it.
               </h1>
               <p className="lx-enter mt-7 max-w-xl text-lg leading-relaxed text-[var(--fo-text-muted)]" style={{ ['--d' as string]: '0.16s' }}>
@@ -316,7 +316,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             <div className="lx-reveal grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
               <div>
                 <p className="lx-kicker">The method</p>
-                <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">
+                <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">
                   Four steps, <em className="text-[var(--fo-brand-strong)]">each a higher high.</em>
                 </h2>
               </div>
@@ -335,7 +335,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="lx-reveal mb-12 max-w-3xl">
               <p className="lx-kicker">The lab</p>
-              <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">Two minutes of the thinking we teach.</h2>
+              <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">Two minutes of the thinking we teach.</h2>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--fo-text-muted)]">
                 Size a trade from its stop, then read what a single candle is telling you. Both come from the first courses.
               </p>
@@ -351,7 +351,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           <div className="mx-auto grid max-w-7xl items-center gap-16 px-4 sm:px-6 lg:grid-cols-2">
             <div className="lx-reveal">
               <p className="lx-kicker">Practice, then feedback</p>
-              <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">
+              <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">
                 Make the mistakes <em className="text-[var(--fo-brand-strong)]">here,</em> where they cost nothing.
               </h2>
               <p className="mt-6 max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)]">
@@ -387,7 +387,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             <div className="lx-reveal flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl">
                 <p className="lx-kicker">The courses</p>
-                <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">Start where you are.</h2>
+                <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">Start where you are.</h2>
                 <p className="mt-5 text-lg leading-relaxed text-[var(--fo-text-muted)]">Enrol for free and open the preview lessons. Unlock a whole course when you are ready for all of it.</p>
               </div>
               {initialCourses.length > 0 && (
@@ -395,7 +395,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
                   {levels.map(([label, n]) => (
                     <div key={label} className="flex flex-col-reverse">
                       <dt className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fo-text-subtle)]">{label}</dt>
-                      <dd className="lx-serif text-5xl leading-none">{n}</dd>
+                      <dd className="lx-serif text-4xl leading-none">{n}</dd>
                     </div>
                   ))}
                 </dl>
@@ -461,7 +461,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           <section className="py-24">
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
               <p className="lx-kicker">Instructors</p>
-              <h2 className="lx-serif mt-4 text-5xl leading-[1]">People who teach the chart.</h2>
+              <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">People who teach the chart.</h2>
               <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {instructors.map((instructor) => (
                   <article key={instructor._id || instructor.id || instructor.name} className="lx-card lx-reveal flex gap-5 p-6">
@@ -497,7 +497,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             <div className="lx-card lx-reveal overflow-hidden">
               <div className="p-7 sm:p-10">
                 <p className="lx-kicker">Study anywhere</p>
-                <h2 className="lx-serif mt-4 text-4xl leading-[1.05] sm:text-5xl">The lesson, the desk and the room, on every screen.</h2>
+                <h2 className="lx-serif mt-4 text-[1.75rem] leading-[1.2] sm:text-[2.25rem]">The lesson, the desk and the room, on every screen.</h2>
                 <p className="mt-4 max-w-lg text-[var(--fo-text-muted)]">
                   Phone, laptop or the hour between other work. Install it to your home screen; your next lesson is always the one you have not finished.
                 </p>
@@ -507,7 +507,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
 
             <div className="lx-panel lx-reveal flex flex-col p-7 sm:p-10">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffb27a]">Start free</p>
-              <h2 className="lx-serif mt-4 text-4xl leading-[1.05] sm:text-5xl">Pay per course, once. Everything else is free.</h2>
+              <h2 className="lx-serif mt-4 text-[1.75rem] leading-[1.2] sm:text-[2.25rem]">Pay per course, once. Everything else is free.</h2>
               <ul className="mt-8 space-y-3.5 text-[0.9375rem]">
                 {FREE.map((item) => (
                   <li key={item} className="flex items-start gap-3">
@@ -528,7 +528,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
             <div className="lx-reveal">
               <p className="lx-kicker">Questions</p>
-              <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">Before you start.</h2>
+              <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">Before you start.</h2>
               <p className="mt-5 max-w-sm text-[var(--fo-text-muted)]">
                 Anything else? The <Link href="/help" className="font-semibold text-[var(--fo-brand-strong)] underline-offset-4 hover:underline">help centre</Link> answers account, lesson and payment questions.
               </p>
@@ -556,7 +556,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[46rem] w-[46rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.05]" />
             <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
             <div className="relative">
-              <h2 className="lx-serif mx-auto max-w-3xl text-5xl leading-[1] sm:text-7xl">
+              <h2 className="lx-serif mx-auto max-w-3xl text-[2.25rem] leading-[1.12] sm:text-5xl">
                 Be early to the next lesson, <em className="text-[#ffb27a]">not the next rumour.</em>
               </h2>
               <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed lx-panel-muted">

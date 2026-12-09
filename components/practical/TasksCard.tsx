@@ -19,7 +19,7 @@ export default function PracticalTasksCard() {
   return (
     <section className="lx-card p-5" aria-labelledby="overview-practical" data-testid="practical-card-overview">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="overview-practical" className="lx-serif text-[1.625rem] leading-none text-ink">Practical tasks</h2>
+        <h2 id="overview-practical" className="lx-serif text-xl leading-none text-ink">Practical tasks</h2>
         <ClipboardCheck className="h-5 w-5 text-primary-500" aria-hidden />
       </div>
       <p className="mt-2 text-sm text-ink-muted"><span className="font-semibold text-ink num">{data.counts.todo}</span> to do · <span className="num">{data.counts.waiting}</span> awaiting a grade{data.summary.averagePercent ? ` · average ${data.summary.averagePercent}%` : ''}</p>

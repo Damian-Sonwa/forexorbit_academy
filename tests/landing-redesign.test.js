@@ -128,12 +128,16 @@ test('page: the new styles are scoped and the display face is loaded once', () =
   for (const line of selectors) assert.match(line.trim(), /^\.lx/, line);
   assert.match(css, /prefers-reduced-motion: no-preference/);
   assert.match(read('pages/_app.tsx'), /import '@\/styles\/landing\.css';/);
-  // Owner's choice (December 2026): the serif for headings, a monospace only for the glossary and
-  // method labels; the condensed display face was tried and removed.
+  // Owner's choice (December 2026): an education app reads in plain, reading-friendly faces.
+  // Headings use Poppins and labels Inter, the fonts the whole app already loads; the decorative
+  // serif, condensed display face and monospace were tried and removed.
   const doc = read('pages/_document.tsx');
-  assert.match(doc, /family=Instrument\+Serif/);
-  assert.match(doc, /family=IBM\+Plex\+Mono/);
-  assert.doesNotMatch(doc, /Big\+Shoulders/);
+  assert.match(doc, /family=Inter:/);
+  assert.match(doc, /family=Poppins:/);
+  for (const gone of ['Instrument+Serif', 'IBM+Plex+Mono', 'Big+Shoulders']) assert.ok(!doc.includes(gone), gone);
+  assert.match(css, /--lx-serif: 'Poppins', 'Inter', system-ui, sans-serif;/);
+  assert.match(css, /--lx-mono: 'Inter', system-ui, sans-serif;/);
+  assert.match(css, /\.lx em,\s*\.lx-dash em \{\s*font-style: normal;/, 'no decorative italics in headings');
   assert.doesNotMatch(read('pages/index.tsx'), /landing-shell/, 'the light-theme overrides for old pages do not apply here');
 });
 

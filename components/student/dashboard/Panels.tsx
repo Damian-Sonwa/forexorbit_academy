@@ -111,7 +111,7 @@ export function WelcomeHero({ data, fallbackName, levelChip }: { data: StudentDa
         <div className="flex flex-col justify-between gap-7">
           <div>
             <p className="lx-kicker">Learning home</p>
-            <h1 id="welcome-title" className="lx-serif mt-4 text-[2.75rem] leading-[0.98] text-ink sm:text-6xl" data-testid="welcome-name">
+            <h1 id="welcome-title" className="lx-serif mt-4 text-[2rem] leading-[1.12] text-ink sm:text-[2.75rem]" data-testid="welcome-name">
               {started ? 'Welcome back' : 'Welcome'}{name ? `, ${name}` : ''}
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-ink-muted sm:text-lg" data-testid="learning-status">{learningStatus(o)}</p>
@@ -146,7 +146,7 @@ export function ContinueCard({ data }: { data: StudentDashboard }) {
     return (
       <div className="lx-panel flex flex-col justify-center p-6 sm:p-7" data-testid="continue-empty">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ffb27a]">{data.overview.enrolled ? 'Continue learning' : 'Where to begin'}</p>
-        <h2 className="lx-serif mt-3 text-3xl leading-[1.05] text-ink">
+        <h2 className="lx-serif mt-3 text-2xl leading-[1.2] text-ink">
           {data.overview.enrolled === 0 ? 'Choose a course, then open its first lesson' : allDone ? 'You have finished the lessons in your courses' : 'Nothing to resume right now'}
         </h2>
         <p className="mt-2 text-sm text-ink-muted">
@@ -164,7 +164,7 @@ export function ContinueCard({ data }: { data: StudentDashboard }) {
       <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffb27a]">Continue · {txt(c.courseTitle)}</p>
-          <h2 className="lx-serif mt-2 text-[1.75rem] leading-[1.08] text-ink">{txt(c.lessonTitle) || 'Unlock the course to continue'}</h2>
+          <h2 className="lx-serif mt-2 text-xl leading-snug text-ink">{txt(c.lessonTitle) || 'Unlock the course to continue'}</h2>
         </div>
         <div className="mt-5 flex items-center gap-4">
           <OrbitProgress value={c.percent} size={56} label={`${txt(c.courseTitle)} progress`} />
@@ -225,7 +225,7 @@ export function MyCourses({ courses }: { courses: CourseCard[] }) {
           </div>
           <div className="flex flex-1 flex-col p-5">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="lx-serif text-[1.5rem] leading-[1.1] text-ink">{txt(c.title)}</h3>
+              <h3 className="lx-serif text-lg leading-snug text-ink">{txt(c.title)}</h3>
               <span className={`chip shrink-0 ${c.status === 'completed' ? 'chip-up' : c.status === 'in_progress' ? 'chip-brand' : ''}`}>{COURSE_STATUS[c.status]}</span>
             </div>
             <p className="mt-1 text-xs capitalize text-ink-subtle">{[c.difficulty, c.category].filter(Boolean).join(' · ')}{c.archived ? ' · archived' : ''}</p>
@@ -329,7 +329,7 @@ export function RecentScores({ a }: { a: AssessmentPerformance }) {
               <p className="truncate text-sm font-medium text-ink">{txt(r.lessonTitle) || 'Lesson quiz'}</p>
               <p className="truncate text-xs text-ink-subtle">{txt(r.courseTitle) || 'Course'}{r.attemptNumber ? ` · attempt ${r.attemptNumber}` : ''} · {relativeTime(r.finishedAt)}</p>
             </div>
-            <span className="lx-serif text-2xl leading-none text-ink num">{r.percent}%</span>
+            <span className="lx-serif text-xl leading-none text-ink num">{r.percent}%</span>
             {r.passed !== null && <span className={`chip ${r.passed ? 'chip-up' : 'chip-down'}`}>{r.passed ? 'Passed' : 'Not passed'}</span>}
             {r.href && <Link href={r.href} className="btn btn-ghost btn-sm">Review</Link>}
           </li>
@@ -353,7 +353,7 @@ export function Recommendations({ items: all, limit, exclude = [] }: { items: Re
     <ol className="lx-card divide-y divide-[var(--fo-line)] overflow-hidden" data-testid="recommendations">
       {items.map((r, i) => (
         <li key={r.id} className="group flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-5">
-          <span className="lx-serif w-8 shrink-0 text-[2rem] leading-none text-[var(--fo-brand-strong)] num" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+          <span className="lx-serif w-8 shrink-0 text-2xl leading-none text-[var(--fo-brand-strong)] num" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
           <div className="min-w-0 flex-1">
             <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-ink-subtle">{KIND_LABEL[r.kind]}</p>
             <p className="mt-0.5 text-[0.9375rem] font-semibold text-ink">{txt(r.title)}</p>
@@ -438,7 +438,7 @@ export function PracticeSnapshot({ trading, onOpen }: { trading: StudentDashboar
   return (
     <section className="lx-panel p-5 sm:p-6" aria-labelledby="practice-snapshot" data-testid="practice-snapshot">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="practice-snapshot" className="lx-serif text-[1.625rem] leading-none text-ink">Practice desk</h2>
+        <h2 id="practice-snapshot" className="lx-serif text-xl leading-none text-ink">Practice desk</h2>
         <span className="rounded-full bg-[#3cc48f]/15 px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#7fe0b6]">Simulated</span>
       </div>
       {!trading.hasAccount && p.closedTrades === 0 ? (
@@ -449,9 +449,9 @@ export function PracticeSnapshot({ trading, onOpen }: { trading: StudentDashboar
       ) : (
         <>
           <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-[var(--fo-line)]">
-            <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Balance</dt><dd className="lx-serif mt-1 text-2xl leading-none text-ink num" data-testid="snapshot-balance">{o ? o.account.balance : '-'}</dd></div>
-            <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Closed trades</dt><dd className="lx-serif mt-1 text-2xl leading-none text-ink num">{p.closedTrades}</dd></div>
-            <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Win rate</dt><dd className="lx-serif mt-1 text-2xl leading-none text-ink num">{p.winRate === null ? '-' : `${p.winRate}%`}</dd></div>
+            <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Balance</dt><dd className="lx-serif mt-1 text-xl leading-none text-ink num" data-testid="snapshot-balance">{o ? o.account.balance : '-'}</dd></div>
+            <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Closed trades</dt><dd className="lx-serif mt-1 text-xl leading-none text-ink num">{p.closedTrades}</dd></div>
+            <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Win rate</dt><dd className="lx-serif mt-1 text-xl leading-none text-ink num">{p.winRate === null ? '-' : `${p.winRate}%`}</dd></div>
             <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Net realised</dt><dd className={`lx-serif mt-1 text-2xl leading-none num ${tone(p.netRealized)}`}>{p.netRealized}</dd></div>
           </dl>
           {onOpen && <button type="button" onClick={onOpen} className="lx-btn lx-btn-sm mt-4 w-full border border-[var(--fo-line-strong)] text-ink hover:bg-white/5" data-testid="practice-snapshot-open">View practice analytics →</button>}

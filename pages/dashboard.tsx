@@ -162,7 +162,7 @@ export default function Dashboard() {
     return shell(
       <div data-testid="dashboard-loading">
         <p className="lx-kicker mb-3">Learning home</p>
-        <h1 className="lx-serif text-[2.75rem] leading-[0.98] text-ink sm:text-6xl">{firstName ? `Welcome back, ${firstName}` : 'Welcome back'}</h1>
+        <h1 className="lx-serif text-[2rem] leading-[1.12] text-ink sm:text-[2.75rem]">{firstName ? `Welcome back, ${firstName}` : 'Welcome back'}</h1>
         <div className="mt-8 space-y-8">
           <LoadingStatus label="Loading your dashboard" />
           <MetricSkeleton count={4} />
@@ -176,7 +176,7 @@ export default function Dashboard() {
     return shell(
       <div className="lx-card p-6 sm:p-10" data-testid="dashboard-error">
         <p className="lx-kicker">Learning home</p>
-        <h1 className="lx-serif mt-4 text-4xl leading-[1.02] text-ink sm:text-5xl">Progress could not be loaded</h1>
+        <h1 className="lx-serif mt-4 text-[1.75rem] leading-[1.2] text-ink sm:text-4xl">Progress could not be loaded</h1>
         <p className="page-lede">{error || 'Your dashboard is unavailable right now.'} Your enrollments and results are unchanged. Try again before treating this as an empty record.</p>
         <button type="button" onClick={() => void refetch()} className="lx-btn lx-btn-primary mt-6">Try again</button>
       </div>

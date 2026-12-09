@@ -8,9 +8,11 @@
 
 .lx,
 .lx-dash {
-  --lx-serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  /* Terminal monospace for the glossary ticker's terms and the method's step labels. */
-  --lx-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Reading-friendly faces (an education app): headings in Poppins, the app's heading font, and
+     labels in Inter, its body font. Both are already loaded for every page. The class names
+     .lx-serif and .lx-mono are kept for continuity. */
+  --lx-serif: 'Poppins', 'Inter', system-ui, sans-serif;
+  --lx-mono: 'Inter', system-ui, sans-serif;
   --lx-panel-top: #13161d;
   --lx-panel-bottom: #0a0c10;
   --lx-panel-line: rgba(255, 240, 222, 0.08);
@@ -28,11 +30,17 @@
 
 .lx-serif {
   font-family: var(--lx-serif);
-  font-weight: 400;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+/* Emphasis in headings is colour only, never a decorative italic. */
+.lx em,
+.lx-dash em {
+  font-style: normal;
 }
 .lx-mono {
   font-family: var(--lx-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .lx-kicker {
@@ -213,12 +221,12 @@
 .lx-dash .section-title,
 .lx-dash .page-title {
   font-family: var(--lx-serif);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .lx-dash .section-title {
-  font-size: clamp(1.875rem, 1.5rem + 1vw, 2.375rem);
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
 }
 .lx-dash .metric-grid {
   border-radius: 1.5rem;
@@ -229,10 +237,10 @@
 }
 .lx-dash .metric-value {
   font-family: var(--lx-serif);
-  font-weight: 400;
-  font-size: 2.25rem;
-  line-height: 1;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   margin-top: 0.5rem;
 }
 .lx-dash .readout-label {
@@ -245,9 +253,9 @@
 }
 .lx-dash .empty-state > p:first-child {
   font-family: var(--lx-serif);
-  font-weight: 400;
-  font-size: 1.5rem;
-  line-height: 1.15;
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.3;
 }
 .lx-dash .disclosure {
   border-radius: 1.25rem;

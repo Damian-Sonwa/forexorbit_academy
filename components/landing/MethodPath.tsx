@@ -56,7 +56,7 @@ export default function MethodPath({ steps }: { steps: MethodStep[] }) {
           <li key={s.n} className="relative pb-10 last:pb-0 lg:border-t lg:border-[var(--fo-line)] lg:px-6 lg:pb-0 lg:pt-7">
             <span aria-hidden className="absolute -left-[1.84rem] top-1.5 h-3 w-3 rounded-full border-2 border-[var(--fo-brand)] bg-[var(--fo-bg)] lg:hidden" />
             <span className="lx-mono text-xs font-medium tracking-[0.12em] text-[var(--fo-brand-strong)]">STEP {s.n}</span>
-            <h3 className="lx-serif mt-2 text-[2rem] leading-[1.02]">{s.title}</h3>
+            <h3 className="lx-serif mt-2 text-xl leading-snug">{s.title}</h3>
             <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--fo-text-muted)]">{s.text}</p>
           </li>
         ))}

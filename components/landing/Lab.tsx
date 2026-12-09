@@ -107,7 +107,7 @@ function SizePosition() {
           </p>
         ) : (
           <>
-            <p className="lx-num lx-serif mt-2 text-6xl leading-none sm:text-7xl">
+            <p className="lx-num lx-serif mt-2 text-5xl leading-none sm:text-6xl">
               {result.lots.toFixed(2)}
               <span className="ml-2 align-middle font-sans text-base font-semibold lx-panel-muted">lots</span>
             </p>
@@ -192,7 +192,7 @@ function ReadCandle() {
             </button>
           ))}
         </div>
-        <h3 className="lx-serif mt-6 text-3xl leading-tight sm:text-4xl" aria-live="polite">{reading.name}</h3>
+        <h3 className="lx-serif mt-6 text-2xl leading-snug sm:text-[1.75rem]" aria-live="polite">{reading.name}</h3>
         <p className="mt-3 max-w-lg text-base leading-relaxed text-[var(--fo-text-muted)]">{reading.text}</p>
         <div className="mt-7">
           <div className="flex items-baseline justify-between">
