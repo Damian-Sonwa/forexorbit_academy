@@ -19,6 +19,7 @@ const h = React.createElement;
 const html = (el) => renderToStaticMarkup(el);
 
 const stubs = {
+  '@/components/landing/HeroContours': () => null, // decorative hero artwork
   'next/link': ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children),
   'next/router': { useRouter: () => ({ pathname: '/instructor/grading', query: {}, isReady: true, push: async () => true, replace: async () => true }) },
   '@/components/ui/OrbitProgress': () => null,

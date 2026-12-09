@@ -22,6 +22,7 @@ const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const NOW = new Date('2026-11-21T10:00:00Z');
 
 const stubs = {
+  '@/components/landing/HeroContours': () => null, // decorative hero artwork
   'next/link': ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children),
   '@/components/ui/OrbitProgress': ({ value, label }) => React.createElement('span', { 'data-orbit': value, 'aria-label': label }),
   '@/components/CourseCover': ({ course }) => React.createElement('img', { alt: course.title || '' }),
@@ -220,8 +221,8 @@ test('charts plot server data only; fetching parts call the student endpoints', 
   const live = read('components/student/dashboard/Live.tsx');
   assert.match(live, /\/student\/analytics\/learning\?range=\$\{next\}/);
   assert.match(live, /\/student\/analytics\/activity\?page=\$\{page \+ 1\}&limit=10/);
-  assert.match(live, /apiClient\.put\('\/notifications', \{ notificationId: id \}\)/, 'existing notification read state');
-  assert.match(live, /'\/notifications\?limit=5'/);
+  // Notifications are in the header bell only; the dashboard no longer repeats them.
+  assert.doesNotMatch(live, /\/notifications/);
 });
 
 // ---------------------------------------------------------------------------
@@ -263,7 +264,8 @@ test('overview: short lists, no duplicate Continue, secondary items in disclosur
   const page = read('pages/dashboard.tsx');
   assert.match(page, /const OVERVIEW_LIMITS = \{ recommendations: 3, upcoming: 3, activity: 4 \};/);
   assert.match(page, /exclude=\{data\.continue \? \['resume', 'unlock'\] : \[\]\}/);
-  for (const id of ['more-activity', 'notifications-disclosure', 'reminders-disclosure', 'milestones-disclosure', 'recent-results-disclosure', 'score-trend-disclosure']) assert.ok(page.includes(`testId="${id}"`), id);
+  assert.ok(!page.includes('notifications-disclosure') && !page.includes('NotificationsPanel'), 'notifications are in the header bell, not repeated on the dashboard');
+  for (const id of ['more-activity', 'reminders-disclosure', 'milestones-disclosure', 'recent-results-disclosure', 'score-trend-disclosure']) assert.ok(page.includes(`testId="${id}"`), id);
   const overview = page.slice(page.indexOf("{tab === 'overview'"), page.indexOf("{tab === 'learning'"));
   for (const heavy of ['MyCourses', 'LearningActivity', 'Milestones items', 'PracticePanel', 'AssessmentSummary']) assert.ok(!overview.includes(heavy), `${heavy} is not on the overview`);
 });

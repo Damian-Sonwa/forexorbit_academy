@@ -1,6 +1,6 @@
 /**
- * The stateful dashboard parts (Phase 11): the learning range switcher, the activity feed's "load
- * more", and the latest notifications. Each fetches only its own slice, from the student's own
+ * The stateful dashboard parts (Phase 11): the learning range switcher and the activity feed's
+ * "load more". Notifications live in the header's bell menu only. Each fetches only its own slice, from the student's own
  * endpoints; the main dashboard data is fetched once by hooks/useStudentDashboard.ts.
  */
 
@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentType } from 're
 import { apiClient } from '@/lib/api-client';
 import type { ActivityEvent, ActivityPage, LearningSeries, Range } from '@/lib/student-analytics';
 import { ActivityList, ErrorState } from './Panels';
-import { minutesLabel, relativeTime } from './format';
+import { minutesLabel } from './format';
 
 const RANGES: Array<[Range, string]> = [['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['all', 'All']];
 
@@ -113,76 +113,5 @@ export function ActivityFeed({ initial, hasMore: initialMore }: { initial: Activ
         </button>
       )}
     </div>
-  );
-}
-
-type NotificationRow = { _id: string; title: string; message: string; read: boolean; createdAt: string | null; type: string };
-
-/**
- * The latest notifications from the existing API (GET /api/notifications); read state is the API's.
- * `bare` drops the card and heading, for use inside a disclosure.
- */
-export function NotificationsPanel({ bare = false }: { bare?: boolean } = {}) {
-  const [rows, setRows] = useState<NotificationRow[] | null>(null);
-  const [unread, setUnread] = useState(0);
-  const [error, setError] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await apiClient.get<{ notifications: NotificationRow[]; unreadCount: number }>('/notifications?limit=5');
-      setRows(res.notifications || []);
-      setUnread(res.unreadCount || 0);
-      setError(false);
-    } catch {
-      setError(true);
-    }
-  }, []);
-
-  useEffect(() => { void load(); }, [load]);
-
-  const markRead = async (id: string) => {
-    setRows((list) => list && list.map((n) => (n._id === id ? { ...n, read: true } : n)));
-    setUnread((n) => Math.max(0, n - 1));
-    try {
-      await apiClient.put('/notifications', { notificationId: id });
-    } catch {
-      void load();
-    }
-  };
-
-  const Wrapper = bare ? 'div' : 'section';
-  return (
-    <Wrapper className={bare ? '' : 'card !p-5'} aria-labelledby={bare ? undefined : 'dash-notifications'}>
-      {bare ? (
-        unread > 0 ? <span className="chip chip-brand" data-testid="notifications-unread">{unread} new</span> : null
-      ) : (
-        <div className="flex items-center justify-between">
-          <h2 id="dash-notifications" className="section-title">Notifications</h2>
-          {unread > 0 && <span className="chip chip-brand" data-testid="notifications-unread">{unread} new</span>}
-        </div>
-      )}
-      {error ? (
-        <div className="mt-3"><ErrorState text="Notifications could not be loaded." onRetry={() => void load()} /></div>
-      ) : rows === null ? (
-        <p className="mt-3 text-sm text-ink-subtle">Loading…</p>
-      ) : rows.length === 0 ? (
-        <p className="mt-3 text-sm text-ink-subtle">No notifications.</p>
-      ) : (
-        <ul className="mt-3 divide-y divide-[var(--fo-line)]">
-          {rows.map((n) => (
-            <li key={n._id} className="flex items-start gap-3 py-2.5">
-              <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? 'bg-transparent' : 'bg-primary-500'}`} aria-hidden />
-              <div className="min-w-0 flex-1">
-                <p className={`truncate text-sm ${n.read ? 'text-ink-muted' : 'font-semibold text-ink'}`}>{n.title || 'Notification'}</p>
-                {n.message && <p className="line-clamp-2 text-xs text-ink-subtle">{n.message}</p>}
-                <p className="text-2xs text-ink-subtle">{relativeTime(n.createdAt)}</p>
-              </div>
-              {!n.read && <button type="button" onClick={() => void markRead(n._id)} className="btn btn-ghost btn-sm shrink-0 !px-2 text-xs">Mark read</button>}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="mt-2 text-xs text-ink-subtle">All notifications are in the bell menu at the top of the page.</p>
-    </Wrapper>
   );
 }

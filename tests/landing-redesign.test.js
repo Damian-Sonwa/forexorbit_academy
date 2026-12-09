@@ -150,6 +150,12 @@ test('page: no session clock; the glossary ticker, diamond markers and the metho
   // December 2026: the hero's orbit rings became topographic contours (the dashboards keep the rings).
   assert.match(page, /<HeroContours \/>/, 'contour artwork in the hero background');
   assert.doesNotMatch(page, /lx-rings/, 'no concentric rings on the homepage');
+  // The dashboard heroes use the same contours; the ring style is gone.
+  for (const f of ['components/student/dashboard/Panels.tsx', 'components/instructor/portal/TeachingHome.tsx']) {
+    assert.ok(read(f).includes('<HeroContours />'), f);
+    assert.doesNotMatch(read(f), /lx-rings/, f);
+  }
+  assert.doesNotMatch(read('styles/landing.css'), /.lx-rings/);
   const contours = read('components/landing/HeroContours.tsx');
   assert.match(contours, /aria-hidden/);
   assert.match(contours, /vectorEffect="non-scaling-stroke"/, 'hairlines stay thin at every size');

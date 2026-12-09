@@ -10,8 +10,8 @@
  *   Practice     the full practice trading analytics (SIMULATED).
  *
  * Data: one request, GET /api/student/dashboard (lib/student-analytics.js, hooks/useStudentDashboard),
- * shared by every tab. The learning range and the activity feed fetch their own slices; the
- * notifications disclosure uses the existing notifications API. Totals count active enrollments
+ * shared by every tab. The learning range and the activity feed fetch their own slices;
+ * notifications are in the header bell only. Totals count active enrollments
  * only (the Phase 8 summary's rules: data.overview mirrors summary.totals). Staff are redirected as
  * before; the dashboard APIs refuse anyone but students.
  */
@@ -49,7 +49,7 @@ import PracticePanel from '@/components/student/dashboard/PracticePanel';
 import MarketNow from '@/components/student/dashboard/MarketNow';
 import YourPath from '@/components/student/dashboard/YourPath';
 import { CommunityCard, TermOfDay } from '@/components/student/dashboard/LearningExtras';
-import { ActivityFeed, LearningActivity, NotificationsPanel } from '@/components/student/dashboard/Live';
+import { ActivityFeed, LearningActivity } from '@/components/student/dashboard/Live';
 
 // Charts render on the client only (recharts measures the DOM).
 const chartLoading = () => <ChartSkeleton />;
@@ -250,13 +250,10 @@ export default function Dashboard() {
               </section>
             </div>
 
-            <aside className="space-y-4" aria-label="Practice, market and updates">
+            <aside className="space-y-4" aria-label="Practice, market and reminders">
               <PracticalTasksCard />
               <PracticeSnapshot trading={t} onOpen={() => openTab('practice')} />
               <MarketNow />
-              <Disclosure title="Notifications" testId="notifications-disclosure">
-                <NotificationsPanel bare />
-              </Disclosure>
               <Disclosure title={extras ? 'Reminders and consultations' : 'Reminders'} hint={extras ? `${consultations.length} upcoming` : undefined} testId="reminders-disclosure">
                 {extras && (
                   <ul className="mb-4 divide-y divide-[var(--fo-line)]">

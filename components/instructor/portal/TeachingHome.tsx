@@ -9,6 +9,7 @@
  */
 
 import Link from 'next/link';
+import HeroContours from '@/components/landing/HeroContours';
 import { ArrowRight, ClipboardCheck, Hourglass, PenLine, Target, Users } from 'lucide-react';
 import type { InstructorOverview } from '@/lib/instructor-portal';
 import { relativeTime } from '@/components/student/dashboard/format';
@@ -23,7 +24,7 @@ export function TeachingHero({ name, overview, loading }: { name: string | null;
     : loading ? 'Loading your teaching figures…' : 'Your courses, students and grading, in one place.';
   return (
     <section className="lx-hero-bg relative overflow-hidden rounded-[1.75rem] border border-line bg-surface-1" aria-labelledby="teaching-title" data-testid="teaching-hero">
-      <div aria-hidden className="lx-rings pointer-events-none absolute inset-0" />
+      <HeroContours />
       <div aria-hidden className="lx-grid pointer-events-none absolute inset-0" />
       <div className="relative grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:p-10">
         <div className="flex flex-col justify-between gap-7">

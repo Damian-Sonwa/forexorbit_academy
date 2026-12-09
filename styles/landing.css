@@ -96,17 +96,12 @@
   border-color: var(--fo-line);
 }
 
-/* Hero backdrop: a soft brand glow and a faint grid. The homepage hero draws topographic contours
-   over it (.lx-contours); the dashboard heroes keep the orbit rings (.lx-rings). */
+/* Hero backdrop: a soft brand glow and a faint grid, with topographic contours drawn over it
+   (.lx-contours) on the homepage and the student and instructor dashboard heroes. */
 .lx-hero-bg {
   background:
     radial-gradient(60rem 36rem at 78% 8%, var(--fo-glow), transparent 62%),
     radial-gradient(40rem 30rem at 8% 92%, color-mix(in srgb, var(--fo-glow) 60%, transparent), transparent 70%);
-}
-.lx-rings {
-  background: repeating-radial-gradient(circle at 76% 34%, transparent 0 79px, var(--fo-orbit) 79px 80px);
-  mask-image: radial-gradient(circle at 76% 34%, #000 0 32%, transparent 62%);
-  -webkit-mask-image: radial-gradient(circle at 76% 34%, #000 0 32%, transparent 62%);
 }
 /* Homepage hero: topographic contours (components/landing/HeroContours.tsx). Hairlines in the brand
    accent, faded out over the headline side and towards the bottom so the copy stays quiet. */
