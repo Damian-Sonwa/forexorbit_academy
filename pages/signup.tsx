@@ -3,7 +3,7 @@
  * User registration
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useHydrated } from '@/hooks/useHydrated';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
@@ -41,6 +41,12 @@ export default function Signup() {
   const { signup } = useAuth();
   const router = useRouter();
   const nextPath = safeNextPath(router.query.next);
+
+  // "Apply to teach" on the landing page opens the form with Instructor chosen (?role=instructor).
+  // Only that value is honoured; the server decides what each role may do.
+  useEffect(() => {
+    if (router.isReady && router.query.role === 'instructor') setRole('instructor');
+  }, [router.isReady, router.query.role]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

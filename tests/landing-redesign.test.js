@@ -216,27 +216,82 @@ test('app: one pair of reading fonts everywhere; monospace only where characters
   assert.deepEqual(mono.sort(), allowed.sort());
 });
 
-test('page: real learning photography, licensed, light, and never passed off as students', () => {
-  const dir = path.join(ROOT, 'public', 'images', 'learn');
+test('page: the owner\'s hero and community images, light, recorded, and never passed off as students', () => {
+  const dir = path.join(ROOT, 'public', 'images', 'landing');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.webp'));
-  assert.deepEqual(files.sort(), ['beginner-smiling.webp', 'chart-screen.webp', 'learner-notes.webp', 'learning-journal.webp', 'learning-together.webp', 'self-paced-desk.webp']);
-  for (const f of files) assert.ok(fs.statSync(path.join(dir, f)).size < 120000, `${f} under 120 KB`);
-  // Every photo has a recorded source and licence.
+  assert.deepEqual(files.sort(), ['community.webp', 'hero.webp']);
+  for (const f of files) assert.ok(fs.statSync(path.join(dir, f)).size < 150000, `${f} under 150 KB`);
+  assert.equal(fs.existsSync(path.join(ROOT, 'public', 'images', 'learn')), false, 'the replaced CC0 photos are gone');
   const credits = read('docs/assets/landing-photo-credits.md');
-  for (const f of files) assert.match(credits, new RegExp(`\| ${f.replace('.', '\.')} \|.*\| CC0 1\.0 \|`), f);
-  // Used on the page, with real alt text; only the hero photo loads eagerly.
+  for (const f of files) assert.ok(credits.includes(`| ${f} |`), `${f} is on record`);
+  // The hero image loads first; the community image loads lazily; both have real alt text.
   const scene = read('components/landing/HeroScene.tsx');
-  const others = read('components/landing/LearnYourWay.tsx') + read('components/landing/Community.tsx');
-  assert.match(scene, /learner-notes\.webp[\s\S]*fetchpriority: 'high'/);
-  assert.match(scene, /chart-screen\.webp/);
-  for (const f of ['beginner-smiling', 'self-paced-desk', 'learning-journal']) assert.match(read('components/landing/LearnYourWay.tsx'), new RegExp(f));
-  assert.match(read('components/landing/Community.tsx'), /learning-together\.webp/);
-  for (const src of [scene, others]) {
-    for (const [, alt] of src.matchAll(/alt="([^"]*)"/g)) assert.ok(alt.length > 12, `alt text: ${alt}`);
+  const community = read('components/landing/Community.tsx');
+  const card = read('components/student/dashboard/LearningExtras.tsx');
+  assert.match(scene, /\/images\/landing\/hero\.webp[\s\S]*fetchpriority: 'high'/);
+  assert.match(community, /\/images\/landing\/community\.webp/);
+  assert.match(card, /\/images\/landing\/community\.webp/, 'the dashboard matches the landing page');
+  for (const src of [scene, community, card]) {
+    for (const [, alt] of src.matchAll(/alt="([^"]*)"/g)) assert.ok(alt.length > 20, `alt text: ${alt}`);
   }
-  assert.equal((others.match(/loading="lazy"/g) || []).length, (others.match(/<img/g) || []).length, 'below-the-fold photos load lazily');
-  // Stock models are illustrations: no names, quotes or results attributed to them.
-  assert.doesNotMatch(others + scene, /testimonial|— [A-Z][a-z]+ [A-Z]|said|graduated|earned \$|profit of/i);
+  for (const src of [community, card]) assert.match(src, /loading="lazy"/);
+  // The people pictured are illustrations: no names, quotes or results attributed to them.
+  assert.doesNotMatch(scene + community + card, /testimonial|— [A-Z][a-z]+ [A-Z]|said|graduated|earned \$|profit of/i);
   const page = read('pages/index.tsx');
-  for (const c of ['<HeroScene />', '<LearnYourWay />', '<Community signedIn={isAuthenticated} />', '<HeroVisual />']) assert.ok(page.includes(c), c);
+  for (const c of ['<HeroScene />', '<TwoWaysIn signedIn={isAuthenticated} />', '<Community signedIn={isAuthenticated} />', '<HeroVisual />']) assert.ok(page.includes(c), c);
+  assert.doesNotMatch(page, /LearnYourWay|No experience needed|Fits around your day|Notes that stick/);
+});
+
+test('page: instructors are marketed beside students, in the same section, with real features only', () => {
+  const page = read('pages/index.tsx');
+  // One section, two cards: no separate instructor section.
+  assert.match(page, /<section id="who"[\s\S]*<TwoWaysIn /);
+  assert.match(page, /\['#who', 'Instructors'\]/, 'the main navigation leads teachers to it');
+  const cards = read('components/landing/TwoWaysIn.tsx');
+  assert.equal((cards.match(/<article /g) || []).length, 2);
+  assert.match(cards, /For students/);
+  assert.match(cards, /For instructors/);
+  assert.match(cards, /href="\/signup\?role=instructor"/);
+  assert.match(cards, /approves them/, 'instructor approval is stated');
+  // Each instructor claim maps to a real part of the app.
+  for (const p of ['pages/builder/new.tsx', 'components/builder/AiAssistantPanel.tsx', 'pages/instructor/grading.tsx', 'pages/instructor/practical-tasks/index.tsx', 'pages/api/trading/reviews/instructor.ts', 'pages/instructor/students/index.tsx', 'pages/consultations/admin.tsx']) {
+    assert.ok(fs.existsSync(path.join(ROOT, p)), p);
+  }
+  // The signup form preselects the instructor role from the link, and nothing else.
+  const signup = read('pages/signup.tsx');
+  assert.match(signup, /router\.query\.role === 'instructor'\) setRole\('instructor'\)/);
+});
+
+test('dashboard: "your path" fills the landing method from the student\'s own data, inventing nothing', () => {
+  const lp = loadModule('lib/learning-path.ts');
+  const base = {
+    overview: { enrolled: 0, completedCourses: 0, inProgressCourses: 0, notStartedCourses: 0, completedLessons: 0, totalLessons: 0, overallPercent: null },
+    continue: null,
+    trading: { performance: { closedTrades: 0 }, reviews: { reviewed: 0, pending: 0 } },
+    milestones: [{ id: 'a', achieved: false }, { id: 'b', achieved: false }],
+  };
+  const fresh = lp.learningPath(base);
+  assert.equal(fresh.current, 0);
+  assert.deepEqual(fresh.steps.map((s) => s.reached), [false, false, false, false]);
+  assert.deepEqual(fresh.steps.map((s) => s.figure), ['No course yet', 'No practice trade yet', 'No review yet', '0 of 2 milestones']);
+  assert.equal(fresh.steps[0].href, '/courses');
+
+  const partway = lp.learningPath({ ...base, overview: { ...base.overview, completedLessons: 3, totalLessons: 10 }, continue: { href: '/courses/c1/lessons/l4' }, trading: { performance: { closedTrades: 1 }, reviews: { reviewed: 0, pending: 1 } } });
+  assert.deepEqual(partway.steps.map((s) => s.reached), [true, true, false, false]);
+  assert.equal(partway.current, 2, 'the first step not reached');
+  assert.deepEqual(partway.steps.map((s) => s.figure).slice(0, 3), ['3 of 10 lessons', '1 practice trade closed', '0 reviewed, 1 waiting']);
+  assert.equal(partway.steps[0].href, '/courses/c1/lessons/l4');
+
+  const done = lp.learningPath({ ...base, overview: { ...base.overview, completedLessons: 9, totalLessons: 9 }, trading: { performance: { closedTrades: 4 }, reviews: { reviewed: 2, pending: 0 } }, milestones: [{ achieved: true }] });
+  assert.equal(done.current, 3);
+  assert.ok(done.steps.every((s) => s.reached));
+
+  // Term of the day: the same all day, the next one tomorrow, always in range.
+  assert.equal(lp.termIndexFor('2026-12-09T01:00:00Z', 11), lp.termIndexFor('2026-12-09T23:00:00Z', 11));
+  assert.equal((lp.termIndexFor('2026-12-09T12:00:00Z', 11) + 1) % 11, lp.termIndexFor('2026-12-10T12:00:00Z', 11));
+  assert.equal(lp.termIndexFor('not a date', 11), 0);
+
+  const page = read('pages/dashboard.tsx');
+  for (const c of ['<YourPath data={data} />', '<TermOfDay generatedAt={data.generatedAt} />', '<CommunityCard />']) assert.ok(page.includes(c), c);
+  assert.match(read('components/student/dashboard/LearningExtras.tsx'), /from '@\/components\/landing\/glossary'/, 'one glossary for landing and dashboard');
 });

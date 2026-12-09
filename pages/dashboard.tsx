@@ -47,6 +47,8 @@ import {
 } from '@/components/student/dashboard/Panels';
 import PracticePanel from '@/components/student/dashboard/PracticePanel';
 import MarketNow from '@/components/student/dashboard/MarketNow';
+import YourPath from '@/components/student/dashboard/YourPath';
+import { CommunityCard, TermOfDay } from '@/components/student/dashboard/LearningExtras';
 import { ActivityFeed, LearningActivity, NotificationsPanel } from '@/components/student/dashboard/Live';
 
 // Charts render on the client only (recharts measures the DOM).
@@ -220,6 +222,9 @@ export default function Dashboard() {
         <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" className="space-y-8 animate-fade-in-fast">
           <KeyFigures overview={data.overview} weekMinutes={data.learning.recentMinutes} />
 
+          {/* The landing page's method, filled in with this student's own progress. */}
+          <YourPath data={data} />
+
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="min-w-0 space-y-8">
               <Section title="Up next">
@@ -269,6 +274,12 @@ export default function Dashboard() {
                 <RemindersPanel />
               </Disclosure>
             </aside>
+          </div>
+
+          {/* The landing page's glossary and community, in the student's day. */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <TermOfDay generatedAt={data.generatedAt} />
+            <CommunityCard />
           </div>
         </div>
       )}

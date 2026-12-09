@@ -1,9 +1,9 @@
 /**
  * Landing page ("Orbit" redesign, December 2026).
  *
- *   Hero         a learner studying with a chart in front of her, and two app cards (components/landing/HeroScene)
+ *   Hero         a learner thinking through a chart at his desk, and two app cards (components/landing/HeroScene)
  *   Glossary     a ticker of definitions under the hero, never prices (components/landing/GlossaryTicker)
- *   Learn        three moments of self-paced learning (components/landing/LearnYourWay)
+ *   Who          one card for students, one for instructors (components/landing/TwoWaysIn)
  *   Method       understand → practise → get reviewed → track, as an uptrend (components/landing/MethodPath)
  *   Chart        the annotated lesson replay: what you will learn to read (components/landing/HeroVisual)
  *   Lab          position sizing and candle reading, no account needed (components/landing/Lab)
@@ -12,7 +12,7 @@
  *   Courses      the real published catalogue, pre-rendered (getStaticProps), with search and filters
  *   Free / paid, questions, closing call and a risk notice.
  *
- * Photos are CC0 learning scenes (public/images/learn, docs/assets/landing-photo-credits.md):
+ * Photos are supplied by the product owner (public/images/landing, docs/assets/landing-photo-credits.md):
  * illustrations, never named or quoted as students. No invented figures: the only numbers are the
  * catalogue's own counts and what the visitor types into the lab. Styles: styles/landing.css (.lx).
  */
@@ -26,7 +26,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import HeroVisual from '@/components/landing/HeroVisual';
 import GlossaryTicker from '@/components/landing/GlossaryTicker';
 import HeroScene from '@/components/landing/HeroScene';
-import LearnYourWay from '@/components/landing/LearnYourWay';
+import TwoWaysIn from '@/components/landing/TwoWaysIn';
 import Community from '@/components/landing/Community';
 import MethodPath from '@/components/landing/MethodPath';
 import Lab from '@/components/landing/Lab';
@@ -198,6 +198,7 @@ export const getStaticProps: GetStaticProps<{ initialCourses: Course[] }> = asyn
 };
 
 const NAV: Array<[string, string]> = [
+  ['#who', 'Instructors'],
   ['#method', 'Method'],
   ['#lab', 'Lab'],
   ['#courses', 'Courses'],
@@ -317,21 +318,21 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
 
         <GlossaryTicker />
 
-        {/* ---------------------------------------------------------------- Learn your way */}
-        <section id="learn" className="scroll-mt-20 pt-24 lg:pt-32">
+        {/* ---------------------------------------------------------------- Students and instructors */}
+        <section id="who" className="scroll-mt-20 pt-24 lg:pt-32">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="lx-reveal mb-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
               <div>
-                <p className="lx-kicker">Made for self-learners</p>
+                <p className="lx-kicker">For students and instructors</p>
                 <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">
-                  Teach yourself the market, <em className="text-[var(--fo-brand-strong)]">one lesson at a time.</em>
+                  Learn forex, <em className="text-[var(--fo-brand-strong)]">or teach it.</em>
                 </h2>
               </div>
               <p className="max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)] lg:justify-self-end">
-                No classroom timetable and no pressure to trade. You decide when to study; the academy keeps the order, your notes and your progress.
+                Students learn at their own pace. Instructors build the courses, set the work and review the trades. One academy, both sides of the lesson.
               </p>
             </div>
-            <LearnYourWay />
+            <TwoWaysIn signedIn={isAuthenticated} />
           </div>
         </section>
 

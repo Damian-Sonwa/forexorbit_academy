@@ -117,7 +117,7 @@ export function WelcomeHero({ data, fallbackName, levelChip }: { data: StudentDa
             <p className="mt-4 max-w-md text-base leading-relaxed text-ink-muted sm:text-lg" data-testid="learning-status">{learningStatus(o)}</p>
             {data.learning.streak.current > 0 && (
               <p className="mt-3 text-sm text-ink-muted">
-                <span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[var(--fo-brand)] align-middle" />
+                <span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 rotate-45 bg-[var(--fo-brand)] align-middle" />
                 <span className="font-semibold text-ink num">{data.learning.streak.current}-day</span> learning streak{data.learning.streak.activeToday ? '' : ' · learn today to keep it'}
               </p>
             )}

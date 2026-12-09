@@ -1,7 +1,7 @@
 /**
  * "You don't learn alone": the community features that exist today (level rooms, questions and
- * answers, consultations with instructors), next to a CC0 photo of people learning together
- * (docs/assets/landing-photo-credits.md). Illustration only; no names or quotes attached.
+ * answers, consultations with instructors), next to the product owner's picture of learners in a
+ * shared study room (docs/assets/landing-photo-credits.md). Illustration only; no names or quotes.
  */
 
 import Link from 'next/link';
@@ -18,13 +18,13 @@ export default function Community({ signedIn }: { signedIn: boolean }) {
     <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
       <div className="lx-reveal relative">
         <img
-          src="/images/learn/learning-together.webp"
-          alt="Three friends learning together around a laptop at an outdoor table"
+          src="/images/landing/community.webp"
+          alt="Learners studying price charts on their laptops around a bright shared study room, one taking notes"
           width={960}
-          height={640}
+          height={960}
           loading="lazy"
           decoding="async"
-          className="aspect-[3/2] h-auto w-full rounded-[1.75rem] object-cover shadow-[0_40px_80px_-40px_rgba(20,10,0,0.55)] ring-1 ring-[var(--fo-line)]"
+          className="aspect-[4/3] h-auto w-full rounded-[1.75rem] object-cover object-[50%_60%] shadow-[0_40px_80px_-40px_rgba(20,10,0,0.55)] ring-1 ring-[var(--fo-line)] lg:aspect-square"
         />
         <div className="absolute -bottom-5 left-5 right-5 flex items-center gap-3 rounded-2xl border border-[var(--fo-line)] bg-[var(--fo-surface-1)] p-3.5 shadow-[var(--fo-shadow-lift)] sm:left-auto sm:right-6 sm:w-[19rem]" aria-hidden>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--fo-brand-tint)] text-[var(--fo-brand-strong)]"><MessagesSquare className="h-4 w-4" /></span>
