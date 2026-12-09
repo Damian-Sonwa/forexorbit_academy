@@ -51,13 +51,15 @@ test('the browser keeps one socket connection for the signed-in session', () => 
 });
 
 test('landing and catalog images are served as WebP under a size budget', () => {
-  // The hero image lives in its animated wrapper (components/landing/HeroVisual.tsx).
-  const page = read('pages/index.tsx') + read('components/landing/HeroVisual.tsx');
+  // Since the December 2026 redesign the hero is drawn in SVG (components/landing/HeroVisual.tsx):
+  // no image request stands between the page and its first paint.
+  const hero = read('components/landing/HeroVisual.tsx');
+  const page = read('pages/index.tsx') + hero;
   assert.ok(read('pages/index.tsx').includes('<HeroVisual />'), 'the landing page renders the hero');
-  assert.equal(page.includes('/images/smd.webp'), true);
+  assert.match(hero, /<svg/);
+  assert.doesNotMatch(hero, /<img|\.webp|\.png|\.jpg/, 'the hero loads no raster image');
   assert.equal(page.includes('.jpg'), false);
-  assert.match(page, /fetchPriority="high"|fetchpriority: 'high'/);
-  assert.equal(page.includes('loading="lazy"'), true);
+  assert.equal(page.includes('loading="lazy"'), true, 'images below the fold load lazily');
   const budgets = {
     'smd.webp': 200000,
     'financial-learning-dashboard-devices.webp': 250000,

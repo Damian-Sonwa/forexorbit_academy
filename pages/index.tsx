@@ -1,37 +1,36 @@
 /**
- * Landing page
- * Combines the device hero and the dark portfolio layout
- * with ForexOrbit courses, practice, and signup.
+ * Landing page ("Orbit" redesign, December 2026).
+ *
+ *   Hero         editorial headline and the coded lesson-replay instrument (components/landing/HeroVisual)
+ *   Market       live session clock, computed from the visitor's clock (components/landing/SessionClock)
+ *   Method       understand → practise → get reviewed → track
+ *   Lab          position sizing and candle reading, no account needed (components/landing/Lab)
+ *   Practice     the simulated desk and instructor reviews (components/landing/DeskPreview)
+ *   Courses      the real published catalogue, pre-rendered (getStaticProps), with search and filters
+ *   Free / paid, questions, closing call and a risk notice.
+ *
+ * No invented figures: the only numbers are the catalogue's own counts, the visitor's clock and
+ * what the visitor types into the lab. Styles: styles/landing.css (scoped under .lx).
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { messageFromUnknown } from '@/lib/public-error';
 import type { GetStaticProps } from 'next';
 import Link from 'next/link';
 import BrandLogo from '@/components/BrandLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 import HeroVisual from '@/components/landing/HeroVisual';
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  GraduationCap,
-  LineChart,
-  Menu,
-  MessageCircle,
-  Shield,
-  Sparkles,
-  Users,
-  X,
-} from 'lucide-react';
+import SessionClock from '@/components/landing/SessionClock';
+import Lab from '@/components/landing/Lab';
+import DeskPreview from '@/components/landing/DeskPreview';
+import DeviceMock from '@/components/landing/DeviceMock';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Menu, Plus, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCourses, type Course } from '@/hooks/useCourses';
 import { apiClient } from '@/lib/api-client';
 import { loginHref } from '@/lib/login-redirect';
 import { previewText } from '@/lib/plain-text';
 import CourseCover from '@/components/CourseCover';
-
-const levels = ['Beginner', 'Intermediate', 'Advanced', 'Demo desk'];
 
 const subjectLabels: Record<string, string> = {
   basics: 'Market structure',
@@ -81,38 +80,91 @@ function CatalogEntry({
     .join(' · ');
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface-1 text-ink transition-shadow duration-200 hover:shadow-raised">
-      <Link href={courseHref} className="block" aria-label={course.title} tabIndex={-1}>
-        <CourseCover course={course} className="transition-transform duration-300 motion-safe:group-hover:scale-[1.02]" />
+    <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[var(--fo-line)] bg-[var(--fo-surface-1)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--fo-shadow-lift)]">
+      <Link href={courseHref} className="block overflow-hidden" aria-label={course.title} tabIndex={-1}>
+        <CourseCover course={course} className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
       </Link>
-      <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
-        <p className="text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">{meta}</p>
-        <h3 className="mt-2 font-display text-lg font-semibold leading-snug tracking-tight text-ink">
-          <Link href={courseHref} className="hover:text-primary-600 dark:hover:text-primary-400">{course.title}</Link>
+      <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-[var(--fo-text-subtle)]">{meta}</p>
+        <h3 className="lx-serif mt-2 text-2xl leading-tight">
+          <Link href={courseHref} className="hover:text-[var(--fo-brand-strong)]">{course.title}</Link>
         </h3>
-        {description ? <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-muted">{description}</p> : null}
-        <div className="mt-auto pt-5">
+        {description ? <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--fo-text-muted)]">{description}</p> : null}
+        <div className="mt-auto pt-6">
           {isAuthenticated && !course.enrolled ? (
-            <button type="button" onClick={() => void enroll()} disabled={enrolling} className="btn btn-primary">
+            <button type="button" onClick={() => void enroll()} disabled={enrolling} className="lx-btn lx-btn-primary !min-h-[2.75rem]">
               {enrolling ? 'Enrolling…' : 'Enroll'}
             </button>
           ) : (
-            <Link href={courseHref} className={`btn ${course.enrolled ? 'btn-primary' : 'btn-outline'}`}>
+            <Link href={courseHref} className={`lx-btn !min-h-[2.75rem] ${course.enrolled ? 'lx-btn-primary' : 'lx-btn-ghost'}`}>
               {course.enrolled ? 'Continue' : 'Open course'}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           )}
-          {enrollError ? <p role="alert" className="mt-2 text-sm text-red-300">{enrollError}</p> : null}
+          {enrollError ? <p role="alert" className="mt-2 text-sm text-[var(--fo-down)]">{enrollError}</p> : null}
         </div>
       </div>
     </article>
   );
 }
 
-const paths = [
-  { pair: 'Foundation', name: 'Market structure', note: 'Candles, sessions, and how a quote moves', progress: 'Start here' },
-  { pair: 'Price action', name: 'Charts that mean something', note: 'Levels, trends, and when a setup is incomplete', progress: 'Core path' },
-  { pair: 'Risk', name: 'Size, stop, and review', note: 'The part that keeps a good idea from becoming a bad trade', progress: 'Practice' },
+const METHOD = [
+  {
+    n: '01',
+    title: 'Understand',
+    text: 'Short lessons in order, from what a pip is to reading market structure. Each one ends with a quiz that checks the idea, not your memory.',
+  },
+  {
+    n: '02',
+    title: 'Practise',
+    text: 'A desk with virtual funds on a simulated market. Size, place and close trades, and keep a journal, without paying to learn.',
+  },
+  {
+    n: '03',
+    title: 'Get reviewed',
+    text: 'Practical tasks and written trade reviews from instructors: what was sound, what to change, and why.',
+  },
+  {
+    n: '04',
+    title: 'Track and repeat',
+    text: 'Results, journal and progress stay on your account. Your level rises as you complete courses, and new rooms open with it.',
+  },
+];
+
+const FREE = [
+  'Your account, with no card',
+  'Enrolling in any course',
+  'Free preview lessons on selected courses',
+  'The practice desk, with virtual funds',
+  'Community rooms for your level',
+  'Booking a consultation',
+];
+
+const FAQ = [
+  {
+    q: 'I have never traded. Is this for me?',
+    a: 'Yes. The beginner path starts with what a currency pair is. When you sign up, a short setup asks about your experience and sets your starting level; you move up as you complete courses.',
+  },
+  {
+    q: 'Is the practice desk real money?',
+    a: 'No. The desk uses virtual funds on a simulated market and never places an order with a broker. It is there so mistakes cost nothing while you learn.',
+  },
+  {
+    q: 'What does it cost?',
+    a: 'The account, enrolling, free preview lessons, the practice desk and the community cost nothing. To open a whole course, you pay once for that course. The pricing page shows the exact amount and how checkout works.',
+  },
+  {
+    q: 'Who reviews my work?',
+    a: 'Instructors approved by the academy. They set practical tasks, grade assignments and write reviews of your practice trades.',
+  },
+  {
+    q: 'Can I study on my phone?',
+    a: 'Yes. Lessons, the desk and the community work in the browser on a phone or a laptop, and you can install ForexOrbit to your home screen like an app. Progress follows your account.',
+  },
+  {
+    q: 'Do you give signals or financial advice?',
+    a: 'No. ForexOrbit is an education platform. We teach how to read the market and manage risk; we do not tell you what to trade or manage money for you.',
+  },
 ];
 
 /** How often the pre-rendered catalog is refreshed in the background (seconds). */
@@ -137,6 +189,14 @@ export const getStaticProps: GetStaticProps<{ initialCourses: Course[] }> = asyn
   return { props: { initialCourses }, revalidate: CATALOG_REVALIDATE_SECONDS };
 };
 
+const NAV: Array<[string, string]> = [
+  ['#method', 'Method'],
+  ['#lab', 'Lab'],
+  ['#courses', 'Courses'],
+  ['/pricing', 'Pricing'],
+  ['/community', 'Community'],
+];
+
 export default function Home({ initialCourses = [] }: { initialCourses?: Course[] }) {
   const { isAuthenticated } = useAuth();
   const [filters, setFilters] = useState({ category: '', difficulty: '', search: '' });
@@ -159,211 +219,215 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
     };
   }, []);
 
+  // Real counts from the published catalogue (the unfiltered pre-rendered list).
+  const levels = useMemo(() => {
+    const count = (d: string) => initialCourses.filter((c) => c.difficulty === d).length;
+    return [['Beginner', count('beginner')], ['Intermediate', count('intermediate')], ['Advanced', count('advanced')]] as Array<[string, number]>;
+  }, [initialCourses]);
+
   const accountHref = isAuthenticated ? '/dashboard' : '/signup';
-  const accountLabel = isAuthenticated ? 'Open dashboard' : 'Start learning';
+  const accountLabel = isAuthenticated ? 'Open your dashboard' : 'Create a free account';
+  const linkFor = (href: string, label: string, className: string, onClick?: () => void) =>
+    href.startsWith('#') ? (
+      <a key={href} href={href} className={className} onClick={onClick}>{label}</a>
+    ) : (
+      <Link key={href} href={href} className={className} onClick={onClick}>{label}</Link>
+    );
 
   return (
-    <div className="landing-shell min-h-screen text-ink">
+    <div className="lx min-h-screen">
       <header className="glass-bar sticky top-0 z-40">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link
-            href="/"
-            aria-label="FX Orbit Academy home"
-            className="flex shrink-0 items-center rounded-md transition-opacity duration-200 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf8f4] dark:focus-visible:ring-offset-[#07080c]"
-          >
+        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3.5 sm:px-6">
+          <Link href="/" aria-label="FX Orbit Academy home" className="flex shrink-0 items-center rounded-md transition-opacity hover:opacity-85">
             <BrandLogo priority className="h-8 sm:h-9" />
           </Link>
-          <nav className="hidden items-center gap-7 text-sm text-ink-muted lg:flex">
-            <a href="#courses" className="hover:text-ink">Courses</a>
-            <a href="#practice" className="hover:text-ink">Practice</a>
-            <Link href="/pricing" className="hover:text-ink">Pricing</Link>
-            <Link href="/community" className="hover:text-ink">Community</Link>
-            <Link href="/consultations" className="hover:text-ink">Consultations</Link>
-            <Link href="/about" className="hover:text-ink">About</Link>
+          <nav aria-label="Main" className="ml-8 hidden items-center gap-1 text-sm lg:flex">
+            {NAV.map(([href, label]) => linkFor(href, label, 'rounded-full px-3.5 py-2 text-[var(--fo-text-muted)] transition-colors hover:bg-[var(--fo-brand-tint)] hover:text-[var(--fo-text)]'))}
           </nav>
-          <div className="ml-auto flex items-center gap-3 lg:ml-0">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <ThemeToggle className="text-ink-muted hover:bg-surface-2 hover:text-ink" />
+            {!isAuthenticated && <Link href="/login" className="hidden rounded-full px-4 py-2 text-sm font-semibold hover:bg-[var(--fo-brand-tint)] sm:inline-flex">Sign in</Link>}
+            <Link href={accountHref} className="lx-btn lx-btn-primary !min-h-[2.5rem] whitespace-nowrap !px-4 !text-sm sm:!px-5">
+              {isAuthenticated ? 'Dashboard' : 'Start free'}
+            </Link>
+            <button
+              type="button"
+              className="rounded-full border border-[var(--fo-line-strong)] p-2.5 lg:hidden"
+              aria-expanded={menuOpen}
+              aria-controls="lx-menu"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
-          <div className="hidden items-center gap-3 sm:flex">
-            <Link href="/login" className="rounded-full border border-primary-500/70 px-4 py-2 text-sm font-semibold hover:bg-surface-2">Sign in</Link>
-            <Link href={accountHref} className="rounded-full bg-primary-500 px-4 py-2 text-sm font-semibold text-neutral-950 hover:bg-white">{isAuthenticated ? 'Dashboard' : 'Sign up'}</Link>
-          </div>
-          <button type="button" className="rounded-lg border border-line p-2 lg:hidden" aria-expanded={menuOpen} aria-label="Open menu" onClick={() => setMenuOpen((open) => !open)}>
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </div>
         {menuOpen && (
-          <div className="space-y-3 border-t border-line px-4 py-4 text-sm lg:hidden">
-            <a href="#courses" className="block" onClick={() => setMenuOpen(false)}>Courses</a>
-            <a href="#practice" className="block" onClick={() => setMenuOpen(false)}>Practice</a>
-            <Link href="/pricing" className="block">Pricing</Link>
-            <Link href="/community" className="block">Community</Link>
-            <Link href="/consultations" className="block">Consultations</Link>
-            <Link href="/about" className="block">About</Link>
-            <div className="flex gap-3 pt-2">
-              <Link href="/login" className="rounded-full border border-primary-500/70 px-4 py-2">Sign in</Link>
-              <Link href={accountHref} className="rounded-full bg-primary-500 px-4 py-2 font-semibold text-neutral-950">{isAuthenticated ? 'Dashboard' : 'Sign up'}</Link>
+          <div id="lx-menu" className="border-t border-[var(--fo-line)] px-4 pb-5 pt-2 lg:hidden">
+            <nav aria-label="Main" className="flex flex-col">
+              {NAV.map(([href, label]) => linkFor(href, label, 'border-b border-[var(--fo-line)] py-3.5 text-base font-medium', () => setMenuOpen(false)))}
+            </nav>
+            <div className="mt-4 flex gap-3">
+              {!isAuthenticated && <Link href="/login" className="lx-btn lx-btn-ghost flex-1">Sign in</Link>}
+              <Link href={accountHref} className="lx-btn lx-btn-primary flex-1">{isAuthenticated ? 'Dashboard' : 'Start free'}</Link>
             </div>
           </div>
         )}
       </header>
 
       <main>
-        <section className="relative overflow-hidden text-ink">
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-16 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.12fr)] xl:gap-12 xl:py-20">
+        {/* ---------------------------------------------------------------- Hero */}
+        <section className="lx-hero-bg relative overflow-hidden">
+          <div aria-hidden className="lx-rings pointer-events-none absolute inset-0" />
+          <div aria-hidden className="lx-grid pointer-events-none absolute inset-0" />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20">
             <div>
-              <p className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary-700">
-                <Sparkles className="h-4 w-4" aria-hidden />
-                Forex, made understandable.
-              </p>
-              <h1 className="font-display text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-5xl xl:text-[3.25rem] xl:leading-[1.03]">
-                <span className="block">Stop guessing.</span>
-                <span className="mt-1 block text-primary-600 sm:mt-2">
-                  <span className="sm:hidden">Start<br />understanding</span>
-                  <span className="hidden sm:inline">Start understanding</span>
-                </span>
-                <span className="mt-1 block sm:mt-2">the market.</span>
+              <p className="lx-kicker lx-enter">ForexOrbit Academy · Forex education</p>
+              <h1 className="lx-serif lx-enter mt-6 text-[3.25rem] leading-[0.95] sm:text-7xl xl:text-[5.75rem]" style={{ ['--d' as string]: '0.08s' }}>
+                Learn the market <em className="text-[var(--fo-brand-strong)]">before</em> you trade it.
               </h1>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-                From your first candlestick to your next practice setup, build your market knowledge through structured lessons, guided exercises, and a learning community that helps you keep growing. Learn the reasoning behind the chart, not just what to do next.
+              <p className="lx-enter mt-7 max-w-xl text-lg leading-relaxed text-[var(--fo-text-muted)]" style={{ ['--d' as string]: '0.16s' }}>
+                A structured forex academy. Lessons that explain why price moves, a practice desk with virtual funds, and instructors who review your trades. Build the judgement first; risk real money later, or never.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <Link href={accountHref} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary-500 px-6 py-3 font-semibold text-neutral-950">
-                  {accountLabel}
-                  <ArrowRight className="h-4 w-4" aria-hidden />
+              <div className="lx-enter mt-9 flex flex-col gap-3 sm:flex-row" style={{ ['--d' as string]: '0.24s' }}>
+                <Link href={accountHref} className="lx-btn lx-btn-primary !min-h-[3.25rem] !px-7">
+                  {accountLabel} <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
-                <Link href="/how-it-works" className="inline-flex items-center justify-center gap-2 rounded-full border border-primary-600/50 px-6 py-3 font-semibold text-ink hover:bg-primary-500/10">
-                  How it works
-                </Link>
+                <a href="#lab" className="lx-btn lx-btn-ghost !min-h-[3.25rem] !px-7">Try the lab first</a>
               </div>
+              <ul className="lx-enter mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--fo-text-muted)]" style={{ ['--d' as string]: '0.32s' }}>
+                {['No card needed', 'Virtual-funds practice desk', 'Reviewed by instructors'].map((item) => (
+                  <li key={item} className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-[var(--fo-brand-strong)]" aria-hidden /> {item}
+                  </li>
+                ))}
+              </ul>
             </div>
-
             <HeroVisual />
           </div>
-          <div className="mx-auto flex max-w-7xl flex-wrap gap-3 px-4 pb-10 sm:px-6">
-            {levels.map((level) => (
-              <span key={level} className="rounded-full border border-line bg-surface-1 px-4 py-1.5 text-sm font-medium text-ink-muted">{level}</span>
-            ))}
+        </section>
+
+        {/* ---------------------------------------------------------------- Market now */}
+        <section id="market" aria-label="Market sessions" className="lx-reveal relative mx-auto max-w-7xl scroll-mt-24 px-4 sm:px-6">
+          <SessionClock />
+        </section>
+
+        {/* ---------------------------------------------------------------- Method */}
+        <section id="method" className="scroll-mt-20 py-24 lg:py-32">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="lx-reveal grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+              <div>
+                <p className="lx-kicker">The method</p>
+                <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">
+                  Four steps, <em className="text-[var(--fo-brand-strong)]">in order.</em>
+                </h2>
+              </div>
+              <p className="max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)] lg:justify-self-end">
+                Most people learn forex backwards: they trade first and study after the losses. ForexOrbit puts the understanding, the practice and the feedback before the risk.
+              </p>
+            </div>
+            <ol className="mt-16 grid gap-px overflow-hidden rounded-[1.75rem] border border-[var(--fo-line)] bg-[var(--fo-line)] sm:grid-cols-2 lg:grid-cols-4">
+              {METHOD.map((step) => (
+                <li key={step.n} className="lx-reveal group relative bg-[var(--fo-surface-1)] p-7 transition-colors hover:bg-[var(--fo-surface-2)] sm:p-8">
+                  <span className="lx-serif lx-num block text-6xl leading-none text-[var(--fo-brand-strong)] opacity-90">{step.n}</span>
+                  <h3 className="mt-10 text-xl font-semibold tracking-tight">{step.title}</h3>
+                  <p className="mt-3 text-[0.9375rem] leading-relaxed text-[var(--fo-text-muted)]">{step.text}</p>
+                  <span aria-hidden className="absolute inset-x-8 bottom-0 h-px origin-left scale-x-0 bg-[var(--fo-brand)] transition-transform duration-500 group-hover:scale-x-100" />
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        <section id="practice" className="border-y border-line bg-[color-mix(in_srgb,var(--fo-surface-1)_55%,transparent)] py-20 lg:py-24">
-          <div className="mx-auto grid max-w-6xl items-start gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400">Work the chart with us</p>
-              <h2 className="mt-4 max-w-lg font-display text-4xl font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-5xl">Build a learning routine that outlasts the session.</h2>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
-                Learn to read the chart, practise your decisions, and build a repeatable process. Your next lesson is ready when you are.
+        {/* ---------------------------------------------------------------- Lab */}
+        <section id="lab" className="scroll-mt-20 border-y border-[var(--fo-line)] bg-[var(--fo-shell)] py-24 lg:py-28">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="lx-reveal mb-12 max-w-3xl">
+              <p className="lx-kicker">The lab</p>
+              <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">Two minutes of the thinking we teach.</h2>
+              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--fo-text-muted)]">
+                Size a trade from its stop, then read what a single candle is telling you. Both come from the first courses.
               </p>
-              <ul className="mt-8 max-w-md space-y-3">
-                {[
-                  { title: 'Guided courses', text: 'Lessons in order' },
-                  { title: 'Demo desk', text: 'Practice before a real decision' },
-                  { title: 'Room for questions', text: 'A room that matches your level' },
-                ].map((item) => (
-                  <li key={item.title}>
-                    <div className="rounded-2xl border border-line bg-surface-1 px-5 py-4">
-                      <p className="text-base font-semibold text-ink">{item.title}</p>
-                      <p className="mt-1 text-sm leading-relaxed text-ink-muted">{item.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
             </div>
-            <div className="rounded-3xl border border-line bg-surface-1 p-7 sm:p-8">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-500 text-neutral-950">
-                <LineChart className="h-6 w-6" aria-hidden />
-              </span>
-              <ul className="mt-6 space-y-3">
-                {paths.map((path) => (
-                  <li key={path.pair} className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-white/[0.03] px-4 py-3.5">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-ink">{path.name}</p>
-                      <p className="mt-1 text-sm leading-relaxed text-ink-muted">{path.note}</p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-primary-500 px-3 py-1 text-xs font-semibold text-neutral-950">{path.progress}</span>
+            <div className="lx-reveal">
+              <Lab ctaHref={isAuthenticated ? '/courses' : '/signup?next=%2Fcourses'} />
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------------- Practice and review */}
+        <section id="practice" className="scroll-mt-20 py-24 lg:py-32">
+          <div className="mx-auto grid max-w-7xl items-center gap-16 px-4 sm:px-6 lg:grid-cols-2">
+            <div className="lx-reveal">
+              <p className="lx-kicker">Practice, then feedback</p>
+              <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">
+                Make the mistakes <em className="text-[var(--fo-brand-strong)]">here,</em> where they cost nothing.
+              </h2>
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)]">
+                The practice desk runs on virtual funds and a simulated market. Every order needs a size, a stop and a reason. Then an instructor reads it and tells you, in writing, what to keep and what to change.
+              </p>
+              <ul className="mt-8 space-y-3.5">
+                {[
+                  'Orders, positions and a trade journal on one desk',
+                  'Practical tasks set by instructors, with written grades',
+                  'Results and progress that stay on your account',
+                ].map((t) => (
+                  <li key={t} className="flex items-start gap-3 text-[0.9375rem]">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--fo-brand-tint)]">
+                      <Check className="h-3.5 w-3.5 text-[var(--fo-brand-strong)]" aria-hidden />
+                    </span>
+                    {t}
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 text-sm leading-relaxed text-ink-muted">The demo desk is for practice. It does not place a real market order.</p>
-              <Link href="/demo-trading" className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary-500 px-5 py-2.5 text-sm font-semibold text-neutral-950">
-                Open the demo desk <ArrowRight className="h-4 w-4" aria-hidden />
+              <Link href={isAuthenticated ? '/student-dashboard' : '/signup'} className="lx-btn lx-btn-ghost mt-10">
+                Open the practice desk <ArrowUpRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
-          </div>
-        </section>
-
-        <section className="py-20 text-ink lg:py-28">
-          <div className="mx-auto max-w-6xl bg-surface-1 px-4 sm:px-6">
-            <p className="text-center text-sm font-semibold uppercase tracking-[0.18em] text-primary-700">Academy portfolio</p>
-            <h2 className="mx-auto mt-4 max-w-3xl text-center font-display text-4xl font-semibold leading-[1.1] tracking-[-0.025em] text-ink sm:text-5xl">
-              Start a path today. <span className="text-primary-600">Keep the history when you pause.</span>
-            </h2>
-            <div className="mt-14 grid gap-5 md:grid-cols-3">
-              {[
-                { icon: LineChart, title: 'Open the path', text: 'Unenrolling keeps the record. Coming back does not wipe the work.' },
-                { icon: Shield, title: 'Practice on the desk', text: 'The demo desk is for repetition. It does not place a market order.' },
-                { icon: GraduationCap, title: 'Ask a person', text: 'Book a consultation when a chart needs a second set of eyes.' },
-              ].map((item, index) => (
-                <article key={item.title} className="rounded-2xl border border-line bg-surface-1 px-6 py-9 text-center shadow-[0_10px_24px_-18px_rgba(23,23,23,0.28)]">
-                  <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-500 text-neutral-950">
-                    <item.icon className="h-6 w-6" aria-hidden />
-                  </span>
-                  <h3 className="mt-5 font-display text-xl font-bold text-ink">{index + 1}. {item.title}</h3>
-                  <div className="mx-auto mt-4 h-8 w-px bg-primary-500" aria-hidden />
-                  <p className="mt-4 text-sm font-medium leading-relaxed text-ink-muted">{item.text}</p>
-                </article>
-              ))}
+            <div className="lx-reveal">
+              <DeskPreview />
             </div>
           </div>
         </section>
 
-        <section className="border-y border-line bg-[color-mix(in_srgb,var(--fo-surface-1)_55%,transparent)] py-20">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
-            <div>
-              <p className="text-sm font-semibold text-primary-600 dark:text-primary-400">Study anywhere</p>
-              <h2 className="mt-3 font-display text-4xl font-semibold tracking-[-0.025em] tracking-tight">The lesson, the desk, and the room travel together.</h2>
-              <p className="mt-4 max-w-lg text-ink-muted">Phone, laptop, or the hour between other work. Progress stays on the account, and the next lesson is the one you have not finished.</p>
-              <ul className="mt-8 grid grid-cols-2 gap-3 text-sm">
-                {['Lessons in order', 'Demo journal', 'Level rooms', 'Instructor notes'].map((item) => (
-                  <li key={item} className="flex items-center gap-2 text-ink-muted">
-                    <Check className="h-4 w-4 text-primary-600 dark:text-primary-400" aria-hidden />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <img
-              src="/images/financial-learning-dashboard-devices.webp"
-              alt="Phone and laptop showing a financial foundations lesson with progress on both screens"
-              width={1536}
-              height={1024}
-              loading="lazy"
-              decoding="async"
-              className="h-auto w-full"
-            />
-          </div>
-        </section>
-
-        <section id="courses" className="py-16 text-ink sm:py-20">
+        {/* ---------------------------------------------------------------- Courses */}
+        <section id="courses" className="scroll-mt-20 border-t border-[var(--fo-line)] bg-[var(--fo-shell)] py-24 lg:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="lx-reveal flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-2xl">
+                <p className="lx-kicker">The courses</p>
+                <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">Start where you are.</h2>
+                <p className="mt-5 text-lg leading-relaxed text-[var(--fo-text-muted)]">Enrol for free and open the preview lessons. Unlock a whole course when you are ready for all of it.</p>
+              </div>
+              {initialCourses.length > 0 && (
+                <dl className="lx-num flex gap-8" aria-label="Published courses by level">
+                  {levels.map(([label, n]) => (
+                    <div key={label} className="flex flex-col-reverse">
+                      <dt className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fo-text-subtle)]">{label}</dt>
+                      <dd className="lx-serif text-5xl leading-none">{n}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+
+            <div className="mt-12 grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
               <input
                 type="search"
                 value={filters.search}
                 onChange={(event) => setFilters({ ...filters, search: event.target.value })}
                 placeholder="Find a course"
                 aria-label="Find a course"
-                className="rounded-xl border border-line bg-surface-1 px-4 py-3 text-sm text-ink outline-none placeholder:text-neutral-500 focus:border-primary-500"
+                className="lx-field"
               />
-              <select value={filters.category} onChange={(event) => setFilters({ ...filters, category: event.target.value })} aria-label="Subject" className="rounded-xl border border-line bg-surface-1 px-4 py-3 text-sm text-ink">
+              <select value={filters.category} onChange={(event) => setFilters({ ...filters, category: event.target.value })} aria-label="Subject" className="lx-field">
                 <option value="">Every subject</option>
                 <option value="basics">Market structure</option>
                 <option value="technical">The chart</option>
                 <option value="fundamental">The calendar</option>
                 <option value="trading">The trade</option>
               </select>
-              <select value={filters.difficulty} onChange={(event) => setFilters({ ...filters, difficulty: event.target.value })} aria-label="Level" className="rounded-xl border border-line bg-surface-1 px-4 py-3 text-sm text-ink">
+              <select value={filters.difficulty} onChange={(event) => setFilters({ ...filters, difficulty: event.target.value })} aria-label="Level" className="lx-field">
                 <option value="">Every level</option>
                 <option value="beginner">Beginner</option>
                 <option value="intermediate">Intermediate</option>
@@ -373,38 +437,44 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             {loading && courses.length === 0 ? (
               <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {[0, 1, 2].map((item) => (
-                  <div key={item} className="h-80 animate-pulse rounded-2xl bg-surface-1" />
+                  <div key={item} className="h-96 animate-pulse rounded-[1.5rem] bg-[var(--fo-surface-1)]" />
                 ))}
               </div>
             ) : courses.length === 0 ? (
-              <div className="mt-8 rounded-2xl border border-line bg-surface-1 px-6 py-16 text-center">
-                <BookOpen className="mx-auto mb-3 h-8 w-8 text-ink-subtle" aria-hidden />
-                <p className="text-lg font-semibold">No course matches that search.</p>
-                <button type="button" className="mt-4 text-sm font-semibold text-primary-600 dark:text-primary-400" onClick={() => setFilters({ category: '', difficulty: '', search: '' })}>Show every course</button>
+              <div className="lx-card mt-8 px-6 py-16 text-center">
+                <BookOpen className="mx-auto mb-3 h-8 w-8 text-[var(--fo-text-subtle)]" aria-hidden />
+                {filters.search || filters.category || filters.difficulty ? (
+                  <>
+                    <p className="text-lg font-semibold">No course matches that search.</p>
+                    <button type="button" className="mt-4 text-sm font-semibold text-[var(--fo-brand-strong)]" onClick={() => setFilters({ category: '', difficulty: '', search: '' })}>Show every course</button>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-lg font-semibold">New courses are being prepared.</p>
+                    <p className="mt-2 text-sm text-[var(--fo-text-muted)]">Create a free account and they will be waiting on your dashboard when they open.</p>
+                  </>
+                )}
               </div>
             ) : (
               <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {courses.map((course) => (
-                  <CatalogEntry
-                    key={course._id || course.id}
-                    course={course}
-                    isAuthenticated={isAuthenticated}
-                    onEnroll={enroll}
-                  />
+                  <CatalogEntry key={course._id || course.id} course={course} isAuthenticated={isAuthenticated} onEnroll={enroll} />
                 ))}
               </div>
             )}
           </div>
         </section>
 
+        {/* ---------------------------------------------------------------- Instructors (real, when listed) */}
         {instructors.length > 0 && (
-          <section className="border-y border-line bg-[color-mix(in_srgb,var(--fo-surface-1)_55%,transparent)] py-20">
+          <section className="py-24">
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
-              <h2 className="text-center font-display text-4xl font-semibold tracking-[-0.025em]">People who teach the chart</h2>
-              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <p className="lx-kicker">Instructors</p>
+              <h2 className="lx-serif mt-4 text-5xl leading-[1]">People who teach the chart.</h2>
+              <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {instructors.map((instructor) => (
-                  <article key={instructor._id || instructor.id || instructor.name} className="rounded-3xl border border-line bg-white/[0.03] p-6 text-center">
-                    <div className="relative mx-auto mb-4 flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-primary-500/20 text-xl font-bold">
+                  <article key={instructor._id || instructor.id || instructor.name} className="lx-card lx-reveal flex gap-5 p-6">
+                    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--fo-brand-tint)] text-xl font-semibold text-[var(--fo-brand-strong)]">
                       <span aria-hidden>{(instructor.name || 'F').charAt(0)}</span>
                       {instructor.imageUrl ? (
                         <img
@@ -418,9 +488,11 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
                         />
                       ) : null}
                     </div>
-                    <h3 className="font-semibold">{instructor.name}</h3>
-                    <p className="text-sm text-primary-700 dark:text-primary-400">{instructor.title}</p>
-                    <p className="mt-2 text-sm text-ink-muted">{instructor.description}</p>
+                    <div className="min-w-0">
+                      <h3 className="font-semibold">{instructor.name}</h3>
+                      {instructor.title ? <p className="text-sm text-[var(--fo-brand-strong)]">{instructor.title}</p> : null}
+                      {instructor.description ? <p className="mt-2 line-clamp-4 text-sm leading-relaxed text-[var(--fo-text-muted)]">{instructor.description}</p> : null}
+                    </div>
                   </article>
                 ))}
               </div>
@@ -428,64 +500,118 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           </section>
         )}
 
-        <section className="relative overflow-hidden py-20"><div aria-hidden className="pointer-events-none absolute inset-x-6 inset-y-6 mx-auto max-w-6xl rounded-[2rem] border border-line bg-[radial-gradient(700px_320px_at_50%_0%,var(--fo-glow),transparent_70%),linear-gradient(180deg,var(--fo-surface-2),var(--fo-surface-1))] shadow-lift" />
-          <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6">
-            <p className="text-sm text-ink-muted">Always on <span className="text-primary-600 dark:text-primary-400">your side</span></p>
-            <h2 className="mt-3 font-display text-4xl font-semibold tracking-[-0.025em] sm:text-5xl">Be early to the next lesson, not the next rumor.</h2>
-            <div className="mt-10 grid gap-4 text-left sm:grid-cols-3">
-              {[
-                { href: '/help', icon: MessageCircle, title: 'Help', text: 'Questions about an account, a lesson, or a payment go to the help desk.' },
-                { href: '/community', icon: Users, title: 'Community', text: 'Ask a question, follow a discussion, and learn from other members.' },
-                { href: '/courses', icon: GraduationCap, title: 'Academy', text: 'Open a course, finish the lesson, and leave a record you can return to.' },
-              ].map((item) => (
-                <Link key={item.title} href={item.href} className="rounded-3xl border border-line bg-surface-1 p-6 hover:border-primary-500/40">
-                  <item.icon className="h-6 w-6 text-primary-600 dark:text-primary-400" aria-hidden />
-                  <h3 className="mt-4 font-semibold">{item.title}</h3>
-                  <p className="mt-2 text-sm text-ink-muted">{item.text}</p>
-                </Link>
+        {/* ---------------------------------------------------------------- Anywhere + free */}
+        <section className="border-t border-[var(--fo-line)] py-24 lg:py-28">
+          <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+            <div className="lx-card lx-reveal overflow-hidden">
+              <div className="p-7 sm:p-10">
+                <p className="lx-kicker">Study anywhere</p>
+                <h2 className="lx-serif mt-4 text-4xl leading-[1.05] sm:text-5xl">The lesson, the desk and the room, on every screen.</h2>
+                <p className="mt-4 max-w-lg text-[var(--fo-text-muted)]">
+                  Phone, laptop or the hour between other work. Install it to your home screen; your next lesson is always the one you have not finished.
+                </p>
+              </div>
+              <DeviceMock />
+            </div>
+
+            <div className="lx-panel lx-reveal flex flex-col p-7 sm:p-10">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffb27a]">Start free</p>
+              <h2 className="lx-serif mt-4 text-4xl leading-[1.05] sm:text-5xl">Pay per course, once. Everything else is free.</h2>
+              <ul className="mt-8 space-y-3.5 text-[0.9375rem]">
+                {FREE.map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#7fe0b6]" aria-hidden /> {item}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto flex flex-col gap-3 pt-10 sm:flex-row">
+                <Link href={accountHref} className="lx-btn lx-btn-primary">{accountLabel}</Link>
+                <Link href="/pricing" className="lx-btn border border-white/15 text-[var(--lx-panel-text)] hover:bg-white/5">See pricing</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------------- Questions */}
+        <section id="questions" className="scroll-mt-20 border-t border-[var(--fo-line)] bg-[var(--fo-shell)] py-24 lg:py-28">
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <div className="lx-reveal">
+              <p className="lx-kicker">Questions</p>
+              <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">Before you start.</h2>
+              <p className="mt-5 max-w-sm text-[var(--fo-text-muted)]">
+                Anything else? The <Link href="/help" className="font-semibold text-[var(--fo-brand-strong)] underline-offset-4 hover:underline">help centre</Link> answers account, lesson and payment questions.
+              </p>
+            </div>
+            <div className="lx-reveal border-t border-[var(--fo-line)]">
+              {FAQ.map((item) => (
+                <details key={item.q} className="lx-faq group border-b border-[var(--fo-line)]">
+                  <summary className="flex items-center justify-between gap-6 py-6 text-lg font-semibold">
+                    {item.q}
+                    <span className="lx-faq-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--fo-line-strong)]">
+                      <Plus className="h-4 w-4" aria-hidden />
+                    </span>
+                  </summary>
+                  <p className="-mt-1 max-w-2xl pb-6 pr-12 leading-relaxed text-[var(--fo-text-muted)]">{item.a}</p>
+                </details>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------------- Closing */}
+        <section className="relative overflow-hidden px-4 py-24 sm:px-6 lg:py-32">
+          <div className="lx-panel lx-reveal relative mx-auto max-w-6xl overflow-hidden px-6 py-16 text-center sm:px-12 sm:py-24">
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_22rem_at_50%_0%,rgba(255,112,18,0.28),transparent_70%)]" />
+            <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[46rem] w-[46rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.05]" />
+            <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
+            <div className="relative">
+              <h2 className="lx-serif mx-auto max-w-3xl text-5xl leading-[1] sm:text-7xl">
+                Be early to the next lesson, <em className="text-[#ffb27a]">not the next rumour.</em>
+              </h2>
+              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed lx-panel-muted">
+                Create a free account, tell us where you are starting, and open your first lesson today.
+              </p>
+              <Link href={accountHref} className="lx-btn lx-btn-primary mt-10 !min-h-[3.5rem] !px-8 !text-base">
+                {accountLabel} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="relative border-t border-line bg-[color-mix(in_srgb,var(--fo-bg)_70%,#000_30%)] dark:bg-[#060709]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
+      <footer className="border-t border-[var(--fo-line)] bg-[var(--fo-shell)]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
           <div>
-            <Link href="/" aria-label="FX Orbit Academy home" className="inline-flex transition-opacity duration-200 hover:opacity-85">
-              <BrandLogo className="h-11" />
+            <Link href="/" aria-label="FX Orbit Academy home" className="inline-flex transition-opacity hover:opacity-85">
+              <BrandLogo className="h-10" />
             </Link>
-            <p className="mt-3 text-sm leading-relaxed text-ink-muted">A forex academy with courses, a demo desk, and rooms for the questions that show up after the lesson.</p>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--fo-text-muted)]">
+              A forex academy: courses in order, a practice desk with virtual funds, and instructors who review the work.
+            </p>
           </div>
-          <div>
-            <p className="font-semibold">Learn</p>
-            <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-              <li><Link href="/courses" className="hover:text-ink">Courses</Link></li>
-              <li><Link href="/demo-trading" className="hover:text-ink">Demo desk</Link></li>
-              <li><Link href="/community" className="hover:text-ink">Community</Link></li>
-              <li><Link href="/consultations" className="hover:text-ink">Consultations</Link></li>
-            </ul>
-          </div>
-          <div>
-            <p className="font-semibold">Information</p>
-            <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-              <li><Link href="/about" className="hover:text-ink">About</Link></li>
-              <li><Link href="/pricing" className="hover:text-ink">Pricing</Link></li>
-              <li><Link href="/help" className="hover:text-ink">Help</Link></li>
-              <li><Link href="/privacy" className="hover:text-ink">Privacy</Link></li>
-              <li><Link href="/terms" className="hover:text-ink">Terms</Link></li>
-            </ul>
-          </div>
-          <div>
-            <p className="font-semibold">Account</p>
-            <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-              <li><Link href="/login" className="hover:text-ink">Sign in</Link></li>
-              <li><Link href="/signup" className="hover:text-ink">Create an account</Link></li>
-              <li><Link href="/dashboard" className="hover:text-ink">Dashboard</Link></li>
-            </ul>
+          {[
+            ['Learn', [['/courses', 'Courses'], ['/demo-trading', 'Practice desk'], ['/community', 'Community'], ['/consultations', 'Consultations']]],
+            ['Information', [['/about', 'About'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/help', 'Help'], ['/privacy', 'Privacy'], ['/terms', 'Terms']]],
+            ['Account', [['/login', 'Sign in'], ['/signup', 'Create an account'], ['/dashboard', 'Dashboard']]],
+          ].map(([title, links]) => (
+            <div key={title as string}>
+              <p className="text-sm font-semibold">{title as string}</p>
+              <ul className="mt-4 space-y-2.5 text-sm text-[var(--fo-text-muted)]">
+                {(links as Array<[string, string]>).map(([href, label]) => (
+                  <li key={href}><Link href={href} className="hover:text-[var(--fo-text)]">{label}</Link></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div className="border-t border-[var(--fo-line)]">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-xs leading-relaxed text-[var(--fo-text-subtle)] sm:px-6 md:flex-row md:items-start md:justify-between md:gap-12">
+            <p className="max-w-3xl" data-testid="risk-notice">
+              <strong className="font-semibold text-[var(--fo-text-muted)]">Risk notice.</strong> Trading foreign exchange on margin carries a high level of risk and may not be suitable for everyone; you can lose more than you expect. ForexOrbit Academy provides education only and nothing on this site is financial advice. The practice desk uses virtual funds on a simulated market.
+            </p>
+            <p className="shrink-0">© {new Date().getFullYear()} ForexOrbit Academy</p>
           </div>
         </div>
-        <p className="border-t border-line px-4 py-6 text-center text-xs text-ink-muted">© {new Date().getFullYear()} ForexOrbit Academy</p>
       </footer>
     </div>
   );

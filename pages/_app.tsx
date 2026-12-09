@@ -14,6 +14,7 @@ import { ThemeProvider } from '@/hooks/useTheme';
 import { surfaceFor } from '@/lib/design-surface';
 import '@/styles/globals.css';
 import '@/styles/studio.css';
+import '@/styles/landing.css';
 
 export default function App({ Component, pageProps }: AppProps) {
   const { pathname } = useRouter();

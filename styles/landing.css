@@ -1,0 +1,298 @@
+/*
+ * Landing page ("Orbit" redesign, December 2026). Everything is scoped under .lx so no other page
+ * changes. Colours come from the app tokens (--fo-*, styles/globals.css), so light and dark both
+ * work; the instrument panels are deliberately dark in both themes, like a device screen.
+ * All motion stops under prefers-reduced-motion.
+ */
+
+.lx {
+  --lx-serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --lx-panel-top: #13161d;
+  --lx-panel-bottom: #0a0c10;
+  --lx-panel-line: rgba(255, 240, 222, 0.08);
+  --lx-panel-text: #f3efe9;
+  --lx-panel-muted: #9d968c;
+  --lx-up: #3cc48f;
+  --lx-down: #f2656f;
+  background: var(--fo-bg);
+  color: var(--fo-text);
+  overflow-x: clip;
+}
+
+.lx-serif {
+  font-family: var(--lx-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.lx-kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fo-brand-strong);
+}
+
+.lx-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Fine rules, never heavy borders. */
+.lx-rule {
+  border-color: var(--fo-line);
+}
+
+/* Hero backdrop: a soft brand glow, concentric orbit rings and a faint grid. */
+.lx-hero-bg {
+  background:
+    radial-gradient(60rem 36rem at 78% 8%, var(--fo-glow), transparent 62%),
+    radial-gradient(40rem 30rem at 8% 92%, color-mix(in srgb, var(--fo-glow) 60%, transparent), transparent 70%);
+}
+.lx-rings {
+  background: repeating-radial-gradient(circle at 76% 34%, transparent 0 79px, var(--fo-orbit) 79px 80px);
+  mask-image: radial-gradient(circle at 76% 34%, #000 0 32%, transparent 62%);
+  -webkit-mask-image: radial-gradient(circle at 76% 34%, #000 0 32%, transparent 62%);
+}
+.lx-grid {
+  background-image:
+    linear-gradient(var(--fo-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fo-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(180deg, #000, transparent 85%);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
+}
+
+/* Instrument panel: dark glass in both themes. */
+.lx-panel {
+  position: relative;
+  color: var(--lx-panel-text);
+  background: linear-gradient(180deg, var(--lx-panel-top), var(--lx-panel-bottom));
+  border: 1px solid var(--lx-panel-line);
+  border-radius: 1.5rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 232, 0.07),
+    0 1px 0 rgba(0, 0, 0, 0.35),
+    0 40px 80px -40px rgba(20, 10, 0, 0.55),
+    0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+.lx-panel-muted {
+  color: var(--lx-panel-muted);
+}
+.lx-panel-line {
+  border-color: var(--lx-panel-line);
+}
+
+/* Cards on the page surface. */
+.lx-card {
+  background: var(--fo-surface-1);
+  border: 1px solid var(--fo-line);
+  border-radius: 1.5rem;
+  box-shadow: var(--fo-shadow-panel);
+}
+
+/* Buttons */
+.lx-btn {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0 1.5rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.lx-btn-primary {
+  background: var(--fo-brand);
+  color: #140a02;
+  box-shadow: 0 10px 30px -12px rgba(255, 112, 18, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.lx-btn-primary:hover {
+  background: #ff8a3d;
+  transform: translateY(-1px);
+}
+.lx-btn-ghost {
+  border: 1px solid var(--fo-line-strong);
+  color: var(--fo-text);
+}
+.lx-btn-ghost:hover {
+  border-color: color-mix(in srgb, var(--fo-brand) 55%, transparent);
+  background: var(--fo-brand-tint);
+}
+.lx-btn:focus-visible,
+.lx a:focus-visible,
+.lx button:focus-visible,
+.lx summary:focus-visible,
+.lx input:focus-visible,
+.lx select:focus-visible {
+  outline: 2px solid var(--fo-brand);
+  outline-offset: 3px;
+}
+
+/* Segmented control (lab tabs, candle presets). */
+.lx-seg {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--fo-surface-3);
+  border: 1px solid var(--fo-line);
+}
+.lx-seg button {
+  min-height: 2.5rem;
+  border-radius: 999px;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fo-text-muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.lx-seg button[aria-pressed='true'],
+.lx-seg button[aria-selected='true'] {
+  background: var(--fo-surface-1);
+  color: var(--fo-text);
+  box-shadow: var(--fo-shadow-panel);
+}
+
+/* Range sliders and fields in the lab. */
+.lx-range {
+  width: 100%;
+  accent-color: var(--fo-brand);
+  height: 1.75rem;
+}
+.lx-field {
+  width: 100%;
+  min-height: 2.875rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--fo-line-strong);
+  background: var(--fo-surface-2);
+  padding: 0 0.875rem;
+  color: var(--fo-text);
+  font-size: 1rem;
+}
+
+/* FAQ */
+.lx-faq summary {
+  list-style: none;
+  cursor: pointer;
+}
+.lx-faq summary::-webkit-details-marker {
+  display: none;
+}
+.lx-faq[open] .lx-faq-icon {
+  transform: rotate(45deg);
+}
+.lx-faq-icon {
+  transition: transform 0.25s ease;
+}
+
+/* Session clock: the 24-hour strip. */
+.lx-track {
+  position: relative;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+  background: var(--fo-surface-3);
+  overflow: hidden;
+}
+.lx-track-bar {
+  position: absolute;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  border-radius: 0.375rem;
+}
+.lx-now {
+  position: absolute;
+  top: -0.375rem;
+  bottom: -0.375rem;
+  width: 2px;
+  background: var(--fo-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fo-brand) 22%, transparent);
+  transition: left 1s linear;
+}
+
+/* Candle reader */
+.lx-candle-part {
+  position: absolute;
+  left: 50%;
+  transition: top 0.55s cubic-bezier(0.16, 1, 0.3, 1), height 0.55s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+}
+
+/* ---------------------------------------------------------------- Motion */
+@media (prefers-reduced-motion: no-preference) {
+  .lx-candle {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: lx-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 150ms);
+  }
+  .lx-draw {
+    stroke-dasharray: var(--len, 800);
+    stroke-dashoffset: var(--len, 800);
+    animation: lx-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) 1.2s forwards;
+  }
+  .lx-fade {
+    animation: lx-fade 0.8s ease both;
+    animation-delay: var(--d, 1.6s);
+  }
+  .lx-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lx-spin 14s linear infinite;
+  }
+  .lx-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lx-pulse 2.4s ease-out infinite;
+  }
+  .lx-float {
+    animation: lx-float 7s ease-in-out infinite;
+  }
+  .lx-float-b {
+    animation: lx-float 8s ease-in-out 1.2s infinite;
+  }
+  .lx-enter {
+    animation: lx-enter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  /* Sections ease in as they scroll into view, where the browser supports scroll timelines. */
+  @supports (animation-timeline: view()) {
+    .lx-reveal {
+      animation: lx-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+@keyframes lx-rise {
+  from { transform: scaleY(0.05); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+@keyframes lx-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes lx-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes lx-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes lx-pulse {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes lx-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes lx-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lx-reveal {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
