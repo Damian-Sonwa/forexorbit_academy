@@ -190,3 +190,53 @@ test('dashboard: the market card uses the tested session logic', () => {
   assert.equal(s.sessionHeadline(s.marketSnapshot(at('2026-07-15T05:30:00Z'))), 'Sydney and Tokyo are open.');
   assert.equal(s.sessionHeadline(s.marketSnapshot(at('2026-07-15T06:30:00Z'))), 'Tokyo is open.');
 });
+
+test('app: one pair of reading fonts everywhere; monospace only where characters must be told apart', () => {
+  // Inter for text, Poppins for headings (tailwind fontFamily sans and display); nothing else loads.
+  const doc = read('pages/_document.tsx');
+  const families = [...doc.matchAll(/family=([A-Za-z+]+)/g)].map((m) => m[1]);
+  assert.deepEqual(families.sort(), ['Inter', 'Poppins']);
+  const tw = read('tailwind.config.js');
+  assert.match(tw, /sans: \['Inter'/);
+  assert.match(tw, /display: \['Poppins', 'Inter'/);
+  // No serif or decorative face is named anywhere in the UI.
+  const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
+    const rel = path.join(dir, e.name);
+    return e.isDirectory() ? walk(rel) : /\.(tsx|ts|css)$/.test(e.name) ? [rel] : [];
+  });
+  const files = [...walk('pages'), ...walk('components'), ...walk('styles')];
+  const mono = [];
+  for (const f of files) {
+    const src = read(f);
+    assert.doesNotMatch(src, /font-serif|Instrument Serif|Big Shoulders|Plex Mono|Georgia/, f);
+    if (src.includes('font-mono')) mono.push(f.split(path.sep).join('/'));
+  }
+  // Payment references and certificate IDs keep a monospace face so 0/O and 1/l stay distinct.
+  const allowed = ['components/admin/ReconcilePanel.tsx', 'pages/admin/enrollments.tsx', 'pages/admin/payments.tsx', 'pages/admin/purchases.tsx', 'pages/admin/refunds.tsx', 'pages/admin/users/[id].tsx', 'pages/certificates.tsx'];
+  assert.deepEqual(mono.sort(), allowed.sort());
+});
+
+test('page: real learning photography, licensed, light, and never passed off as students', () => {
+  const dir = path.join(ROOT, 'public', 'images', 'learn');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.webp'));
+  assert.deepEqual(files.sort(), ['beginner-smiling.webp', 'chart-screen.webp', 'learner-notes.webp', 'learning-journal.webp', 'learning-together.webp', 'self-paced-desk.webp']);
+  for (const f of files) assert.ok(fs.statSync(path.join(dir, f)).size < 120000, `${f} under 120 KB`);
+  // Every photo has a recorded source and licence.
+  const credits = read('docs/assets/landing-photo-credits.md');
+  for (const f of files) assert.match(credits, new RegExp(`\| ${f.replace('.', '\.')} \|.*\| CC0 1\.0 \|`), f);
+  // Used on the page, with real alt text; only the hero photo loads eagerly.
+  const scene = read('components/landing/HeroScene.tsx');
+  const others = read('components/landing/LearnYourWay.tsx') + read('components/landing/Community.tsx');
+  assert.match(scene, /learner-notes\.webp[\s\S]*fetchpriority: 'high'/);
+  assert.match(scene, /chart-screen\.webp/);
+  for (const f of ['beginner-smiling', 'self-paced-desk', 'learning-journal']) assert.match(read('components/landing/LearnYourWay.tsx'), new RegExp(f));
+  assert.match(read('components/landing/Community.tsx'), /learning-together\.webp/);
+  for (const src of [scene, others]) {
+    for (const [, alt] of src.matchAll(/alt="([^"]*)"/g)) assert.ok(alt.length > 12, `alt text: ${alt}`);
+  }
+  assert.equal((others.match(/loading="lazy"/g) || []).length, (others.match(/<img/g) || []).length, 'below-the-fold photos load lazily');
+  // Stock models are illustrations: no names, quotes or results attributed to them.
+  assert.doesNotMatch(others + scene, /testimonial|— [A-Z][a-z]+ [A-Z]|said|graduated|earned \$|profit of/i);
+  const page = read('pages/index.tsx');
+  for (const c of ['<HeroScene />', '<LearnYourWay />', '<Community signedIn={isAuthenticated} />', '<HeroVisual />']) assert.ok(page.includes(c), c);
+});

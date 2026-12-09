@@ -218,7 +218,7 @@ function BlockView({ block, lesson, ...rest }: { block: Block; lesson: LessonLik
       return (
         <figure className="overflow-hidden rounded-xl border border-line bg-surface-2">
           {block.label && <figcaption className="border-b border-line px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-ink-subtle">{block.label}</figcaption>}
-          <pre className="whitespace-pre-wrap break-words px-4 py-3 font-mono text-[0.8125rem] leading-relaxed text-ink sm:text-sm"><code>{block.text}</code></pre>
+          <pre className="whitespace-pre-wrap break-words px-4 py-3 font-sans text-[0.9375rem] leading-relaxed text-ink tabular-nums"><code>{block.text}</code></pre>
         </figure>
       );
     case 'table': {

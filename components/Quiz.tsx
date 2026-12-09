@@ -286,7 +286,7 @@ function StudentQuiz({ lessonId }: { lessonId: string }) {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 px-4 py-3 dark:bg-gray-900/40">
           <span className="text-sm font-semibold text-ink">Attempt {attempt.number} · Question {current + 1} of {attempt.questions.length}</span>
           {remaining !== null && (
-            <span className={`font-mono text-sm font-bold ${remaining < 60000 ? 'text-red-700' : 'text-gray-900 dark:text-white'}`} role="timer" aria-live="off" data-testid="quiz-timer">
+            <span className={`tabular-nums text-sm font-bold ${remaining < 60000 ? 'text-red-700' : 'text-gray-900 dark:text-white'}`} role="timer" aria-live="off" data-testid="quiz-timer">
               Time left {formatClock(remaining)}
             </span>
           )}

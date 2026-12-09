@@ -351,7 +351,7 @@
     @apply h-auto max-w-full rounded-xl;
   }
   .rich-html-readable :where(pre) {
-    @apply overflow-x-auto whitespace-pre-wrap rounded-xl border border-line bg-surface-2 p-3 font-mono text-[0.8125rem];
+    @apply overflow-x-auto whitespace-pre-wrap rounded-xl border border-line bg-surface-2 p-3 font-sans text-[0.9375rem] tabular-nums;
   }
 
   .rich-html-readable :where(a) {

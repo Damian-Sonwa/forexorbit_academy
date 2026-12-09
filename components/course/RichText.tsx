@@ -30,7 +30,7 @@ const ALIGN: Record<string, string> = { center: 'text-center', right: 'text-righ
 
 function Seg({ seg }: { seg: Segment }) {
   let node: React.ReactNode = seg.text;
-  if (seg.code) node = <code className="rounded bg-surface-3 px-1.5 py-0.5 font-mono text-[0.875em]">{node}</code>;
+  if (seg.code) node = <code className="rounded bg-surface-3 px-1.5 py-0.5 font-medium tabular-nums">{node}</code>;
   if (seg.bold) node = <strong>{node}</strong>;
   if (seg.italic) node = <em>{node}</em>;
   if (seg.underline) node = <u>{node}</u>;

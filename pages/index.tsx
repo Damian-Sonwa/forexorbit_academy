@@ -1,16 +1,20 @@
 /**
  * Landing page ("Orbit" redesign, December 2026).
  *
- *   Hero         editorial headline and the coded lesson-replay instrument (components/landing/HeroVisual)
+ *   Hero         a learner studying with a chart in front of her, and two app cards (components/landing/HeroScene)
  *   Glossary     a ticker of definitions under the hero, never prices (components/landing/GlossaryTicker)
+ *   Learn        three moments of self-paced learning (components/landing/LearnYourWay)
  *   Method       understand → practise → get reviewed → track, as an uptrend (components/landing/MethodPath)
+ *   Chart        the annotated lesson replay: what you will learn to read (components/landing/HeroVisual)
  *   Lab          position sizing and candle reading, no account needed (components/landing/Lab)
  *   Practice     the simulated desk and instructor reviews (components/landing/DeskPreview)
+ *   Community    level rooms, questions, consultations (components/landing/Community)
  *   Courses      the real published catalogue, pre-rendered (getStaticProps), with search and filters
  *   Free / paid, questions, closing call and a risk notice.
  *
- * No invented figures: the only numbers are the catalogue's own counts, the visitor's clock and
- * what the visitor types into the lab. Styles: styles/landing.css (scoped under .lx).
+ * Photos are CC0 learning scenes (public/images/learn, docs/assets/landing-photo-credits.md):
+ * illustrations, never named or quoted as students. No invented figures: the only numbers are the
+ * catalogue's own counts and what the visitor types into the lab. Styles: styles/landing.css (.lx).
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -21,6 +25,9 @@ import BrandLogo from '@/components/BrandLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 import HeroVisual from '@/components/landing/HeroVisual';
 import GlossaryTicker from '@/components/landing/GlossaryTicker';
+import HeroScene from '@/components/landing/HeroScene';
+import LearnYourWay from '@/components/landing/LearnYourWay';
+import Community from '@/components/landing/Community';
 import MethodPath from '@/components/landing/MethodPath';
 import Lab from '@/components/landing/Lab';
 import DeskPreview from '@/components/landing/DeskPreview';
@@ -283,12 +290,12 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           <div aria-hidden className="lx-grid pointer-events-none absolute inset-0" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20">
             <div>
-              <p className="lx-kicker lx-enter">ForexOrbit Academy · Forex education</p>
+              <p className="lx-kicker lx-enter">A forex academy for self-learners</p>
               <h1 className="lx-serif lx-enter mt-6 text-[2.5rem] leading-[1.08] sm:text-5xl xl:text-[3.75rem]" style={{ ['--d' as string]: '0.08s' }}>
                 Learn the market <em className="text-[var(--fo-brand-strong)]">before</em> you trade it.
               </h1>
               <p className="lx-enter mt-7 max-w-xl text-lg leading-relaxed text-[var(--fo-text-muted)]" style={{ ['--d' as string]: '0.16s' }}>
-                A structured forex academy. Lessons that explain why price moves, a practice desk with virtual funds, and instructors who review your trades. Build the judgement first; risk real money later, or never.
+                Short lessons that teach you to read a chart and why price moves, a practice desk with virtual funds, and instructors who review your work. Learn at your own pace, and build the judgement before you risk real money.
               </p>
               <div className="lx-enter mt-9 flex flex-col gap-3 sm:flex-row" style={{ ['--d' as string]: '0.24s' }}>
                 <Link href={accountHref} className="lx-btn lx-btn-primary !min-h-[3.25rem] !px-7">
@@ -304,11 +311,29 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
                 ))}
               </ul>
             </div>
-            <HeroVisual />
+            <HeroScene />
           </div>
         </section>
 
         <GlossaryTicker />
+
+        {/* ---------------------------------------------------------------- Learn your way */}
+        <section id="learn" className="scroll-mt-20 pt-24 lg:pt-32">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="lx-reveal mb-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+              <div>
+                <p className="lx-kicker">Made for self-learners</p>
+                <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">
+                  Teach yourself the market, <em className="text-[var(--fo-brand-strong)]">one lesson at a time.</em>
+                </h2>
+              </div>
+              <p className="max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)] lg:justify-self-end">
+                No classroom timetable and no pressure to trade. You decide when to study; the academy keeps the order, your notes and your progress.
+              </p>
+            </div>
+            <LearnYourWay />
+          </div>
+        </section>
 
         {/* ---------------------------------------------------------------- Method */}
         <section id="method" className="scroll-mt-20 py-24 lg:py-32">
@@ -326,6 +351,36 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             </div>
             <div className="lx-reveal mt-14">
               <MethodPath steps={METHOD} />
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------------- Read the chart */}
+        <section id="chart" className="scroll-mt-20 border-t border-[var(--fo-line)] bg-[var(--fo-shell)] py-24 lg:py-28">
+          <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+            <div className="lx-reveal">
+              <p className="lx-kicker">What you will learn to read</p>
+              <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">
+                A chart that looks like noise today <em className="text-[var(--fo-brand-strong)]">will make sense.</em>
+              </h2>
+              <p className="mt-5 max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)]">
+                This is a lesson replay from the first courses. Every mark on it is something you learn to see for yourself:
+              </p>
+              <ul className="mt-6 space-y-3 text-[0.9375rem]">
+                {[
+                  ['A level', 'where price turned before, and why it may turn again'],
+                  ['An entry', 'chosen at the retest, not in the excitement of the break'],
+                  ['A stop and a target', 'decided before the trade, with the risk sized to match'],
+                ].map(([term, meaning]) => (
+                  <li key={term} className="flex items-start gap-3">
+                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-[var(--fo-brand)]" />
+                    <span className="text-[var(--fo-text-muted)]"><strong className="font-semibold text-[var(--fo-text)]">{term}</strong> {meaning}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="lx-reveal">
+              <HeroVisual />
             </div>
           </div>
         </section>
@@ -378,6 +433,13 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             <div className="lx-reveal">
               <DeskPreview />
             </div>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------------- Community */}
+        <section id="community" className="scroll-mt-20 border-t border-[var(--fo-line)] py-24 lg:py-32">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <Community signedIn={isAuthenticated} />
           </div>
         </section>
 

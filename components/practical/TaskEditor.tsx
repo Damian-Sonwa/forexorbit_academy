@@ -139,7 +139,7 @@ export default function TaskEditor({ draft, onChange, courses, errorField, locke
           {def.objectives.length < 6 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDef({ objectives: [...def.objectives, ''] })}><Plus className="h-4 w-4" aria-hidden />Add objective</button>}
           {errFor('objectives') && <p className="text-xs font-medium text-down">{errFor('objectives')}</p>}
         </div>
-        <Field label="Instructions" error={errFor('instructions')}><textarea className="input min-h-[14rem] w-full font-mono text-[13px] leading-relaxed" maxLength={6000} value={def.instructions} onChange={(e) => setDef({ instructions: e.target.value })} /></Field>
+        <Field label="Instructions" error={errFor('instructions')}><textarea className="input min-h-[14rem] w-full text-sm leading-relaxed" maxLength={6000} value={def.instructions} onChange={(e) => setDef({ instructions: e.target.value })} /></Field>
       </Card>
 
       <Card title="Trading requirements" hint="What the student must do on the simulator. These rules are what the automatic checks measure.">

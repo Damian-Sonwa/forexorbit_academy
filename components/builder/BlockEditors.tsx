@@ -360,7 +360,7 @@ export function BlockEditor(props: EditorProps) {
       return (
         <div className="space-y-3">
           <input className="input w-full" placeholder="Label (optional), e.g. Position size calculation" maxLength={80} value={block.label} readOnly={readOnly} onChange={(e) => onChange({ ...block, label: e.target.value })} aria-label="Example label" />
-          <textarea className="input min-h-[8rem] w-full font-mono text-sm" spellCheck={false} maxLength={20000} value={block.text} readOnly={readOnly} onChange={(e) => onChange({ ...block, text: e.target.value })} aria-label="Example text" />
+          <textarea className="input min-h-[8rem] w-full text-sm tabular-nums" spellCheck={false} maxLength={20000} value={block.text} readOnly={readOnly} onChange={(e) => onChange({ ...block, text: e.target.value })} aria-label="Example text" />
         </div>
       );
     case 'table':
