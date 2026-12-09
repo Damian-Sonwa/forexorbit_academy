@@ -254,12 +254,23 @@ export default function Pricing() {
                 <RotateCcw className="h-5 w-5 text-primary-600 dark:text-primary-400" aria-hidden />
                 <h2 className="font-display text-lg font-bold">Refunds</h2>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-white/70">
-                Each refund request is reviewed individually. Contact support with the payment reference from your Paystack receipt.
+              <p className="mt-3 text-sm leading-relaxed text-white/80">
+                Refunds are not automatic. Each request is looked at by our team, and whether to refund is our decision.
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-white/70">
-                An approved refund is sent back through Paystack and shows on your Payments page. A full refund may end your access to that course.
-              </p>
+              <ol className="mt-4 space-y-3 text-sm leading-relaxed text-white/70">
+                <li className="flex gap-3">
+                  <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-500/20 text-xs font-semibold text-primary-400">1</span>
+                  <span><strong className="font-semibold text-white">Ask.</strong> Contact support, tell us what went wrong, and include the payment reference from your Paystack receipt.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-500/20 text-xs font-semibold text-primary-400">2</span>
+                  <span><strong className="font-semibold text-white">We decide.</strong> Support reviews your request and decides whether to refund all of the payment, part of it, or none of it. We let you know either way.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span aria-hidden className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-500/20 text-xs font-semibold text-primary-400">3</span>
+                  <span><strong className="font-semibold text-white">If approved.</strong> The money goes back through Paystack and the refund shows on your Payments page. A full refund may end your access to that course.</span>
+                </li>
+              </ol>
               <Link href="/support" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400">
                 Contact support <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>

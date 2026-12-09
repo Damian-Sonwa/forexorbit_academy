@@ -37,6 +37,7 @@ function compile(relative, cache = new Map()) {
   const localRequire = (id) => {
     if (id in stubs) { const s = stubs[id]; return typeof s === 'function' ? { __esModule: true, default: s } : s; }
     if (id === '@/lib/plain-text') return loadModule('lib/plain-text.ts');
+    if (id === '@/lib/course-cover-title') return loadModule('lib/course-cover-title.ts');
     if (id.startsWith('@/components/') || id.startsWith('./')) {
       const base = id.startsWith('./') ? path.join(path.dirname(relative), id) : id.replace('@/', '');
       for (const ext of ['.tsx', '.ts']) if (fs.existsSync(path.join(ROOT, base + ext))) return compile(base + ext, cache);

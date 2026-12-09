@@ -8,7 +8,7 @@ import Link from 'next/link';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import Footer from '@/components/Footer';
-import CourseCover from '@/components/CourseCover';
+import CourseHeroCover from '@/components/CourseHeroCover';
 import CourseIntro from '@/components/course/CourseIntro';
 import { moduleHeadings } from '@/components/student/LessonOutline';
 import OrbitProgress from '@/components/ui/OrbitProgress';
@@ -204,17 +204,16 @@ export default function CourseDetailPage() {
           {/* Main Content */}
           <div className="lg:col-span-2">
             <div className="panel-hero mb-6">
-              <div className="relative">
-                <CourseCover course={course} aspect="aspect-[16/9] sm:aspect-[21/9]" priority className="rounded-none" />
-                <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--fo-surface-1)] via-[color-mix(in_srgb,var(--fo-surface-1)_35%,transparent)] to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
-                  <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <span className={`chip backdrop-blur-md ${difficultyClass}`}>{course.difficulty}</span>
-                    {course.category && <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">{course.category.replace(/-/g, ' ')}</span>}
-                  </div>
-                  <h1 className="page-title break-words sm:!text-[2.5rem]">{course.title}</h1>
-                </div>
-              </div>
+              {/* An uploaded cover already shows the course name, so the title is not printed over it. */}
+              <CourseHeroCover
+                course={course}
+                title={course.title}
+                priority
+                chips={<>
+                  <span className={`chip backdrop-blur-md ${difficultyClass}`}>{course.difficulty}</span>
+                  {course.category && <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">{course.category.replace(/-/g, ' ')}</span>}
+                </>}
+              />
               <div className="p-5 pt-2 sm:p-7 sm:pt-3">
 
               {/* Builder details: summary, objectives, prerequisites, time (shared with the preview). */}

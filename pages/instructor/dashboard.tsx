@@ -16,8 +16,11 @@ import { previewText } from '@/lib/plain-text';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
-import PageHeader, { ReadoutStrip } from '@/components/ui/PageHeader';
 import { PortalNav } from '@/components/instructor/portal/PortalShell';
+import { TeachingDesk, TeachingHero } from '@/components/instructor/portal/TeachingHome';
+import { Metric, MetricGrid } from '@/components/student/dashboard/Panels';
+import { usePortalResource } from '@/hooks/usePortalResource';
+import type { InstructorOverview } from '@/lib/instructor-portal';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import RichTextEditor from '@/components/RichTextEditor';
 import { useAuth } from '@/hooks/useAuth';
@@ -79,6 +82,8 @@ export default function InstructorDashboard() {
   const { socket, connected } = useSocket();
   const [allCourses, setAllCourses] = useState<Course[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
+  // The grading queue and teaching figures for the hero and the teaching desk (Phase 12 overview).
+  const overview = usePortalResource<InstructorOverview>(user?.role === 'instructor' ? '/instructor/overview' : null);
   const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
   const [selectedCourseData, setSelectedCourseData] = useState<Course | null>(null);
   const [courseLessons, setCourseLessons] = useState<Lesson[]>([]);
@@ -695,28 +700,31 @@ export default function InstructorDashboard() {
       {/* Sidebar is NOT controlled by chat state, modal state, or consultation selection */}
       <div className="flex flex-1 overflow-hidden pt-14 lg:pt-0 lg:items-start">
         <Sidebar />
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-12 pt-6 sm:px-6 lg:px-10 lg:pt-10">
-        <PageHeader
-          kicker="Instructor workspace"
-          title="Instructor Dashboard"
-          lede="Manage your courses, lessons, and track student progress"
-          className="!mb-6"
-        />
+        {/* lx-dash: the landing page's "Orbit" design language (styles/landing.css). */}
+        <main className="lx-dash mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-10">
+        <TeachingHero name={user?.name ?? null} overview={overview.data} loading={overview.loading} />
+
         {/* Phase 12: the teaching portal's areas (overview, students, grading, activity, profile). */}
-        <div className="mb-6"><PortalNav pathname={router.pathname} /></div>
+        <div className="my-8"><PortalNav pathname={router.pathname} badges={overview.data ? { Grading: overview.data.metrics.pendingSubmissions } : undefined} /></div>
 
-        <ReadoutStrip
-          className="mb-6"
-          items={[
-            { label: 'All Courses', value: analytics === null ? <span className="orbit-skeleton inline-block h-7 w-14 rounded-md" aria-label="Loading" /> : (analytics?.totalCourses ?? allCourses.length) },
-            { label: 'Total Lessons', value: analytics === null ? <span className="orbit-skeleton inline-block h-7 w-14 rounded-md" aria-label="Loading" /> : (analytics?.totalLessons ?? 0) },
-            { label: 'Total Students', value: analytics === null ? <span className="orbit-skeleton inline-block h-7 w-14 rounded-md" aria-label="Loading" /> : (analytics?.totalStudents ?? 0) },
-            { label: 'Enrollments', value: analytics === null ? <span className="orbit-skeleton inline-block h-7 w-14 rounded-md" aria-label="Loading" /> : (analytics?.totalEnrollments ?? analytics?.enrolledStudents ?? 0) },
-          ]}
-        />
+        <div className="mb-8">
+          <MetricGrid cols="lg:grid-cols-4">
+            {[
+              ['All courses', analytics?.totalCourses ?? allCourses.length],
+              ['Lessons', analytics?.totalLessons ?? 0],
+              ['Students', analytics?.totalStudents ?? 0],
+              ['Enrolments', analytics?.totalEnrollments ?? analytics?.enrolledStudents ?? 0],
+            ].map(([label, value]) => (
+              <Metric key={label as string} label={label as string} value={analytics === null ? <span className="orbit-skeleton inline-block h-7 w-14 rounded-md" aria-label="Loading" /> : (value as number)} />
+            ))}
+          </MetricGrid>
+        </div>
 
+        <div className="mb-10"><TeachingDesk overview={overview.data} /></div>
+
+        <div className="mb-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
         {FEATURES.COMMUNITY && (
-        <div className="card rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 flex-shrink-0">
+        <div className="lx-card p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 flex-shrink-0">
           <div className="flex items-center space-x-3">
             <svg className="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
@@ -741,7 +749,7 @@ export default function InstructorDashboard() {
         {/* Consultation removed from dashboard - now only in sidebar page (/consultations/expert) */}
 
         {/* FIX: Upcoming Classes Section - Allow instructors to post upcoming classes */}
-        <div className="card rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 flex-shrink-0">
+        <div className="lx-card p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 flex-shrink-0">
           <div className="flex items-center space-x-3">
             <svg className="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -761,10 +769,11 @@ export default function InstructorDashboard() {
             <span>{showClassForm ? 'Cancel' : 'Post Class'}</span>
           </button>
         </div>
+        </div>
 
         {/* FIX: Class Creation Form */}
         {showClassForm && (
-          <div className="card rounded-xl p-4 sm:p-6 mb-3 sm:mb-4">
+          <div className="lx-card p-4 sm:p-6 mb-4">
             <h3 className="text-lg font-bold mb-4 text-ink">Create New Class/Event</h3>
             <form onSubmit={editingClass ? handleUpdateClass : handleCreateClass} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -878,13 +887,13 @@ export default function InstructorDashboard() {
 
         {/* FIX: List of Upcoming Classes */}
         {upcomingClasses.length > 0 && (
-          <div className="card rounded-xl p-4 sm:p-6 mb-3 sm:mb-4">
+          <div className="lx-card p-4 sm:p-6 mb-4">
             <h3 className="text-lg font-bold mb-4 text-ink">Your Scheduled Classes</h3>
             <div className="space-y-3">
               {upcomingClasses.map((cls) => (
                 <div
                   key={cls._id}
-                  className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl border border-gray-200 dark:border-gray-600"
+                  className="p-4 bg-surface-2 rounded-2xl border border-line"
                 >
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <div className="flex-1">
@@ -946,7 +955,7 @@ export default function InstructorDashboard() {
         )}
 
         {/* Student Demo Task Submissions */}
-        <div className="card rounded-xl p-4 sm:p-6 mb-3 sm:mb-4">
+        <div className="lx-card p-4 sm:p-6 mb-4">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="text-lg font-bold text-ink">Student Demo Task Submissions</h3>
@@ -972,7 +981,7 @@ export default function InstructorDashboard() {
               {demoSubmissions.map((submission) => (
                 <div
                   key={submission._id}
-                  className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl border border-gray-200 dark:border-gray-600"
+                  className="p-4 bg-surface-2 rounded-2xl border border-line"
                 >
                   <div className="flex flex-col lg:flex-row gap-4">
                     <div className="flex-1">
@@ -1010,7 +1019,7 @@ export default function InstructorDashboard() {
                           <p className={`font-medium ${
                             submission.profitLoss > 0 ? 'text-green-600 dark:text-green-400' :
                             submission.profitLoss < 0 ? 'text-red-600 dark:text-red-400' :
-                            'text-gray-900 dark:text-white'
+                            'text-ink'
                           }`}>
                             {submission.profitLoss !== undefined ? `$${submission.profitLoss.toFixed(2)}` : '-'}
                           </p>
@@ -1072,8 +1081,8 @@ export default function InstructorDashboard() {
         {/* Main Content Area */}
         <div id="course-management-section" className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           {/* Left Panel: Courses by Level */}
-          <div className="card lg:col-span-1 rounded-xl">
-            <div className="p-3 sm:p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between sticky top-0 bg-white dark:bg-gray-800 z-10">
+          <div className="lx-card lg:col-span-1 overflow-hidden">
+            <div className="p-3 sm:p-4 border-b border-line flex items-center justify-between sticky top-0 bg-surface-1 z-10">
               <h2 className="text-lg sm:text-xl font-bold text-ink">All Courses</h2>
               <button
                 onClick={() => void router.push('/builder/new')}
@@ -1097,7 +1106,7 @@ export default function InstructorDashboard() {
                         className={`w-full rounded-lg border-2 transition-all ${
                           selectedCourse === (course._id || course.id)
                             ? 'border-level-basic-dark dark:border-level-basic bg-level-basic-light dark:bg-level-basic/20'
-                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                            : 'border-line hover:border-gray-300 dark:hover:border-gray-600'
                         }`}
                       >
                         {canReadCourseLessons(user?.role, user?.id, course.instructorId) ? (
@@ -1120,7 +1129,7 @@ export default function InstructorDashboard() {
                               e.stopPropagation();
                               handleEditCourse(course);
                             }}
-                            className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
+                            className="text-xs px-2 py-1 bg-surface-3 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
                           >
                             Edit
                           </button>
@@ -1144,7 +1153,7 @@ export default function InstructorDashboard() {
                         className={`w-full rounded-lg border-2 transition-all ${
                           selectedCourse === (course._id || course.id)
                             ? 'border-level-intermediate-dark dark:border-level-intermediate bg-level-intermediate-light dark:bg-level-intermediate/20'
-                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                            : 'border-line hover:border-gray-300 dark:hover:border-gray-600'
                         }`}
                       >
                         {canReadCourseLessons(user?.role, user?.id, course.instructorId) ? (
@@ -1167,7 +1176,7 @@ export default function InstructorDashboard() {
                               e.stopPropagation();
                               handleEditCourse(course);
                             }}
-                            className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
+                            className="text-xs px-2 py-1 bg-surface-3 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
                           >
                             Edit
                           </button>
@@ -1191,7 +1200,7 @@ export default function InstructorDashboard() {
                         className={`w-full rounded-lg border-2 transition-all ${
                           selectedCourse === (course._id || course.id)
                             ? 'border-level-advanced-dark dark:border-level-advanced bg-level-advanced-light dark:bg-level-advanced/20'
-                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                            : 'border-line hover:border-gray-300 dark:hover:border-gray-600'
                         }`}
                       >
                         {canReadCourseLessons(user?.role, user?.id, course.instructorId) ? (
@@ -1214,7 +1223,7 @@ export default function InstructorDashboard() {
                               e.stopPropagation();
                               handleEditCourse(course);
                             }}
-                            className="text-xs px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
+                            className="text-xs px-2 py-1 bg-surface-3 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-600"
                           >
                             Edit
                           </button>
@@ -1288,7 +1297,7 @@ export default function InstructorDashboard() {
         <div className="glass-scrim fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
           <div className="card rounded-xl sm:rounded-2xl shadow-2xl max-w-4xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
             {/* Modal Header */}
-            <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700 bg-neutral-50 dark:bg-neutral-900">
+            <div className="p-4 sm:p-6 border-b border-line bg-neutral-50 dark:bg-neutral-900">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <h2 className="text-xl sm:text-2xl font-bold flex items-center text-ink">
                   <svg className="w-6 h-6 mr-2 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1339,7 +1348,7 @@ export default function InstructorDashboard() {
                   {newsItems.map((news) => (
                     <div
                       key={news._id}
-                      className="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl border border-gray-200 dark:border-gray-600 hover:shadow-lg transition-shadow"
+                      className="p-4 bg-surface-2 rounded-2xl border border-line hover:shadow-lg transition-shadow"
                     >
                       <div className="flex items-start justify-between mb-2">
                         <span className="px-2 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-xs font-semibold rounded capitalize">
@@ -1419,7 +1428,7 @@ export default function InstructorDashboard() {
         <div className="glass-scrim fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
           <div className="card rounded-xl sm:rounded-2xl shadow-2xl max-w-2xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-hidden flex flex-col">
             {/* Modal Header */}
-            <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700 bg-neutral-50 dark:bg-neutral-900">
+            <div className="p-4 sm:p-6 border-b border-line bg-neutral-50 dark:bg-neutral-900">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg sm:text-xl md:text-2xl font-bold flex items-center text-ink">
                   {editingNews._id ? (

@@ -29,7 +29,7 @@ const STAFF = new Set(['instructor', 'admin', 'superadmin']);
 export function PortalNav({ pathname, badges = {} }: { pathname: string; badges?: Record<string, number> }) {
   return (
     <nav aria-label="Teaching areas" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="inline-flex min-w-max gap-1 rounded-xl border border-line bg-surface-2 p-1">
+      <ul className="lx-seg min-w-max">
         {PORTAL_NAV.map((item) => {
           const active = item.match(pathname);
           const badge = badges[item.label];
@@ -38,10 +38,10 @@ export function PortalNav({ pathname, badges = {} }: { pathname: string; badges?
               <Link
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium transition-colors ${active ? 'bg-surface-1 text-ink shadow-panel' : 'text-ink-muted hover:text-ink'}`}
+                className={`flex min-h-[2.5rem] items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors ${active ? 'bg-surface-1 text-ink shadow-panel' : 'text-ink-muted hover:text-ink'}`}
               >
                 {item.label}
-                {typeof badge === 'number' && badge > 0 && <span className="rounded-full bg-primary-500 px-1.5 text-2xs font-semibold text-neutral-950 num">{badge}</span>}
+                {typeof badge === 'number' && badge > 0 && <span className="rounded-full bg-[var(--fo-brand)] px-1.5 py-px text-2xs font-semibold text-[#140a02] num">{badge}</span>}
               </Link>
             </li>
           );
@@ -70,7 +70,8 @@ export default function PortalShell({ title, lede, actions, badges, children }: 
       <Header />
       <div className="flex flex-1 relative overflow-hidden lg:items-start">
         <Sidebar />
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-12 pt-20 sm:px-6 lg:px-10 lg:pt-10">
+        {/* lx-dash: the landing page's "Orbit" design language (styles/landing.css). */}
+        <main className="lx-dash mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-20 sm:px-6 lg:px-10 lg:pt-10">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="page-kicker">Teaching</p>

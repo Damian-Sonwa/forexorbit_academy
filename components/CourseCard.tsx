@@ -10,6 +10,7 @@ import { messageFromUnknown } from '@/lib/public-error';
 import { useAuth } from '@/hooks/useAuth';
 import { previewText } from '@/lib/plain-text';
 import CourseCover from '@/components/CourseCover';
+import { coverCarriesTitle } from '@/lib/course-cover-title';
 import OrbitProgress from '@/components/ui/OrbitProgress';
 import { difficultyChip } from '@/lib/difficulty-style';
 
@@ -28,6 +29,8 @@ export default function CourseCard({ course, onEnroll, onUnenroll }: CourseCardP
   // One enrollment action at a time; the server's answer is shown on the card.
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  // The course's own cover already shows its name; print the title only over a stock photo.
+  const [stockPhoto, setStockPhoto] = useState(() => !coverCarriesTitle(course));
   const run = async (action?: (id: string) => void | Promise<void>) => {
     if (!action || busy) return;
     setBusy(true);
@@ -45,7 +48,7 @@ export default function CourseCard({ course, onEnroll, onUnenroll }: CourseCardP
   return (
     <article className="card card-interactive group flex h-full flex-col overflow-hidden !p-0">
       <Link href={`/courses/${courseId}`} aria-label={course.title} tabIndex={-1} className="relative block overflow-hidden">
-        <CourseCover course={course} className="rounded-none transition-transform duration-500 ease-orbit motion-safe:group-hover:scale-[1.03]" />
+        <CourseCover course={course} onStockPhoto={setStockPhoto} className="rounded-none transition-transform duration-500 ease-orbit motion-safe:group-hover:scale-[1.03]" />
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[var(--fo-surface-1)] to-transparent" />
         <span className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {course.difficulty && (
@@ -62,8 +65,9 @@ export default function CourseCard({ course, onEnroll, onUnenroll }: CourseCardP
           {course.owned ? <span className="chip chip-brand">Full access</span> : null}
         </div>
 
-        <h3 className="font-display text-lg font-semibold leading-snug tracking-tight text-ink">
-          <Link href={`/courses/${courseId}`} className="transition-colors hover:text-primary-600 dark:hover:text-primary-400">
+        {/* Kept for screen readers and search even when the cover already shows the name. */}
+        <h3 className={stockPhoto ? 'font-display text-lg font-semibold leading-snug tracking-tight text-ink' : 'sr-only'} data-testid="course-card-title">
+          <Link href={`/courses/${courseId}`} tabIndex={stockPhoto ? undefined : -1} className="transition-colors hover:text-primary-600 dark:hover:text-primary-400">
             {course.title}
           </Link>
         </h3>

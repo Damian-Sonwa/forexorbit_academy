@@ -40,6 +40,7 @@ function compile(relative, cache = new Map()) {
   const localRequire = (id) => {
     if (id in stubs) { const s = stubs[id]; return typeof s === 'function' ? { __esModule: true, default: s } : s; }
     if (id === '@/lib/plain-text') return loadModule('lib/plain-text.ts');
+    if (id === '@/lib/course-cover-title') return loadModule('lib/course-cover-title.ts');
     if (id === '@/lib/safe-url') return require('../lib/safe-url');
     if (id.startsWith('@/components/')) {
       const base = id.replace('@/', '');

@@ -39,6 +39,8 @@ import { apiClient } from '@/lib/api-client';
 import { loginHref } from '@/lib/login-redirect';
 import { previewText } from '@/lib/plain-text';
 import CourseCover from '@/components/CourseCover';
+import HeroContours from '@/components/landing/HeroContours';
+import { coverCarriesTitle } from '@/lib/course-cover-title';
 
 const subjectLabels: Record<string, string> = {
   basics: 'Market structure',
@@ -81,6 +83,7 @@ function CatalogEntry({
     }
   };
   const courseHref = isAuthenticated ? `/courses/${courseId}` : loginHref(`/courses/${courseId}`);
+  const [titleOnCover, setTitleOnCover] = useState(() => coverCarriesTitle(course));
   const description = previewText(course.description);
   const lessonCount = course.lessons?.length;
   const meta = [levelLabel(course.difficulty), lessonCount ? `${lessonCount} ${lessonCount === 1 ? 'lesson' : 'lessons'}` : catalogSubject(course.category)]
@@ -90,12 +93,13 @@ function CatalogEntry({
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[var(--fo-line)] bg-[var(--fo-surface-1)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--fo-shadow-lift)]">
       <Link href={courseHref} className="block overflow-hidden" aria-label={course.title} tabIndex={-1}>
-        <CourseCover course={course} className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
+        <CourseCover course={course} onStockPhoto={(stock) => setTitleOnCover(!stock)} className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
       </Link>
       <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
         <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-[var(--fo-text-subtle)]">{meta}</p>
-        <h3 className="lx-serif mt-2 text-xl leading-snug">
-          <Link href={courseHref} className="hover:text-[var(--fo-brand-strong)]">{course.title}</Link>
+        {/* The course's own cover already shows its name; the title is shown only over a stock photo. */}
+        <h3 className={titleOnCover ? 'sr-only' : 'lx-serif mt-2 text-xl leading-snug'}>
+          <Link href={courseHref} tabIndex={titleOnCover ? -1 : undefined} className="hover:text-[var(--fo-brand-strong)]">{course.title}</Link>
         </h3>
         {description ? <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--fo-text-muted)]">{description}</p> : null}
         <div className="mt-auto pt-6">
@@ -287,8 +291,8 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
       <main>
         {/* ---------------------------------------------------------------- Hero */}
         <section className="lx-hero-bg relative overflow-hidden">
-          <div aria-hidden className="lx-rings pointer-events-none absolute inset-0" />
-          <div aria-hidden className="lx-grid pointer-events-none absolute inset-0" />
+          <HeroContours />
+          <div aria-hidden className="lx-grid lx-grid-quiet pointer-events-none absolute inset-0" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20">
             <div>
               <p className="lx-kicker lx-enter">A forex academy for self-learners</p>

@@ -34,15 +34,25 @@ interface CourseCoverProps {
   /** Tailwind aspect class; 16:10 suits the mixed catalog photos. */
   aspect?: string;
   priority?: boolean;
+  /** Called with true while the picture shown is a stock catalog photo (no course name on it). */
+  onStockPhoto?: (stock: boolean) => void;
 }
 
-export default function CourseCover({ course, className = '', aspect = 'aspect-[16/10]', priority = false }: CourseCoverProps) {
+/** Whether the cover already shows the course name (lib/course-cover-title.ts). */
+export { coverCarriesTitle } from '@/lib/course-cover-title';
+
+export default function CourseCover({ course, className = '', aspect = 'aspect-[16/10]', priority = false, onStockPhoto }: CourseCoverProps) {
   const fallback = fallbackCover(String(course._id || course.id || course.title || ''));
   const [src, setSrc] = useState(() => courseCoverSrc(course));
 
   useEffect(() => {
     setSrc(courseCoverSrc(course));
   }, [course.thumbnail, course._id, course.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Lets a card show the title when the picture is a stock photo (no thumbnail, or it failed).
+  useEffect(() => {
+    onStockPhoto?.(src === fallback);
+  }, [src, fallback]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className={`relative overflow-hidden bg-neutral-100 dark:bg-neutral-900 ${aspect} ${className}`}>

@@ -43,6 +43,7 @@ function compile(relative, cache = new Map()) {
       return typeof s === 'function' ? { __esModule: true, default: s } : s;
     }
     if (id === '@/lib/plain-text') return loadModule('lib/plain-text.ts');
+    if (id === '@/lib/course-cover-title') return loadModule('lib/course-cover-title.ts');
     if (id.startsWith('./')) {
       const base = path.join(path.dirname(relative), id);
       for (const ext of ['.tsx', '.ts']) if (fs.existsSync(path.join(ROOT, base + ext))) return compile(base + ext, cache);

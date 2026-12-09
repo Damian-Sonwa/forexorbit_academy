@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import OrbitProgress from '@/components/ui/OrbitProgress';
 import CourseCover from '@/components/CourseCover';
+import { coverCarriesTitle } from '@/lib/course-cover-title';
 import type {
   ActivityEvent,
   AssessmentPerformance,
@@ -225,7 +226,8 @@ export function MyCourses({ courses }: { courses: CourseCard[] }) {
           </div>
           <div className="flex flex-1 flex-col p-5">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="lx-serif text-lg leading-snug text-ink">{txt(c.title)}</h3>
+              {/* The course's own cover already shows its name; the title is shown only over a stock photo. */}
+              <h3 className={coverCarriesTitle({ thumbnail: c.thumbnail }) ? 'sr-only' : 'lx-serif text-lg leading-snug text-ink'}>{txt(c.title)}</h3>
               <span className={`chip shrink-0 ${c.status === 'completed' ? 'chip-up' : c.status === 'in_progress' ? 'chip-brand' : ''}`}>{COURSE_STATUS[c.status]}</span>
             </div>
             <p className="mt-1 text-xs capitalize text-ink-subtle">{[c.difficulty, c.category].filter(Boolean).join(' · ')}{c.archived ? ' · archived' : ''}</p>

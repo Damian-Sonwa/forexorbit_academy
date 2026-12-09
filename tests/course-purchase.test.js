@@ -281,7 +281,9 @@ test('source contract: pricing and checkout say the customer pays the service fe
     assert.match(source, /COURSE_LOCAL_CARD_TOTAL_KOBO/, file);
     assert.doesNotMatch(source, /ForexOrbit (covers|absorbs|pays)/i, file);
   }
-  assert.match(page, /reviewed individually/);
+  // Refunds are discretionary: said plainly, with the three steps a student goes through.
+  assert.match(page, /Refunds are not automatic\. Each request is looked at by our team, and whether to refund is our decision\./);
+  assert.match(page, /decides whether to refund all of the payment, part of it, or none of it/);
   assert.match(page, /A full refund may end your access to that course/);
   assert.match(page, /Selected courses offer free preview lessons/);
   for (const file of ['pages/pricing.tsx', 'pages/how-it-works.tsx', 'components/monetization/PaystackCourseUnlock.tsx', 'pages/courses/[id]/lessons/[lessonId].tsx']) {

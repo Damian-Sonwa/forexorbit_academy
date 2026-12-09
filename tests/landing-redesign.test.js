@@ -147,7 +147,14 @@ test('page: no session clock; the glossary ticker, diamond markers and the metho
   assert.doesNotMatch(page, /SessionClock|market-sessions/);
   for (const c of ['<GlossaryTicker />', '<MethodPath steps={METHOD} />']) assert.ok(page.includes(c), c);
   assert.match(page, /rotate-45 bg-\[var\(--fo-brand\)\]/, 'diamond markers in the hero list');
-  assert.match(page, /lx-rings/, 'the orbit rings stay in the hero background');
+  // December 2026: the hero's orbit rings became topographic contours (the dashboards keep the rings).
+  assert.match(page, /<HeroContours \/>/, 'contour artwork in the hero background');
+  assert.doesNotMatch(page, /lx-rings/, 'no concentric rings on the homepage');
+  const contours = read('components/landing/HeroContours.tsx');
+  assert.match(contours, /aria-hidden/);
+  assert.match(contours, /vectorEffect="non-scaling-stroke"/, 'hairlines stay thin at every size');
+  assert.doesNotMatch(contours, /<circle|<image|\.png|\.webp/, 'no circles, no raster image');
+  assert.match(read('styles/landing.css'), /prefers-reduced-motion: reduce\) \{\s*\.lx-contours-drift \{\s*animation: none;/, 'the drift stops under reduced motion');
   // The partial revert removed these devices.
   for (const gone of ['Level', 'Receipt', 'OrderTicket']) assert.equal(fs.existsSync(path.join(ROOT, `components/landing/${gone}.tsx`)), false, gone);
   // The glossary defines; it never quotes a price.
@@ -294,4 +301,35 @@ test('dashboard: "your path" fills the landing method from the student\'s own da
   const page = read('pages/dashboard.tsx');
   for (const c of ['<YourPath data={data} />', '<TermOfDay generatedAt={data.generatedAt} />', '<CommunityCard />']) assert.ok(page.includes(c), c);
   assert.match(read('components/student/dashboard/LearningExtras.tsx'), /from '@\/components\/landing\/glossary'/, 'one glossary for landing and dashboard');
+});
+
+test('instructor dashboard: the landing page language, the real grading queue, the landing promises', () => {
+  const page = read('pages/instructor/dashboard.tsx');
+  assert.match(page, /<main className="lx-dash /);
+  assert.match(page, /usePortalResource<InstructorOverview>\(user\?\.role === 'instructor' \? '\/instructor\/overview' : null\)/, 'one existing endpoint, instructors only');
+  for (const c of ['<TeachingHero ', '<TeachingDesk ', '<PortalNav pathname={router.pathname} badges=']) assert.ok(page.includes(c), c);
+  assert.doesNotMatch(page, /<PageHeader|<ReadoutStrip/, 'the old header and strip are replaced');
+  assert.doesNotMatch(page, /bg-gray-50 dark:bg-gray-700|bg-white dark:bg-gray-800/, 'legacy greys swapped for theme tokens');
+  const home = read('components/instructor/portal/TeachingHome.tsx');
+  for (const href of ['/builder/new', '/instructor/grading', '/instructor/practical-tasks', '/instructor/students']) assert.ok(home.includes(`'${href}'`) || home.includes(`"${href}"`), href);
+  assert.match(home, /m\.pendingSubmissions/);
+  assert.match(home, /All caught up/);
+  assert.match(home, /loading \? 'Reading your grading queue…'/, 'no zeros while loading');
+  // Every portal page shares the scope through the frame.
+  assert.match(read('components/instructor/portal/PortalShell.tsx'), /<main className="lx-dash /);
+});
+
+test('course covers: the name is shown once (on an uploaded cover it is already in the picture)', () => {
+  const { coverCarriesTitle } = loadModule('lib/course-cover-title.ts');
+  assert.equal(coverCarriesTitle({ thumbnail: '/api/course-images/abc.webp' }), true);
+  for (const t of [undefined, null, '', '   ']) assert.equal(coverCarriesTitle({ thumbnail: t }), false, String(t));
+  const hero = read('components/CourseHeroCover.tsx');
+  assert.match(hero, /<h1 className="sr-only">\{title\}<\/h1>/, 'heading kept for screen readers');
+  assert.match(hero, /onStockPhoto=\{\(stock\) => setTitleOnCover\(!stock\)\}/, 'a cover that fails to load falls back to a stock photo with the title');
+  for (const f of ['pages/courses/[id].tsx', 'pages/builder/[courseId]/preview.tsx']) {
+    const s = read(f);
+    assert.match(s, /<CourseHeroCover/, f);
+    assert.doesNotMatch(s, /<h1 className="page-title break-words/, `${f}: no title printed over the cover`);
+  }
+  for (const f of ['components/CourseCard.tsx', 'pages/index.tsx', 'components/student/dashboard/Panels.tsx']) assert.match(read(f), /coverCarriesTitle/, f);
 });

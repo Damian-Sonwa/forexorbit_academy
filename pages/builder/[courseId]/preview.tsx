@@ -11,7 +11,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import Header from '@/components/Header';
-import CourseCover from '@/components/CourseCover';
+import CourseHeroCover from '@/components/CourseHeroCover';
 import CourseIntro from '@/components/course/CourseIntro';
 import LessonOutline, { moduleHeadings } from '@/components/student/LessonOutline';
 import LessonPreview, { PreviewBanner, type PreviewQuiz } from '@/components/course/LessonPreview';
@@ -86,14 +86,12 @@ export default function CoursePreviewPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8" data-testid="preview-landing">
             <div className="lg:col-span-2">
               <div className="panel-hero mb-6">
-                <div className="relative">
-                  <CourseCover course={{ _id: data.course.id, title: data.course.title, thumbnail: data.course.thumbnail } as never} aspect="aspect-[16/9] sm:aspect-[21/9]" className="rounded-none" />
-                  <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--fo-surface-1)] via-[color-mix(in_srgb,var(--fo-surface-1)_35%,transparent)] to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
-                    <div className="mb-3 flex flex-wrap items-center gap-2">{data.course.difficulty && <span className="chip backdrop-blur-md">{data.course.difficulty}</span>}{data.course.category && <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">{data.course.category}</span>}</div>
-                    <h1 className="page-title break-words sm:!text-[2.5rem]">{data.course.title || 'Untitled course'}</h1>
-                  </div>
-                </div>
+                {/* Same cover as the student course page: no title printed over an uploaded cover. */}
+                <CourseHeroCover
+                  course={{ _id: data.course.id, title: data.course.title, thumbnail: data.course.thumbnail }}
+                  title={data.course.title || 'Untitled course'}
+                  chips={<>{data.course.difficulty && <span className="chip backdrop-blur-md">{data.course.difficulty}</span>}{data.course.category && <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">{data.course.category}</span>}</>}
+                />
                 <div className="p-5 pt-2 sm:p-7 sm:pt-3">
                   <div className="mb-5"><CourseIntro summary={data.course.summary} objectives={data.course.objectives} prerequisites={data.course.prerequisites} estimatedHours={data.course.estimatedHours} lessons={order.length} /></div>
                   {data.course.description && <div className="rich-html-readable mb-4 text-base leading-relaxed"><div dangerouslySetInnerHTML={{ __html: sanitizeForStudentView(data.course.description) }} /></div>}
