@@ -8,7 +8,6 @@ import { BookOpen, LineChart, MessagesSquare } from 'lucide-react';
 export default function DeviceMock() {
   return (
     <div className="relative mx-auto flex justify-center px-6 pb-0 pt-2" aria-hidden>
-      <div aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 h-40 w-[80%] -translate-x-1/2 rounded-[50%] bg-[var(--fo-brand)] opacity-20 blur-3xl" />
       <div className="relative w-[17.5rem] translate-y-6 rounded-[2.6rem] border border-white/10 bg-[#050608] p-2.5 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.7)]">
         <div className="relative overflow-hidden rounded-[2.1rem] bg-gradient-to-b from-[#14171e] to-[#0b0d11] px-4 pb-16 pt-3 text-[#f3efe9]">
           <div className="mx-auto mb-4 h-5 w-24 rounded-full bg-black" />

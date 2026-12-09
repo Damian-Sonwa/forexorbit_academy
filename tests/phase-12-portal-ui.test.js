@@ -224,8 +224,10 @@ test('mobile: grid children may shrink, and the wide-content grids have one colu
 
 test('mobile: due-soon items stack; the course table hides its action column and links the title', () => {
   const panels = read('components/student/dashboard/Panels.tsx');
-  assert.match(panels, /className="flex flex-col gap-2\.5 px-4 py-3\.5 sm:flex-row sm:items-center sm:gap-4"/);
-  assert.match(panels, /className="card flex flex-col gap-3 !p-4 sm:flex-row sm:items-start"/);
+  // Due-soon rows and recommendations stack on phones and sit in a row from sm up (the Orbit
+  // redesign changed their spacing, not this behaviour).
+  assert.match(panels, /className="flex flex-col gap-2\.5 [^"]*sm:flex-row sm:items-center sm:gap-4"/);
+  assert.match(panels, /data-testid="recommendations">\s*\{items\.map\(\(r, i\) => \(\s*<li key=\{r\.id\} className="[^"]*\bflex flex-col\b[^"]*\bsm:flex-row\b/);
   const out = html(h(V.CourseTable, { courses: [{ courseId: 'c1', title: 'Price Action', status: 'published', difficulty: 'beginner', lessons: 4, enrollments: 2, completionRate: 50, averageProgress: 75, pendingSubmissions: 3, updatedAt: null }] }));
   assert.match(out, /<a href="\/builder\/c1" class="line-clamp-2 hover:underline">Price Action<\/a>/);
   assert.match(out, /<td class="hidden whitespace-nowrap text-right sm:table-cell">/);

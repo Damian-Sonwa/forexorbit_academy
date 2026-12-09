@@ -27,7 +27,7 @@ const STOP = 49;
 const TARGET = 64;
 
 /** A halo in the panel colour keeps labels legible where they cross a candle. */
-const HALO = { stroke: '#0e1015', strokeWidth: 5, strokeLinejoin: 'round' as const, paintOrder: 'stroke' };
+const HALO = { stroke: '#0e1015', strokeWidth: 5, strokeLinejoin: 'round' as const, paintOrder: 'stroke', fontFamily: "'IBM Plex Mono', ui-monospace, monospace" };
 
 const W = 640;
 const H = 380;
@@ -42,23 +42,14 @@ export default function HeroVisual() {
 
   return (
     <div className="relative mx-auto w-full max-w-[40rem] lg:max-w-none">
-      {/* soft brand light under the panel */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-[12%] -bottom-6 h-24 rounded-[50%] bg-[var(--fo-brand)] opacity-25 blur-3xl" />
-
       <figure className="lx-panel lx-enter relative overflow-hidden p-3 sm:p-4" style={{ ['--d' as string]: '0.15s' }}>
-        <figcaption className="flex flex-wrap items-center justify-between gap-2 px-2 pb-3 pt-1 text-[0.8125rem]">
-          <span className="flex items-center gap-2.5">
-            <span className="flex gap-1.5" aria-hidden>
-              <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]/80" />
-            </span>
-            <span className="font-semibold tracking-wide">EUR/USD</span>
-            <span className="lx-panel-muted">Break and retest</span>
+        <figcaption className="lx-mono flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] px-2 pb-3 pt-1 text-[0.75rem] uppercase tracking-[0.08em]">
+          <span className="flex items-center gap-3">
+            <span className="font-semibold text-[#f3efe9]">EUR/USD</span>
+            <span className="lx-panel-muted">H1</span>
+            <span className="lx-panel-muted">Lesson replay: break and retest</span>
           </span>
-          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#ffb27a]">
-            Lesson illustration · not live prices
-          </span>
+          <span className="text-[#ffb27a]">Illustration · not live prices</span>
         </figcaption>
 
         <svg
@@ -134,33 +125,25 @@ export default function HeroVisual() {
             Resistance becomes support
           </text>
           <g className="lx-fade" style={{ ['--d' as string]: '1.9s' }}>
-            <text {...HALO} x={W - 22} y={y(TARGET) - 9} textAnchor="end" fontSize="15" fontWeight="600" fill="#7fe0b6">Target +50 pips</text>
+            <text {...HALO} x={W - 22} y={y(TARGET) + 21} textAnchor="end" fontSize="15" fontWeight="600" fill="#7fe0b6">Target +50 pips</text>
             <text {...HALO} x={W - 22} y={y(STOP) + 21} textAnchor="end" fontSize="15" fontWeight="600" fill="#f8a0a6">Stop −25 pips</text>
           </g>
           <text {...HALO} x={ex - 30} y={ey + 44} fontSize="15" fontWeight="700" fill="#f3efe9" className="lx-fade" style={{ ['--d' as string]: '2.3s' }}>Entry</text>
         </svg>
 
-        <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.07] text-center">
+        <dl className="lx-mono mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-white/[0.07] bg-white/[0.07] text-center">
           {[
-            ['Risk', '1%'],
-            ['Reward', '2 × risk'],
-            ['Planned', 'Before entry'],
+            ['Risk', '1.00%'],
+            ['Reward', '2R'],
+            ['Plan', 'Before entry'],
           ].map(([label, value]) => (
             <div key={label} className="bg-[#0d0f14] px-2 py-3 sm:py-3.5">
-              <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#9d968c]">{label}</dt>
+              <dt className="text-[0.6875rem] uppercase tracking-[0.12em] text-[#9d968c]">{label}</dt>
               <dd className="lx-num mt-1 text-sm font-semibold text-[#f3efe9] sm:text-base">{value}</dd>
             </div>
           ))}
         </dl>
       </figure>
-
-      {/* Two glass notes: the method in words. Statements, not data. */}
-      <p className="lx-float glass-chip pointer-events-none absolute -bottom-5 left-6 hidden !text-[0.8125rem] lg:inline-flex">
-        <span className="h-2 w-2 rounded-full bg-[var(--fo-up)]" aria-hidden /> Plan the trade, then take it
-      </p>
-      <p className="lx-float-b glass-chip pointer-events-none absolute -right-2 -top-4 hidden !text-[0.8125rem] sm:inline-flex xl:-right-6">
-        Simulated desk · virtual funds
-      </p>
     </div>
   );
 }

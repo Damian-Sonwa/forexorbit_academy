@@ -40,7 +40,7 @@ export function Section({ id, kicker, title, action, children, className = '' }:
 
 export function EmptyState({ title, text, action, testId }: { title: string; text?: string; action?: ReactNode; testId?: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-line-strong px-5 py-8 text-center" data-testid={testId}>
+    <div className="empty-state rounded-xl border border-dashed border-line-strong px-5 py-8 text-center" data-testid={testId}>
       <p className="font-display text-base font-semibold text-ink">{title}</p>
       {text && <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">{text}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -62,14 +62,14 @@ export function Metric({ label, value, hint, tone = 'text-ink', testId }: { labe
   return (
     <div className="bg-surface-1 px-4 py-3.5">
       <dt className="readout-label">{label}</dt>
-      <dd className={`mt-1 font-display text-xl font-semibold num ${tone}`} data-testid={testId}>{value}</dd>
+      <dd className={`metric-value mt-1 font-display text-xl font-semibold num ${tone}`} data-testid={testId}>{value}</dd>
       {hint && <dd className="mt-0.5 text-xs text-ink-subtle">{hint}</dd>}
     </div>
   );
 }
 
 export function MetricGrid({ children, cols = 'sm:grid-cols-3 lg:grid-cols-6' }: { children: ReactNode; cols?: string }) {
-  return <dl className={`grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-[var(--fo-line)] ${cols}`}>{children}</dl>;
+  return <dl className={`metric-grid grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-[var(--fo-line)] ${cols}`}>{children}</dl>;
 }
 
 /**
@@ -78,7 +78,7 @@ export function MetricGrid({ children, cols = 'sm:grid-cols-3 lg:grid-cols-6' }:
  */
 export function Disclosure({ title, hint, children, defaultOpen = false, testId }: { title: string; hint?: ReactNode; children: ReactNode; defaultOpen?: boolean; testId?: string }) {
   return (
-    <details className="group rounded-panel border border-line bg-surface-1 open:shadow-panel" open={defaultOpen || undefined} data-testid={testId}>
+    <details className="disclosure group rounded-panel border border-line bg-surface-1 open:shadow-panel" open={defaultOpen || undefined} data-testid={testId}>
       <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 rounded-panel px-4 py-3 hover:bg-[color-mix(in_srgb,var(--fo-text)_3%,transparent)] [&::-webkit-details-marker]:hidden">
         <span className="min-w-0">
           <span className="text-sm font-semibold text-ink">{title}</span>
@@ -104,21 +104,19 @@ export function WelcomeHero({ data, fallbackName, levelChip }: { data: StudentDa
   const next = data.recommendations[0];
   const c = data.continue;
   return (
-    <section className="panel-hero animate-rise-in" aria-labelledby="welcome-title">
-      <svg aria-hidden className="pointer-events-none absolute -right-24 -top-28 h-[340px] w-[560px] text-primary-500 opacity-25" viewBox="0 0 560 340" fill="none">
-        <ellipse cx="280" cy="170" rx="260" ry="118" transform="rotate(-16 280 170)" stroke="currentColor" />
-        <ellipse cx="280" cy="170" rx="210" ry="88" transform="rotate(-16 280 170)" stroke="currentColor" strokeDasharray="2 8" />
-      </svg>
-      <div className="relative grid grid-cols-1 gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-8 lg:p-8">
-        <div className="flex flex-col justify-between gap-5">
+    <section className="lx-hero-bg relative overflow-hidden rounded-xl border border-line bg-surface-1 animate-rise-in" aria-labelledby="welcome-title">
+      <div aria-hidden className="lx-grid pointer-events-none absolute inset-0" />
+      <div className="relative grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10 lg:p-10">
+        <div className="flex flex-col justify-between gap-7">
           <div>
-            <p className="page-kicker">Learning home</p>
-            <h1 id="welcome-title" className="page-title mt-3" data-testid="welcome-name">
+            <p className="lx-kicker">Learning home</p>
+            <h1 id="welcome-title" className="lx-serif mt-4 text-[2.75rem] leading-[0.98] text-ink sm:text-6xl" data-testid="welcome-name">
               {started ? 'Welcome back' : 'Welcome'}{name ? `, ${name}` : ''}
             </h1>
-            <p className="page-lede" data-testid="learning-status">{learningStatus(o)}</p>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-ink-muted sm:text-lg" data-testid="learning-status">{learningStatus(o)}</p>
             {data.learning.streak.current > 0 && (
-              <p className="mt-2 text-sm text-ink-muted">
+              <p className="mt-3 text-sm text-ink-muted">
+                <span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-[var(--fo-brand)] align-middle" />
                 <span className="font-semibold text-ink num">{data.learning.streak.current}-day</span> learning streak{data.learning.streak.activeToday ? '' : ' · learn today to keep it'}
               </p>
             )}
@@ -126,7 +124,7 @@ export function WelcomeHero({ data, fallbackName, levelChip }: { data: StudentDa
           <div className="flex flex-wrap items-center gap-2">
             {levelChip}
             {next && (
-              <Link href={next.href} className="chip !px-3 !py-1 text-xs hover:border-primary-400 hover:text-ink" data-testid="next-action">
+              <Link href={next.href} className="chip !px-3 !py-1.5 text-xs hover:border-primary-400 hover:text-ink" data-testid="next-action">
                 Next: {next.action}
               </Link>
             )}
@@ -145,34 +143,36 @@ export function ContinueCard({ data }: { data: StudentDashboard }) {
   if (!c) {
     const allDone = data.overview.enrolled > 0 && data.overview.completedCourses === data.overview.enrolled;
     return (
-      <div className="rounded-2xl border border-line bg-surface-1 p-5" data-testid="continue-empty">
-        <p className="page-kicker">{data.overview.enrolled ? 'Continue learning' : 'Where to begin'}</p>
-        <h2 className="mt-2 font-display text-xl font-semibold tracking-tight text-ink">
+      <div className="lx-panel flex flex-col justify-center p-6 sm:p-7" data-testid="continue-empty">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ffb27a]">{data.overview.enrolled ? 'Continue learning' : 'Where to begin'}</p>
+        <h2 className="lx-serif mt-3 text-3xl leading-[1.05] text-ink">
           {data.overview.enrolled === 0 ? 'Choose a course, then open its first lesson' : allDone ? 'You have finished the lessons in your courses' : 'Nothing to resume right now'}
         </h2>
         <p className="mt-2 text-sm text-ink-muted">
           {data.overview.enrolled === 0 ? 'Your progress, quizzes and practice all start from a course.' : 'Review a course, or open another one from the library.'}
         </p>
-        <Link href="/courses" className="btn btn-primary mt-4 rounded-full px-5">{data.overview.enrolled === 0 ? 'Browse courses' : 'View courses'} →</Link>
+        <Link href="/courses" className="lx-btn lx-btn-primary mt-6 self-start">{data.overview.enrolled === 0 ? 'Browse courses' : 'View courses'} →</Link>
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--fo-surface-1)_88%,transparent)] p-4 sm:flex-row sm:items-center sm:p-5" data-testid="continue-learning">
-      <div className="relative w-full shrink-0 sm:w-44">
-        <CourseCover course={{ id: c.courseId, title: txt(c.courseTitle), thumbnail: course ? course.thumbnail : null }} className="w-full rounded-xl ring-1 ring-[var(--fo-line)]" />
+    <div className="lx-panel flex flex-col gap-5 p-4 sm:flex-row sm:items-stretch sm:p-5" data-testid="continue-learning">
+      <div className="relative w-full shrink-0 sm:w-48">
+        <CourseCover course={{ id: c.courseId, title: txt(c.courseTitle), thumbnail: course ? course.thumbnail : null }} className="w-full rounded-2xl ring-1 ring-[var(--fo-line)]" />
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-subtle">Continue · {txt(c.courseTitle)}</p>
-        <h2 className="mt-1.5 font-display text-xl font-semibold leading-snug tracking-tight text-ink">{txt(c.lessonTitle) || 'Unlock the course to continue'}</h2>
-        <div className="mt-4 flex items-center gap-4">
-          <OrbitProgress value={c.percent} size={52} label={`${txt(c.courseTitle)} progress`} />
+      <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ffb27a]">Continue · {txt(c.courseTitle)}</p>
+          <h2 className="lx-serif mt-2 text-[1.75rem] leading-[1.08] text-ink">{txt(c.lessonTitle) || 'Unlock the course to continue'}</h2>
+        </div>
+        <div className="mt-5 flex items-center gap-4">
+          <OrbitProgress value={c.percent} size={56} label={`${txt(c.courseTitle)} progress`} />
           <div className="min-w-0">
             <p className="text-xs text-ink-subtle">
               <span className="num font-semibold text-ink">{Math.round(c.percent)}%</span> of this course
               {c.lastStudiedAt ? ` · last studied ${relativeTime(c.lastStudiedAt)}` : ''}
             </p>
-            <Link href={c.href} className="btn btn-primary mt-2 rounded-full px-5" data-testid="resume-link">
+            <Link href={c.href} className="lx-btn lx-btn-primary lx-btn-sm mt-2.5" data-testid="resume-link">
               {c.lessonId ? 'Resume lesson' : 'Open course'} →
             </Link>
           </div>
@@ -218,11 +218,13 @@ export function MyCourses({ courses }: { courses: CourseCard[] }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-testid="my-courses">
       {courses.map((c) => (
-        <li key={c.courseId} className="card card-interactive flex flex-col overflow-hidden !p-0">
-          <CourseCover course={{ id: c.courseId, title: txt(c.title), thumbnail: c.thumbnail }} className="w-full rounded-none" />
-          <div className="flex flex-1 flex-col p-4">
+        <li key={c.courseId} className="lx-card group flex flex-col overflow-hidden transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--fo-shadow-lift)]">
+          <div className="overflow-hidden">
+            <CourseCover course={{ id: c.courseId, title: txt(c.title), thumbnail: c.thumbnail }} className="w-full rounded-none transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
+          </div>
+          <div className="flex flex-1 flex-col p-5">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="font-display text-base font-semibold leading-snug text-ink">{txt(c.title)}</h3>
+              <h3 className="lx-serif text-[1.5rem] leading-[1.1] text-ink">{txt(c.title)}</h3>
               <span className={`chip shrink-0 ${c.status === 'completed' ? 'chip-up' : c.status === 'in_progress' ? 'chip-brand' : ''}`}>{COURSE_STATUS[c.status]}</span>
             </div>
             <p className="mt-1 text-xs capitalize text-ink-subtle">{[c.difficulty, c.category].filter(Boolean).join(' · ')}{c.archived ? ' · archived' : ''}</p>
@@ -233,8 +235,8 @@ export function MyCourses({ courses }: { courses: CourseCard[] }) {
               <span className="text-xs font-semibold text-ink num">{Math.round(c.percent)}%</span>
             </div>
             <p className="mt-1.5 text-xs text-ink-subtle num">{c.completedLessons} of {c.totalLessons} lessons{c.lastStudiedAt ? ` · ${relativeTime(c.lastStudiedAt)}` : ''}</p>
-            <div className="mt-auto pt-4">
-              <Link href={c.href} className={`btn btn-sm w-full ${c.action === 'continue' ? 'btn-primary' : 'btn-secondary'}`} data-testid={`course-action-${c.courseId}`}>
+            <div className="mt-auto pt-5">
+              <Link href={c.href} className={`lx-btn lx-btn-sm w-full ${c.action === 'continue' ? 'lx-btn-primary' : 'lx-btn-ghost'}`} data-testid={`course-action-${c.courseId}`}>
                 {c.action === 'review' ? 'Review course' : c.action === 'start' ? 'Start course' : 'Continue'}
               </Link>
             </div>
@@ -256,11 +258,11 @@ export function UpcomingAssessments({ upcoming, limit, onViewAll }: { upcoming: 
     return <EmptyState title="Nothing due right now" text="Quizzes and assignments from your courses appear here when they are open to you." testId="upcoming-empty" />;
   }
   return (
-    <ul className="divide-y divide-[var(--fo-line)] overflow-hidden rounded-panel border border-line bg-surface-1" data-testid="upcoming-list">
+    <ul className="lx-card divide-y divide-[var(--fo-line)] overflow-hidden" data-testid="upcoming-list">
       {shown.map((item: UpcomingItem) => {
         const status = UPCOMING_STATUS[item.status] || { label: item.status, tone: '' };
         return (
-          <li key={item.id} className="flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4">
+          <li key={item.id} className="flex flex-col gap-2.5 px-5 py-4 sm:flex-row sm:items-center sm:gap-4">
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-sm font-semibold text-ink sm:truncate">{txt(item.title)}</p>
               <p className="line-clamp-2 text-xs text-ink-subtle sm:truncate">
@@ -277,7 +279,7 @@ export function UpcomingAssessments({ upcoming, limit, onViewAll }: { upcoming: 
             {item.status === 'opens_soon' ? (
               <span className="btn btn-ghost btn-sm pointer-events-none opacity-60" aria-disabled="true">Not open yet</span>
             ) : (
-              <Link href={item.href} className="btn btn-secondary btn-sm" data-testid={`upcoming-open-${item.id}`}>
+              <Link href={item.href} className="lx-btn lx-btn-ghost lx-btn-sm" data-testid={`upcoming-open-${item.id}`}>
                 {item.status === 'in_progress' ? 'Resume' : item.kind === 'quiz' ? 'Open quiz' : 'Open'}
               </Link>
             )}
@@ -286,7 +288,7 @@ export function UpcomingAssessments({ upcoming, limit, onViewAll }: { upcoming: 
         );
       })}
       {hidden > 0 && (
-        <li className="px-4 py-2.5 text-xs text-ink-subtle">
+        <li className="px-5 py-3 text-xs text-ink-subtle">
           {onViewAll ? (
             <button type="button" onClick={onViewAll} className="font-semibold text-primary-600 hover:underline dark:text-primary-400" data-testid="upcoming-view-all">View all {upcoming.total} →</button>
           ) : `and ${hidden} more in your courses`}
@@ -319,14 +321,14 @@ export function RecentScores({ a }: { a: AssessmentPerformance }) {
   if (!a.recent.length) return <p className="text-sm text-ink-subtle">No results yet.</p>;
   return (
     <div>
-      <ul className="divide-y divide-[var(--fo-line)] overflow-hidden rounded-panel border border-line bg-surface-1" data-testid="recent-scores">
+      <ul className="lx-card divide-y divide-[var(--fo-line)] overflow-hidden" data-testid="recent-scores">
         {a.recent.map((r) => (
-          <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
+          <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3.5">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-ink">{txt(r.lessonTitle) || 'Lesson quiz'}</p>
               <p className="truncate text-xs text-ink-subtle">{txt(r.courseTitle) || 'Course'}{r.attemptNumber ? ` · attempt ${r.attemptNumber}` : ''} · {relativeTime(r.finishedAt)}</p>
             </div>
-            <span className="text-sm font-semibold text-ink num">{r.percent}%</span>
+            <span className="lx-serif text-2xl leading-none text-ink num">{r.percent}%</span>
             {r.passed !== null && <span className={`chip ${r.passed ? 'chip-up' : 'chip-down'}`}>{r.passed ? 'Passed' : 'Not passed'}</span>}
             {r.href && <Link href={r.href} className="btn btn-ghost btn-sm">Review</Link>}
           </li>
@@ -347,16 +349,16 @@ export function Recommendations({ items: all, limit, exclude = [] }: { items: Re
   const items = limit ? filtered.slice(0, limit) : filtered;
   if (!items.length) return <EmptyState title="You are up to date" text="Nothing needs your attention right now." testId="recommendations-empty" />;
   return (
-    <ol className="space-y-2" data-testid="recommendations">
+    <ol className="lx-card divide-y divide-[var(--fo-line)] overflow-hidden" data-testid="recommendations">
       {items.map((r, i) => (
-        <li key={r.id} className="card flex flex-col gap-3 !p-4 sm:flex-row sm:items-start">
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong text-xs font-semibold text-ink-muted num" aria-hidden>{i + 1}</span>
+        <li key={r.id} className="group flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-surface-2 sm:flex-row sm:items-center sm:gap-5">
+          <span className="lx-serif w-8 shrink-0 text-[2rem] leading-none text-[var(--fo-brand-strong)] num" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
           <div className="min-w-0 flex-1">
-            <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-primary-600 dark:text-primary-400">{KIND_LABEL[r.kind]}</p>
-            <p className="mt-0.5 text-sm font-semibold text-ink">{txt(r.title)}</p>
+            <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-ink-subtle">{KIND_LABEL[r.kind]}</p>
+            <p className="mt-0.5 text-[0.9375rem] font-semibold text-ink">{txt(r.title)}</p>
             <p className="mt-0.5 text-xs text-ink-muted">{txt(r.reason)}</p>
           </div>
-          <Link href={r.href} className="btn btn-secondary btn-sm w-full shrink-0 sm:w-auto">{r.action}</Link>
+          <Link href={r.href} className="lx-btn lx-btn-ghost lx-btn-sm w-full shrink-0 sm:w-auto">{r.action}</Link>
         </li>
       ))}
     </ol>
@@ -370,7 +372,7 @@ export function Milestones({ items }: { items: Milestone[] }) {
       <p className="mb-3 text-sm text-ink-muted" data-testid="milestones-count"><span className="font-semibold text-ink num">{achieved}</span> of {items.length} milestones reached</p>
       <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3" data-testid="milestones">
         {items.map((m) => (
-          <li key={m.id} className={`flex items-start gap-3 rounded-xl border px-4 py-3 ${m.achieved ? 'border-primary-500/40 bg-tint' : 'border-line bg-surface-1'}`} data-achieved={m.achieved}>
+          <li key={m.id} className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 ${m.achieved ? 'border-primary-500/40 bg-tint' : 'border-line bg-surface-1'}`} data-achieved={m.achieved}>
             <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${m.achieved ? 'bg-primary-500 text-neutral-950' : 'border border-line-strong text-ink-subtle'}`} aria-hidden>{m.achieved ? '✓' : ''}</span>
             <div className="min-w-0 flex-1">
               <p className={`text-sm font-semibold ${m.achieved ? 'text-ink' : 'text-ink-muted'}`}>{m.title}</p>
@@ -433,25 +435,25 @@ export function PracticeSnapshot({ trading, onOpen }: { trading: StudentDashboar
   const o = trading.overview;
   const tone = (v: string | null) => (!v ? 'text-ink' : v.startsWith('-') ? 'text-down' : /^0(\.0+)?$/.test(v) ? 'text-ink' : 'text-up');
   return (
-    <section className="card !p-5" aria-labelledby="practice-snapshot" data-testid="practice-snapshot">
+    <section className="lx-panel p-5 sm:p-6" aria-labelledby="practice-snapshot" data-testid="practice-snapshot">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="practice-snapshot" className="section-title">Practice desk</h2>
-        <span className="sim-badge">Simulated</span>
+        <h2 id="practice-snapshot" className="lx-serif text-[1.625rem] leading-none text-ink">Practice desk</h2>
+        <span className="rounded-full bg-[#3cc48f]/15 px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#7fe0b6]">Simulated</span>
       </div>
       {!trading.hasAccount && p.closedTrades === 0 ? (
         <>
-          <p className="mt-3 text-sm text-ink-muted">Try what you learn with USD 10,000 of virtual funds.</p>
-          <Link href="/student-dashboard" className="btn btn-secondary btn-sm mt-4 w-full">Open the practice desk</Link>
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted">Try what you learn with USD 10,000 of virtual funds.</p>
+          <Link href="/student-dashboard" className="lx-btn lx-btn-primary lx-btn-sm mt-5 w-full">Open the practice desk</Link>
         </>
       ) : (
         <>
-          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
-            <div><dt className="readout-label">Balance</dt><dd className="mt-0.5 font-semibold text-ink num" data-testid="snapshot-balance">{o ? o.account.balance : '-'}</dd></div>
-            <div><dt className="readout-label">Closed trades</dt><dd className="mt-0.5 font-semibold text-ink num">{p.closedTrades}</dd></div>
-            <div><dt className="readout-label">Win rate</dt><dd className="mt-0.5 font-semibold text-ink num">{p.winRate === null ? '-' : `${p.winRate}%`}</dd></div>
-            <div><dt className="readout-label">Net realised</dt><dd className={`mt-0.5 font-semibold num ${tone(p.netRealized)}`}>{p.netRealized}</dd></div>
+          <dl className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-[var(--fo-line)]">
+            <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Balance</dt><dd className="lx-serif mt-1 text-2xl leading-none text-ink num" data-testid="snapshot-balance">{o ? o.account.balance : '-'}</dd></div>
+            <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Closed trades</dt><dd className="lx-serif mt-1 text-2xl leading-none text-ink num">{p.closedTrades}</dd></div>
+            <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Win rate</dt><dd className="lx-serif mt-1 text-2xl leading-none text-ink num">{p.winRate === null ? '-' : `${p.winRate}%`}</dd></div>
+            <div className="bg-[var(--fo-bg)] px-3.5 py-3"><dt className="readout-label">Net realised</dt><dd className={`lx-serif mt-1 text-2xl leading-none num ${tone(p.netRealized)}`}>{p.netRealized}</dd></div>
           </dl>
-          {onOpen && <button type="button" onClick={onOpen} className="btn btn-ghost btn-sm mt-4 w-full" data-testid="practice-snapshot-open">View practice analytics →</button>}
+          {onOpen && <button type="button" onClick={onOpen} className="lx-btn lx-btn-sm mt-4 w-full border border-[var(--fo-line-strong)] text-ink hover:bg-white/5" data-testid="practice-snapshot-open">View practice analytics →</button>}
         </>
       )}
     </section>

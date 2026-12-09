@@ -101,7 +101,7 @@ test('lab: each example candle reads as its label says', () => {
 
 test('page: honest claims, a risk notice, and nothing for features that are switched off', () => {
   const page = read('pages/index.tsx');
-  const all = page + ['HeroVisual', 'SessionClock', 'Lab', 'DeskPreview'].map((c) => read(`components/landing/${c}.tsx`)).join('\n');
+  const all = page + ['HeroVisual', 'GlossaryTicker', 'MethodPath', 'Lab', 'DeskPreview', 'DeviceMock', 'Receipt', 'OrderTicket'].map((c) => read(`components/landing/${c}.tsx`)).join('\n');
   assert.match(page, /data-testid="risk-notice"/);
   assert.match(page, /education only/);
   assert.match(all, /virtual funds/i);
@@ -128,6 +128,66 @@ test('page: the new styles are scoped and the display face is loaded once', () =
   for (const line of selectors) assert.match(line.trim(), /^\.lx/, line);
   assert.match(css, /prefers-reduced-motion: no-preference/);
   assert.match(read('pages/_app.tsx'), /import '@\/styles\/landing\.css';/);
-  assert.match(read('pages/_document.tsx'), /family=Instrument\+Serif/);
+  // The trader's typography: a condensed display face and a terminal monospace; no template serif.
+  const doc = read('pages/_document.tsx');
+  assert.match(doc, /family=Big\+Shoulders\+Display/);
+  assert.match(doc, /family=IBM\+Plex\+Mono/);
+  assert.doesNotMatch(doc, /Instrument\+Serif/);
   assert.doesNotMatch(read('pages/index.tsx'), /landing-shell/, 'the light-theme overrides for old pages do not apply here');
+});
+
+test('page: no session clock; the trader-language devices are in place', () => {
+  const page = read('pages/index.tsx');
+  assert.equal(fs.existsSync(path.join(ROOT, 'components/landing/SessionClock.tsx')), false);
+  assert.doesNotMatch(page, /SessionClock|market-sessions/);
+  // Every numbered section is a chart level, numbered in order.
+  const levels = [...page.matchAll(/<Level n="(\d\d)"/g)].map((m) => m[1]);
+  assert.deepEqual(levels, ['01', '02', '03', '04', '05', '06']);
+  for (const c of ['<GlossaryTicker />', '<MethodPath steps={METHOD} />', '<Receipt ', '<OrderTicket ']) assert.ok(page.includes(c), c);
+  // The glossary defines; it never quotes a price.
+  const { GLOSSARY } = loadModule('components/landing/glossary.ts');
+  assert.ok(GLOSSARY.length >= 8);
+  assert.match(GLOSSARY.find(([t]) => t === 'Pip')[1], /0\.0001 on most pairs/);
+  for (const [, meaning] of GLOSSARY) assert.doesNotMatch(meaning, /\b\d+\.\d{3,}\b(?! on)/, meaning);
+  // The statement and the ticket state no course price of their own (the pricing page owns it).
+  for (const f of ['components/landing/Receipt.tsx', 'components/landing/OrderTicket.tsx']) {
+    const src = read(f);
+    assert.doesNotMatch(src, /NGN|₦|\$\s?\d|USD\s?\d|COURSE_PRICE/, f);
+  }
+  assert.match(read('components/landing/Receipt.tsx'), /href="\/pricing"/);
+  assert.match(read('components/landing/OrderTicket.tsx'), /costs nothing/);
+});
+
+test('dashboard: Orbit look stays on the student dashboard; shared primitives only gain hook classes', () => {
+  const page = read('pages/dashboard.tsx');
+  assert.match(page, /<main className="lx-dash /);
+  assert.match(page, /<MarketNow \/>/);
+  // Admin and instructor pages reuse Section, Metric, MetricGrid, EmptyState and Disclosure; they
+  // never carry the .lx-dash scope, so the restyle cannot reach them.
+  for (const f of ['pages/admin/overview.tsx', 'pages/instructor/overview.tsx', 'components/admin/portal/Views.tsx', 'components/instructor/portal/Views.tsx']) {
+    assert.doesNotMatch(read(f), /lx-dash/, f);
+  }
+  const panels = read('components/student/dashboard/Panels.tsx');
+  for (const hook of ['empty-state', 'metric-value', 'metric-grid', 'disclosure']) {
+    assert.ok(panels.includes(`className="${hook} `) || panels.includes(`className={\`${hook} `), hook);
+  }
+  const css = read('styles/landing.css');
+  for (const hook of ['.lx-dash .metric-value', '.lx-dash .metric-grid', '.lx-dash .empty-state', '.lx-dash .disclosure', '.lx-dash .section-title']) assert.ok(css.includes(hook), hook);
+  // Dark instrument panels redeclare the app tokens, so components inside them stay legible in
+  // the light theme too.
+  const panelBlock = css.slice(css.indexOf('.lx-panel {\n  --fo-surface-1'));
+  assert.match(panelBlock, /--fo-text: #f3efe9;/);
+  assert.match(panelBlock, /--fo-line-strong:/);
+});
+
+test('dashboard: the market card uses the tested session logic', () => {
+  const card = read('components/student/dashboard/MarketNow.tsx');
+  assert.match(card, /from '@\/lib\/market-sessions'/);
+  assert.match(card, /sessionHeadline\(snap\)/);
+  const s = sessions;
+  assert.equal(s.sessionHeadline(s.marketSnapshot(at('2026-07-15T13:00:00Z'))), 'London and New York are both open: usually the busiest hours of the day.');
+  assert.equal(s.sessionHeadline(s.marketSnapshot(at('2026-07-18T12:00:00Z'))), 'The forex market is closed for the weekend.');
+  // 05:30 UTC in July: Sydney 15:30 AEST and Tokyo 14:30 JST; at 06:30 Sydney (16:30) has closed.
+  assert.equal(s.sessionHeadline(s.marketSnapshot(at('2026-07-15T05:30:00Z'))), 'Sydney and Tokyo are open.');
+  assert.equal(s.sessionHeadline(s.marketSnapshot(at('2026-07-15T06:30:00Z'))), 'Tokyo is open.');
 });

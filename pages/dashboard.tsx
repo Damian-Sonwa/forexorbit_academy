@@ -46,6 +46,7 @@ import {
   WelcomeHero,
 } from '@/components/student/dashboard/Panels';
 import PracticePanel from '@/components/student/dashboard/PracticePanel';
+import MarketNow from '@/components/student/dashboard/MarketNow';
 import { ActivityFeed, LearningActivity, NotificationsPanel } from '@/components/student/dashboard/Live';
 
 // Charts render on the client only (recharts measures the DOM).
@@ -150,7 +151,8 @@ export default function Dashboard() {
       <Header />
       <div className="flex flex-1 relative overflow-hidden lg:items-start">
         <Sidebar />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-20 sm:px-6 lg:px-10 lg:pt-10">{content}</main>
+        {/* lx-dash: the landing page's "Orbit" design language (styles/landing.css). */}
+        <main className="lx-dash mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-20 sm:px-6 lg:px-10 lg:pt-10">{content}</main>
       </div>
       <Footer />
     </div>
@@ -159,8 +161,8 @@ export default function Dashboard() {
   if (loading) {
     return shell(
       <div data-testid="dashboard-loading">
-        <p className="page-kicker mb-2">Learning home</p>
-        <h1 className="page-title">{firstName ? `Welcome back, ${firstName}` : 'Welcome back'}</h1>
+        <p className="lx-kicker mb-3">Learning home</p>
+        <h1 className="lx-serif text-[2.75rem] leading-[0.98] text-ink sm:text-6xl">{firstName ? `Welcome back, ${firstName}` : 'Welcome back'}</h1>
         <div className="mt-8 space-y-8">
           <LoadingStatus label="Loading your dashboard" />
           <MetricSkeleton count={4} />
@@ -172,11 +174,11 @@ export default function Dashboard() {
 
   if (!data) {
     return shell(
-      <div className="panel-hero p-6 sm:p-8" data-testid="dashboard-error">
-        <p className="page-kicker">Learning home</p>
-        <h1 className="page-title mt-3">Progress could not be loaded</h1>
+      <div className="lx-card p-6 sm:p-10" data-testid="dashboard-error">
+        <p className="lx-kicker">Learning home</p>
+        <h1 className="lx-serif mt-4 text-4xl leading-[1.02] text-ink sm:text-5xl">Progress could not be loaded</h1>
         <p className="page-lede">{error || 'Your dashboard is unavailable right now.'} Your enrollments and results are unchanged. Try again before treating this as an empty record.</p>
-        <button type="button" onClick={() => void refetch()} className="btn btn-primary mt-5 rounded-full px-5">Try again</button>
+        <button type="button" onClick={() => void refetch()} className="lx-btn lx-btn-primary mt-6">Try again</button>
       </div>
     );
   }
@@ -191,8 +193,8 @@ export default function Dashboard() {
       <WelcomeHero data={data} fallbackName={firstName} levelChip={levelChip} />
 
       {/* Tabs: scrollable on phones, sticky below the header. */}
-      <div id="dashboard-tabs" className="sticky top-16 z-20 -mx-4 scroll-mt-24 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <div role="tablist" aria-label="Dashboard" className="glass-panel inline-flex min-w-max gap-1 rounded-xl p-1">
+      <div id="dashboard-tabs" className="sticky top-16 z-20 -mx-4 scroll-mt-24 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
+        <div role="tablist" aria-label="Dashboard" className="lx-seg min-w-max bg-[var(--fo-glass-bar)] backdrop-blur-xl">
           {TABS.map(([id, label]) => (
             <button
               key={id}
@@ -202,10 +204,10 @@ export default function Dashboard() {
               aria-selected={tab === id}
               aria-controls={`panel-${id}`}
               onClick={() => openTab(id)}
-              className={`min-h-[40px] rounded-lg px-4 text-sm font-medium transition-colors ${tab === id ? 'bg-surface-1 text-ink shadow-panel' : 'text-ink-muted hover:text-ink'}`}
+              className="!min-h-[2.625rem] !px-5"
             >
               {label}
-              {id === 'assessments' && data.upcoming.total > 0 && <span className="ml-1.5 rounded-full bg-tint px-1.5 text-2xs font-semibold text-ink num">{data.upcoming.total}</span>}
+              {id === 'assessments' && data.upcoming.total > 0 && <span className="ml-1.5 rounded-full bg-[var(--fo-brand)] px-1.5 py-px text-2xs font-semibold text-[#140a02] num">{data.upcoming.total}</span>}
             </button>
           ))}
         </div>
@@ -228,22 +230,25 @@ export default function Dashboard() {
               <Section title="Due soon" action={data.upcoming.total > 0 ? <button type="button" onClick={() => openTab('assessments')} className="btn btn-ghost btn-sm">All assessments</button> : undefined}>
                 <UpcomingAssessments upcoming={data.upcoming} limit={OVERVIEW_LIMITS.upcoming} onViewAll={() => openTab('assessments')} />
               </Section>
+
+              {/* In the main column, so the two columns stay close in height. */}
+              <section aria-labelledby="overview-activity" className="space-y-3">
+                <h2 id="overview-activity" className="section-title">Recent activity</h2>
+                <div className="lx-card p-5">
+                  <ActivityList events={recentEvents} />
+                </div>
+                {data.activity.events.length > OVERVIEW_LIMITS.activity && (
+                  <Disclosure title="More activity" testId="more-activity">
+                    <ActivityFeed initial={data.activity.events} hasMore={data.activity.hasMore} />
+                  </Disclosure>
+                )}
+              </section>
             </div>
 
-            <aside className="space-y-4" aria-label="Practice and activity">
+            <aside className="space-y-4" aria-label="Practice, market and updates">
               <PracticalTasksCard />
               <PracticeSnapshot trading={t} onOpen={() => openTab('practice')} />
-
-              <section className="card !p-5" aria-labelledby="overview-activity">
-                <h2 id="overview-activity" className="section-title mb-3">Recent activity</h2>
-                <ActivityList events={recentEvents} />
-              </section>
-
-              {data.activity.events.length > OVERVIEW_LIMITS.activity && (
-                <Disclosure title="More activity" testId="more-activity">
-                  <ActivityFeed initial={data.activity.events} hasMore={data.activity.hasMore} />
-                </Disclosure>
-              )}
+              <MarketNow />
               <Disclosure title="Notifications" testId="notifications-disclosure">
                 <NotificationsPanel bare />
               </Disclosure>

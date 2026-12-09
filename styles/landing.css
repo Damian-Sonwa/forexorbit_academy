@@ -1,12 +1,18 @@
 /*
- * Landing page ("Orbit" redesign, December 2026). Everything is scoped under .lx so no other page
- * changes. Colours come from the app tokens (--fo-*, styles/globals.css), so light and dark both
- * work; the instrument panels are deliberately dark in both themes, like a device screen.
+ * "Orbit" design language (December 2026): the landing page (.lx) and the student dashboard
+ * (.lx-dash). Everything is scoped under those two classes, so no other page changes. Colours come
+ * from the app tokens (--fo-*, styles/globals.css), so light and dark both work; the instrument
+ * panels are deliberately dark in both themes, like a device screen.
  * All motion stops under prefers-reduced-motion.
  */
 
-.lx {
-  --lx-serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+.lx,
+.lx-dash {
+  /* The trader's own typography: a condensed exchange-board display face, and a terminal
+     monospace for labels, levels and figures. (.lx-serif keeps its class name for continuity.) */
+  --lx-display: 'Big Shoulders Display', 'Oswald', 'Arial Narrow', sans-serif;
+  --lx-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --lx-serif: var(--lx-display);
   --lx-panel-top: #13161d;
   --lx-panel-bottom: #0a0c10;
   --lx-panel-line: rgba(255, 240, 222, 0.08);
@@ -14,23 +20,159 @@
   --lx-panel-muted: #9d968c;
   --lx-up: #3cc48f;
   --lx-down: #f2656f;
+}
+
+.lx {
   background: var(--fo-bg);
   color: var(--fo-text);
   overflow-x: clip;
 }
 
 .lx-serif {
-  font-family: var(--lx-serif);
-  font-weight: 400;
-  letter-spacing: -0.015em;
+  font-family: var(--lx-display);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+.lx-mono {
+  font-family: var(--lx-mono);
 }
 
 .lx-kicker {
+  font-family: var(--lx-mono);
   font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--fo-brand-strong);
+}
+
+/* A section header drawn as a chart level: label, dashed price line, and a price-tag flag. */
+.lx-level {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--lx-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fo-text-muted);
+}
+.lx-level::after {
+  content: '';
+  order: 2;
+  flex: 1;
+  border-top: 1px dashed var(--fo-line-strong);
+}
+.lx-level-tag {
+  order: 3;
+  position: relative;
+  margin-left: 0.625rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.375rem;
+  border-radius: 0 0.25rem 0.25rem 0;
+  background: var(--fo-brand);
+  color: #140a02;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.lx-level-tag::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 0.625rem;
+  background: inherit;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+/* The headline's price-tag highlight (one word, flagged like a price label). */
+.lx-tag-word {
+  display: inline-block;
+  position: relative;
+  padding: 0 0.12em 0 0.06em;
+  margin-left: 0.28em;
+  background: var(--fo-brand);
+  color: #140a02;
+  line-height: 0.92;
+}
+.lx-tag-word::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 0.26em;
+  background: inherit;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+/* Glossary ticker: terms where a ticker would show prices. */
+.lx-ticker {
+  overflow: hidden;
+  border-block: 1px solid var(--fo-line);
+  background: var(--fo-shell);
+}
+.lx-ticker-track {
+  display: flex;
+  width: max-content;
+}
+.lx-ticker-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.95rem 2.25rem 0.95rem 0;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: var(--fo-text-muted);
+}
+.lx-ticker-item b {
+  font-family: var(--lx-mono);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--fo-text);
+}
+.lx-ticker-item::before {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  align-self: center;
+  background: var(--fo-brand);
+  transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-ticker {
+    overflow-x: auto;
+  }
+}
+
+/* A trade confirmation: dotted leaders, a torn edge. */
+.lx-receipt {
+  --lx-paper: var(--fo-surface-1);
+  position: relative;
+  background: var(--lx-paper);
+  border: 1px solid var(--fo-line);
+  border-bottom: 0;
+  font-family: var(--lx-mono);
+  font-size: 0.875rem;
+}
+.lx-receipt-edge {
+  height: 10px;
+  background:
+    linear-gradient(-45deg, transparent 6px, var(--lx-paper) 0) 0 0 / 14px 10px repeat-x,
+    linear-gradient(45deg, transparent 6px, var(--lx-paper) 0) 0 0 / 14px 10px repeat-x;
+  filter: drop-shadow(0 1px 0 var(--fo-line));
+}
+.lx-leader {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.lx-leader > i {
+  flex: 1;
+  border-bottom: 1px dotted var(--fo-line-strong);
+  transform: translateY(-0.2em);
 }
 
 .lx-num {
@@ -43,11 +185,9 @@
   border-color: var(--fo-line);
 }
 
-/* Hero backdrop: a soft brand glow, concentric orbit rings and a faint grid. */
+/* Hero backdrop: flat, with a faint tint at the top. No glow blobs. */
 .lx-hero-bg {
-  background:
-    radial-gradient(60rem 36rem at 78% 8%, var(--fo-glow), transparent 62%),
-    radial-gradient(40rem 30rem at 8% 92%, color-mix(in srgb, var(--fo-glow) 60%, transparent), transparent 70%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fo-brand-tint) 70%, transparent), transparent 55%);
 }
 .lx-rings {
   background: repeating-radial-gradient(circle at 76% 34%, transparent 0 79px, var(--fo-orbit) 79px 80px);
@@ -69,12 +209,28 @@
   color: var(--lx-panel-text);
   background: linear-gradient(180deg, var(--lx-panel-top), var(--lx-panel-bottom));
   border: 1px solid var(--lx-panel-line);
-  border-radius: 1.5rem;
+  border-radius: 0.875rem;
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 232, 0.07),
+    inset 0 1px 0 rgba(255, 244, 232, 0.06),
     0 1px 0 rgba(0, 0, 0, 0.35),
-    0 40px 80px -40px rgba(20, 10, 0, 0.55),
-    0 0 0 1px rgba(0, 0, 0, 0.2);
+    0 24px 48px -32px rgba(20, 10, 0, 0.5);
+}
+/* Inside a panel, the app tokens take their dark values in both themes, so any component placed
+   in one (text-ink, border-line, chips, progress rings, up/down) stays legible. */
+.lx-panel {
+  --fo-surface-1: #151820;
+  --fo-surface-2: #1a1d25;
+  --fo-surface-3: #1f232c;
+  --fo-line: rgba(255, 240, 222, 0.08);
+  --fo-line-strong: rgba(255, 240, 222, 0.15);
+  --fo-text: #f3efe9;
+  --fo-text-muted: #aaa39a;
+  --fo-text-subtle: #857e75;
+  --fo-brand-strong: #ff8a33;
+  --fo-brand-tint: rgba(255, 112, 18, 0.14);
+  --fo-up: #3cc48f;
+  --fo-down: #f2656f;
+  --fo-bg: #0c0e13;
 }
 .lx-panel-muted {
   color: var(--lx-panel-muted);
@@ -87,18 +243,18 @@
 .lx-card {
   background: var(--fo-surface-1);
   border: 1px solid var(--fo-line);
-  border-radius: 1.5rem;
+  border-radius: 0.75rem;
   box-shadow: var(--fo-shadow-panel);
 }
 
-/* Buttons */
+/* Buttons: square-shouldered like an order button, no glow. */
 .lx-btn {
   display: inline-flex;
   min-height: 3rem;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 999px;
+  border-radius: 0.5rem;
   padding: 0 1.5rem;
   font-weight: 600;
   font-size: 0.9375rem;
@@ -107,7 +263,7 @@
 .lx-btn-primary {
   background: var(--fo-brand);
   color: #140a02;
-  box-shadow: 0 10px 30px -12px rgba(255, 112, 18, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 0 rgba(120, 40, 0, 0.25);
 }
 .lx-btn-primary:hover {
   background: #ff8a3d;
@@ -131,18 +287,87 @@
   outline-offset: 3px;
 }
 
+.lx-btn-sm {
+  min-height: 2.375rem;
+  padding: 0 1rem;
+  font-size: 0.8125rem;
+}
+
+/* ---------------------------------------------------------------- Student dashboard (.lx-dash)
+   The shared primitives (components/student/dashboard/Panels.tsx: Section, Metric, MetricGrid,
+   EmptyState, Disclosure) are used by admin and instructor pages too; they take the Orbit look
+   only inside .lx-dash, through the hook classes they carry. */
+.lx-dash .page-kicker {
+  font-family: var(--lx-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fo-brand-strong);
+}
+.lx-dash .section-title,
+.lx-dash .page-title {
+  font-family: var(--lx-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+}
+.lx-dash .section-title {
+  font-size: clamp(1.875rem, 1.5rem + 1vw, 2.375rem);
+}
+.lx-dash .metric-grid {
+  border-radius: 0.75rem;
+  box-shadow: var(--fo-shadow-panel);
+}
+.lx-dash .metric-grid > div {
+  padding: 1.25rem 1.25rem 1.125rem;
+}
+.lx-dash .metric-value {
+  font-family: var(--lx-display);
+  font-weight: 700;
+  font-size: 2.25rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  margin-top: 0.5rem;
+}
+.lx-dash .readout-label {
+  letter-spacing: 0.14em;
+}
+.lx-dash .empty-state {
+  border-radius: 0.75rem;
+  padding-top: 2.25rem;
+  padding-bottom: 2.25rem;
+}
+.lx-dash .empty-state > p:first-child {
+  font-family: var(--lx-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+.lx-dash .disclosure {
+  border-radius: 0.75rem;
+}
+.lx-dash .disclosure > summary {
+  border-radius: 0.75rem;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+.lx-dash .card {
+  border-radius: 0.75rem;
+}
+
 /* Segmented control (lab tabs, candle presets). */
 .lx-seg {
   display: inline-flex;
   gap: 0.25rem;
   padding: 0.25rem;
-  border-radius: 999px;
+  border-radius: 0.625rem;
   background: var(--fo-surface-3);
   border: 1px solid var(--fo-line);
 }
 .lx-seg button {
   min-height: 2.5rem;
-  border-radius: 999px;
+  border-radius: 0.4375rem;
   padding: 0 1rem;
   font-size: 0.875rem;
   font-weight: 600;
@@ -221,6 +446,13 @@
 
 /* ---------------------------------------------------------------- Motion */
 @media (prefers-reduced-motion: no-preference) {
+  .lx-marquee {
+    animation: lx-marquee 90s linear infinite;
+  }
+  .lx-ticker:hover .lx-marquee,
+  .lx-ticker:focus-within .lx-marquee {
+    animation-play-state: paused;
+  }
   .lx-candle {
     transform-box: fill-box;
     transform-origin: 50% 100%;
@@ -266,6 +498,9 @@
   }
 }
 
+@keyframes lx-marquee {
+  to { transform: translateX(-50%); }
+}
 @keyframes lx-rise {
   from { transform: scaleY(0.05); opacity: 0; }
   to { transform: scaleY(1); opacity: 1; }

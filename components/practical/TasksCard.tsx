@@ -17,19 +17,19 @@ export default function PracticalTasksCard() {
   if (!total) return null;
   const next = data.tasks[0];
   return (
-    <section className="card !p-5" aria-labelledby="overview-practical" data-testid="practical-card-overview">
+    <section className="lx-card p-5" aria-labelledby="overview-practical" data-testid="practical-card-overview">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="overview-practical" className="section-title">Practical tasks</h2>
+        <h2 id="overview-practical" className="lx-serif text-[1.625rem] leading-none text-ink">Practical tasks</h2>
         <ClipboardCheck className="h-5 w-5 text-primary-500" aria-hidden />
       </div>
       <p className="mt-2 text-sm text-ink-muted"><span className="font-semibold text-ink num">{data.counts.todo}</span> to do · <span className="num">{data.counts.waiting}</span> awaiting a grade{data.summary.averagePercent ? ` · average ${data.summary.averagePercent}%` : ''}</p>
       {next && (
-        <Link href={`/student-dashboard/practical/${next.id}`} className="mt-3 block rounded-xl border border-line bg-surface-2 p-3 hover:border-primary-500">
+        <Link href={`/student-dashboard/practical/${next.id}`} className="mt-4 block rounded-2xl border border-line bg-surface-2 p-3.5 hover:border-primary-500">
           <span className="block truncate text-sm font-medium text-ink">{next.title}</span>
           <span className="mt-1 block"><Deadline iso={next.dueAt} /></span>
         </Link>
       )}
-      <Link href="/student-dashboard?section=tasks" className="btn btn-secondary btn-sm mt-3 w-full">All practical tasks</Link>
+      <Link href="/student-dashboard?section=tasks" className="lx-btn lx-btn-ghost lx-btn-sm mt-4 w-full">All practical tasks</Link>
     </section>
   );
 }

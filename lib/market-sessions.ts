@@ -146,6 +146,16 @@ export function marketSnapshot(at: Date): MarketSnapshot {
   };
 }
 
+/** One sentence for the current state, shared by the landing clock and the dashboard card. */
+export function sessionHeadline(snap: MarketSnapshot): string {
+  if (!snap.marketOpen) return 'The forex market is closed for the weekend.';
+  if (snap.overlap) return 'London and New York are both open: usually the busiest hours of the day.';
+  const open = snap.sessions.filter((s) => s.open).map((s) => s.def.name);
+  if (open.length === 0) return 'Between sessions: a quieter hour.';
+  if (open.length === 1) return `${open[0]} is open.`;
+  return `${open.slice(0, -1).join(', ')} and ${open[open.length - 1]} are open.`;
+}
+
 export function utcTime(d: Date): string {
   return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 }
