@@ -8,6 +8,7 @@ import type { NextApiResponse } from 'next';
 import { withAuth, AuthRequest } from '@/lib/auth-middleware';
 import { getDb } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
+import { onboardingPending } from '@/lib/onboarding-gate';
 
 async function handler(req: AuthRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store');
@@ -51,6 +52,9 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
       points: user.points || 0, // Include points for gamification
       studentDetails: user.studentDetails || null, // Include student onboarding data
       onboardingCompleted: user.onboardingCompleted || false, // Include onboarding completion status
+      // Required onboarding (lib/onboarding-gate.js): set at signup for new students only.
+      onboardingRequired: role === 'student' && user.onboardingRequired === true,
+      onboardingPending: onboardingPending(user),
       profilePhoto: user.profilePhoto || null, // Include profile photo
       learningLevel, // Include learning level for access control
     });
@@ -60,5 +64,6 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withAuth(handler);
+// Open during required onboarding (lib/onboarding-gate.js): the onboarding page needs it.
+export default withAuth(handler, undefined, { duringOnboarding: true });
 

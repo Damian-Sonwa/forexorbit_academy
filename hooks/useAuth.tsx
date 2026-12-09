@@ -21,6 +21,8 @@ interface User {
   status?: 'pending' | 'approved' | 'rejected';
   studentDetails?: any; // Student onboarding data
   onboardingCompleted?: boolean; // Onboarding completion status
+  /** Onboarding is required for this account (new students; lib/onboarding-gate.js). */
+  onboardingRequired?: boolean;
   learningLevel?: 'beginner' | 'intermediate' | 'advanced'; // Learning level for community access
   profilePhoto?: string | null;
 }
@@ -81,11 +83,22 @@ function mergeUser(current: User | null, fresh: User): User {
   return stableJson(merged) === stableJson(current) ? current : merged;
 }
 
+/**
+ * signedIn false: the account waits for the Super Admin's approval and has no session. The user
+ * in this tab stays signed out; the signup page shows `message`.
+ */
+export interface SignupResult {
+  signedIn: boolean;
+  user: User | null;
+  message?: string;
+}
+
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string, name: string, role?: string) => Promise<void>;
+  /** Resolves to the signed-in profile (including its onboarding state). */
+  login: (email: string, password: string) => Promise<User>;
+  signup: (email: string, password: string, name: string, role?: string) => Promise<SignupResult>;
   /** Ends this browser's session on the server and in every open tab. */
   logout: () => Promise<void>;
   /** Re-reads /auth/me into the shared user (after a profile or photo change). */
@@ -213,9 +226,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       // Fetch full user data including onboarding status
       const userData = await apiClient.get<User>('/auth/me');
-      setUser({ ...response.user, ...userData });
+      const signedIn = { ...response.user, ...userData };
+      setUser(signedIn);
       lastProfileReadAt.current = Date.now();
       announce('signed-in');
+      return signedIn;
     } catch (error: unknown) {
       // Extract error message from API response
       let errorMessage = 'Login failed. Please check your credentials.';
@@ -241,23 +256,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
 
     // Students are approved and signed in at once (the server set the cookie). Instructors wait for
-    // the Super Admin's approval and have no session: their profile is shown for this page only.
-    if (response.signedIn) {
-      try {
-        const userData = await apiClient.get<User>('/auth/me');
-        setUser({ ...response.user, ...userData });
-      } catch {
-        setUser(response.user);
-      }
-      announce('signed-in');
-    } else {
-      setUser(response.user);
+    // the Super Admin's approval and have no session, so this tab stays signed out: showing them
+    // as signed in let pages treat a session that does not exist as real.
+    if (!response.signedIn) {
+      return { signedIn: false, user: null, message: response.message };
     }
-
-    // Show message if provided (e.g., pending approval message)
-    if (response.message) {
-      alert(response.message);
+    let signedIn: User = response.user;
+    try {
+      signedIn = { ...response.user, ...(await apiClient.get<User>('/auth/me')) };
+    } catch {
+      // The server's signup answer already carries the onboarding state.
     }
+    setUser(signedIn);
+    lastProfileReadAt.current = Date.now();
+    announce('signed-in');
+    return { signedIn: true, user: signedIn, message: response.message };
   };
 
   return (

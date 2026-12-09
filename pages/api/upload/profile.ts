@@ -123,4 +123,5 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
   return res.status(405).json({ error: 'Method not allowed' });
 }
 
-export default withAuth(handler);
+// Open during required onboarding (lib/onboarding-gate.js): the onboarding page needs it.
+export default withAuth(handler, undefined, { duringOnboarding: true });

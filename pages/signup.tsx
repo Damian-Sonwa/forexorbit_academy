@@ -12,6 +12,7 @@ import { PasswordField } from '@/components/auth/PasswordField';
 import { ButtonLoadingState } from '@/components/loading';
 import { useAuth } from '@/hooks/useAuth';
 import { loginHref, safeNextPath } from '@/lib/login-redirect';
+import { mustFinishOnboarding, onboardingHref } from '@/lib/onboarding-route';
 import { PASSWORD_MIN_CHARS, checkNewPassword } from '@/lib/password-policy';
 
 // Helper function to normalize email (trim + lowercase)
@@ -33,6 +34,8 @@ export default function Signup() {
   const [role, setRole] = useState('student');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  /** Set after an instructor signs up: the account waits for Super Admin approval. */
+  const [pending, setPending] = useState('');
   // Field-dependent disabled state only after hydration (hooks/useHydrated.ts).
   const hydrated = useHydrated();
   const { signup } = useAuth();
@@ -70,15 +73,19 @@ export default function Signup() {
     setLoading(true);
 
     try {
-      await signup(normalizedEmail, password, name, role);
-      
-      // A student who came from a course returns there; onboarding stays optional.
-      if (role === 'student' && nextPath) {
-        router.push(nextPath);
-      } else if (role === 'student') {
-        router.push('/onboarding');
+      const result = await signup(normalizedEmail, password, name, role);
+
+      if (!result.signedIn) {
+        // Waiting for the Super Admin: no session, so nothing to open yet.
+        setPending(result.message || 'Your registration is pending approval. You will be notified once approved.');
+        return;
+      }
+      // A new student sets up their account first (required; lib/onboarding-gate.js). A course
+      // they came from opens when they finish.
+      if (mustFinishOnboarding(result.user)) {
+        router.push(onboardingHref(nextPath));
       } else {
-        router.push('/dashboard');
+        router.push(nextPath ?? '/dashboard');
       }
     } catch (err: unknown) {
       let errorMessage = 'Signup failed. Please try again.';
@@ -106,10 +113,28 @@ export default function Signup() {
     }
   };
 
+  if (pending) {
+    return (
+      <AuthFrame
+        title="Registration received"
+        lead="Instructor accounts are activated by the Super Admin."
+        switcher={
+          <Link href="/" className="font-medium text-primary-700 hover:underline">Back to the home page</Link>
+        }
+      >
+        <div className="notice" role="status" data-testid="signup-pending">
+          <p>{pending}</p>
+          <p className="mt-2">You cannot sign in until your account is approved. Once it is, sign in with the email and password you just chose.</p>
+        </div>
+        <Link href="/login" className={`${authButtonClass} mt-5 inline-flex items-center justify-center`}>Go to sign in</Link>
+      </AuthFrame>
+    );
+  }
+
   return (
     <AuthFrame
       title="Create your account"
-      lead="Students and instructors use this form. Instructor accounts are activated after Super Admin approval."
+      lead="Students and instructors use this form. Students set up their profile next; instructor accounts are activated after Super Admin approval."
       switcher={
         <>
           Already have an account?{' '}

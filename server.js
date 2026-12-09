@@ -16,6 +16,7 @@ const { parse } = require('url');
 const next = require('next');
 const { Server } = require('socket.io');
 const { readSessionCookie, resolveSession } = require('./lib/session-core');
+const { decideOnboardingGate } = require('./lib/onboarding-gate');
 const { appOriginConfig, decideSocketOrigin, trustedOrigins } = require('./lib/request-guard');
 const { registerSessionSocketServer } = require('./lib/session-sockets');
 const communicationMetrics = require('./lib/communication/metrics');
@@ -158,6 +159,12 @@ app.prepare().then(async () => {
       if (!result.ok) {
         communicationMetrics.count('socketRefused');
         return next(new Error('Authentication error'));
+      }
+      // A student who must still finish onboarding gets no socket (lib/onboarding-gate.js): chat,
+      // community and lesson rooms wait until onboarding is done. The client does not try.
+      if (!decideOnboardingGate({ pending: result.user.onboardingPending }).ok) {
+        communicationMetrics.count('socketRefused');
+        return next(new Error('Onboarding required'));
       }
       socket.data.user = result.user;
       socket.data.sessionFamilyId = result.session.familyId;

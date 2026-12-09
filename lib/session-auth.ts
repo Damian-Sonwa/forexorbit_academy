@@ -28,6 +28,8 @@ export interface SessionUser {
   email: string;
   role: AppRole;
   status?: string;
+  /** Required student onboarding not finished yet (lib/onboarding-gate.js). */
+  onboardingPending?: boolean;
 }
 
 /** Adds a Set-Cookie header without dropping one already set on this response. */

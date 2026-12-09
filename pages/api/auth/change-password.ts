@@ -64,4 +64,5 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withAuth(handler);
+// Open during required onboarding (lib/onboarding-gate.js): the onboarding page needs it.
+export default withAuth(handler, undefined, { duringOnboarding: true });

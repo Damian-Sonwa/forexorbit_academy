@@ -11,6 +11,16 @@ import { getDb } from './mongodb';
 import { decideAccountAccess, clientSafeAuthError } from './account-access';
 import type { AppRole } from './account-access';
 import { authenticateRequest, checkRequestOrigin } from './session-auth';
+import { decideOnboardingGate } from './onboarding-gate';
+
+export interface WithAuthOptions {
+  /**
+   * The route is needed to finish required onboarding (lib/onboarding-gate.js), so a student who
+   * has not finished may use it. Every other route refuses them with 403 onboarding_required.
+   * It never admits an account that is pending, rejected or suspended.
+   */
+  duringOnboarding?: boolean;
+}
 
 export interface AuthRequest extends NextApiRequest {
   user?: {
@@ -36,7 +46,8 @@ function preserveCors(res: NextApiResponse, existingCorsOrigin: string | number 
  */
 export function withAuth(
   handler: (req: AuthRequest, res: NextApiResponse) => Promise<void>,
-  allowedRoles?: AppRole[]
+  allowedRoles?: AppRole[],
+  options: WithAuthOptions = {}
 ) {
   return async (req: AuthRequest, res: NextApiResponse) => {
     const existingCorsOrigin = res.getHeader('Access-Control-Allow-Origin');
@@ -66,6 +77,18 @@ export function withAuth(
       if (!decision.ok) {
         preserveCors(res, existingCorsOrigin);
         res.status(decision.status).json({ error: decision.error });
+        return;
+      }
+
+      // Required onboarding: decided from the account record read with the session, never from
+      // anything the client sends.
+      const onboarding = decideOnboardingGate({
+        pending: session.user.onboardingPending === true,
+        duringOnboarding: options.duringOnboarding === true,
+      });
+      if (!onboarding.ok) {
+        preserveCors(res, existingCorsOrigin);
+        res.status(onboarding.status).json({ error: onboarding.error, code: onboarding.code });
         return;
       }
 

@@ -12,6 +12,7 @@ import { PasswordField } from '@/components/auth/PasswordField';
 import { ButtonLoadingState } from '@/components/loading';
 import { useAuth } from '@/hooks/useAuth';
 import { safeNextPath, signupHref } from '@/lib/login-redirect';
+import { mustFinishOnboarding, onboardingHref } from '@/lib/onboarding-route';
 
 // Helper function to normalize email (trim + lowercase)
 const normalizeEmail = (email: string): string => {
@@ -55,9 +56,10 @@ export default function Login() {
     setLoading(true);
 
     try {
-      await login(normalizedEmail, password);
-      
-      router.push(nextPath ?? '/dashboard');
+      const signedIn = await login(normalizedEmail, password);
+
+      // A new student who has not finished setup resumes it; where they were going waits.
+      router.push(mustFinishOnboarding(signedIn) ? onboardingHref(nextPath) : nextPath ?? '/dashboard');
     } catch (err: any) {
       // Map errors safely without exposing backend details
       let errorMessage = 'Login failed. Please check your credentials.';

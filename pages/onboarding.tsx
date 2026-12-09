@@ -3,7 +3,9 @@
  *   GET  /api/auth/me                      existing answers
  *   POST /api/student/onboarding           the whole form
  *   PUT  /api/student/onboarding/complete  first time only
- * Optional: a student can skip it. A student who already finished uses the same steps to edit.
+ * Required for students who signed up after the signup-onboarding audit (onboardingRequired; the
+ * server holds them here, lib/onboarding-gate.js). Students from before may still skip it. A
+ * student who already finished uses the same steps to edit. ?next= opens after finishing.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -19,6 +21,7 @@ import Skyline from '@/components/profile/Skyline';
 import StudentPass from '@/components/profile/StudentPass';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/api-client';
+import { afterOnboardingPath, mustFinishOnboarding } from '@/lib/onboarding-route';
 import {
   EMPTY_PROFILE, PERSONAL_FIELDS, REQUIRED_FIELDS, TOPIC_FIELDS, TRADING_FIELDS,
   apiErrorText, dateLabel, genderLabel, profileErrors, profileFrom, yearsLabel,
@@ -49,6 +52,8 @@ const NOTES = [
   'Notification choices can be changed later in Settings.',
   'Your answers are saved when you finish this step.',
 ];
+/** Step 1 note for a new account, which cannot skip (lib/onboarding-gate.js). */
+const REQUIRED_NOTE = 'Your pass fills in as you answer. Finish these steps once to open your courses.';
 
 export default function Onboarding() {
   const { user, isAuthenticated, loading: authLoading, refreshUser, logout } = useAuth();
@@ -70,6 +75,9 @@ export default function Onboarding() {
   const userId = user?.id;
   const isStudent = user?.role === 'student';
   const editing = Boolean(user?.onboardingCompleted) && !finished;
+  // New students must finish (lib/onboarding-gate.js); students from before may still skip.
+  const canSkip = !mustFinishOnboarding(user);
+  const nextPath = afterOnboardingPath(router.query.next);
 
   // Redirect if not authenticated or not a student
   useEffect(() => {
@@ -194,7 +202,7 @@ export default function Onboarding() {
       <Link href="/" aria-label="FX Orbit Academy home" className="inline-flex shrink-0"><BrandLogo variant="light" priority className="h-7 brightness-0 invert sm:h-9" /></Link>
       <div className="flex items-center text-sm font-medium sm:gap-1">
         <button type="button" onClick={() => void signOut()} title={user?.email} className="min-h-[2.75rem] whitespace-nowrap rounded-full px-2.5 hover:bg-white/10">Sign out</button>
-        {!finished && <button type="button" onClick={() => router.push('/dashboard')} className="min-h-[2.75rem] whitespace-nowrap rounded-full border border-white/40 px-3.5 hover:bg-white/10">{editing ? 'Dashboard' : 'Skip for now'}</button>}
+        {!finished && canSkip && <button type="button" onClick={() => router.push('/dashboard')} className="min-h-[2.75rem] whitespace-nowrap rounded-full border border-white/40 px-3.5 hover:bg-white/10">{editing ? 'Dashboard' : 'Skip for now'}</button>}
       </div>
     </div>
   );
@@ -217,11 +225,20 @@ export default function Onboarding() {
                   ? <>{user?.learningLevel ? <>You start at <strong className="font-semibold">{user.learningLevel}</strong> level. It moves up as you complete courses.</> : 'Your level moves up as you complete courses.'} You can change your details in Settings.</>
                   : 'Tell us where you are starting, and we set your level to match. Three short steps, then a quick check.'}
               </p>
+              {!finished && !canSkip && (
+                <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed" data-testid="onboarding-required-note">
+                  Every new account sets this up once, before courses, the practice desk and the community open. It takes about two minutes. If you leave, you come back here the next time you sign in.
+                </p>
+              )}
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 {finished ? (
                   <>
-                    <Link href="/dashboard" className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#8f3707] hover:bg-[#fff3e8]">Open dashboard</Link>
-                    <Link href="/courses" className="btn btn-lg min-h-[3.25rem] !rounded-full border border-white/50 !px-8 hover:bg-white/10">Browse courses</Link>
+                    {nextPath ? (
+                      <Link href={nextPath} className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#8f3707] hover:bg-[#fff3e8]">Continue where you were</Link>
+                    ) : (
+                      <Link href="/dashboard" className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#8f3707] hover:bg-[#fff3e8]">Open dashboard</Link>
+                    )}
+                    <Link href={nextPath ? '/dashboard' : '/courses'} className="btn btn-lg min-h-[3.25rem] !rounded-full border border-white/50 !px-8 hover:bg-white/10">{nextPath ? 'Open dashboard' : 'Browse courses'}</Link>
                   </>
                 ) : (
                   <button type="button" onClick={() => { focusHeading.current = true; setStarted(true); }} className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#8f3707] hover:bg-[#fff3e8]">Get started<ArrowRight className="h-4 w-4" aria-hidden /></button>
@@ -344,7 +361,7 @@ export default function Onboarding() {
           <aside className="hidden lg:block" aria-label="About this step">
             <div className="sticky top-8 -mt-24">
               <div className="onb-pass-in"><StudentPass form={form} step={step} total={LAST} /></div>
-              <p className="studio-hint mt-5 px-1">{NOTES[step - 1]}</p>
+              <p className="studio-hint mt-5 px-1">{step === 1 && !canSkip ? REQUIRED_NOTE : NOTES[step - 1]}</p>
               <p className="studio-hint mt-4 truncate px-1">Signed in as {user?.email}</p>
             </div>
           </aside>

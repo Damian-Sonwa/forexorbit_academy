@@ -59,7 +59,7 @@ async function saveOnboarding(req: AuthRequest, res: NextApiResponse) {
   }
 }
 
-export default withAuth(saveOnboarding, ['student']);
+export default withAuth(saveOnboarding, ['student'], { duringOnboarding: true });
 
 
 

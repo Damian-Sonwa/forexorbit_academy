@@ -75,6 +75,9 @@ export default async function handler(
       name: nameTrim,
       role,
       status, // Add status field: 'pending', 'approved', or 'rejected'
+      // New students must finish onboarding before using the app (lib/onboarding-gate.js). Set by
+      // the server only; accounts created before this field existed are never held.
+      ...(role === 'student' ? { onboardingRequired: true } : {}),
       createdAt: new Date(),
       updatedAt: new Date(),
     });
@@ -115,6 +118,8 @@ export default async function handler(
         name: nameTrim,
         role,
         status,
+        onboardingRequired: role === 'student',
+        onboardingCompleted: false,
       },
       message: status === 'pending' 
         ? 'Your registration is pending approval. You will be notified once approved.'

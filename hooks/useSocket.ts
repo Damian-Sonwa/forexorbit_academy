@@ -9,11 +9,15 @@
 import { createContext, createElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useAuth } from '@/hooks/useAuth';
+import { mustFinishOnboarding } from '@/lib/onboarding-route';
 
 const SOCKET_PATH = '/api/socket';
 
 function useSocketConnection() {
-  const { isAuthenticated, loading: authLoading, refreshUser } = useAuth();
+  const { user, isAuthenticated, loading: authLoading, refreshUser } = useAuth();
+  // The server refuses a socket until required onboarding is finished (lib/onboarding-gate.js);
+  // connect once it is, without a reload.
+  const onboardingHeld = mustFinishOnboarding(user);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [connected, setConnected] = useState(false);
   const [marketSignal, setMarketSignal] = useState<any>(null);
@@ -25,7 +29,7 @@ function useSocketConnection() {
 
     // Wait for AuthProvider to hydrate; only connect when signed in.
     if (authLoading) return;
-    if (!isAuthenticated) {
+    if (!isAuthenticated || onboardingHeld) {
       setConnected(false);
       setSocket(null);
       return;
@@ -131,7 +135,7 @@ function useSocketConnection() {
         socketRef.current = null;
       }
     };
-  }, [authLoading, isAuthenticated, refreshUser]);
+  }, [authLoading, isAuthenticated, onboardingHeld, refreshUser]);
 
   const joinLesson = useCallback((lessonId: string) => {
     if (socket) {

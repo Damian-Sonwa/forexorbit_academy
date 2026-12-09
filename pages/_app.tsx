@@ -8,6 +8,7 @@ import { PwaInstallModal } from '@/components/PwaInstallModal';
 import { RouteProgress } from '@/components/loading/RouteProgress';
 import { PwaInstallProvider } from '@/contexts/PwaInstallContext';
 import { AuthProvider } from '@/hooks/useAuth';
+import OnboardingGate from '@/components/OnboardingGate';
 import { SocketProvider } from '@/hooks/useSocket';
 import { ThemeProvider } from '@/hooks/useTheme';
 import { surfaceFor } from '@/lib/design-surface';
@@ -35,7 +36,10 @@ export default function App({ Component, pageProps }: AppProps) {
             <RouteProgress />
             <RegisterPwa />
             <PwaInstallModal />
-            <Component {...pageProps} />
+            {/* New students finish required onboarding first (lib/onboarding-route.ts). */}
+            <OnboardingGate>
+              <Component {...pageProps} />
+            </OnboardingGate>
           </SocketProvider>
         </AuthProvider>
       </PwaInstallProvider>

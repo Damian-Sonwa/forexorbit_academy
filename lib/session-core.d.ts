@@ -19,7 +19,7 @@ export interface SessionRecord {
 export type SessionRefusalReason =
   | 'unknown' | 'revoked' | 'expired_absolute' | 'expired_idle' | 'reuse' | 'account' | 'generation';
 
-export interface SessionAccount { userId: string; email: string; role: AppRole; status: string }
+export interface SessionAccount { userId: string; email: string; role: AppRole; status: string; onboardingPending: boolean }
 
 export type SessionRefusal = { ok: false; status: number; error: string; reason: SessionRefusalReason };
 
