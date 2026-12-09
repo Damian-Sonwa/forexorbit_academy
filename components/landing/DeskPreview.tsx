@@ -43,7 +43,7 @@ export default function DeskPreview() {
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fo-brand-strong)]">
           <MessageSquareText className="h-4 w-4" aria-hidden /> Instructor review · example
         </p>
-        <p className="mt-3 text-[1.0625rem] font-medium leading-snug">
+        <p className="lx-serif mt-3 text-xl leading-snug">
           &ldquo;Good stop, below the level that proved you wrong. Next time, wait for the candle to close before entering.&rdquo;
         </p>
       </div>

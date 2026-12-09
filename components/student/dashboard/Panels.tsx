@@ -104,7 +104,8 @@ export function WelcomeHero({ data, fallbackName, levelChip }: { data: StudentDa
   const next = data.recommendations[0];
   const c = data.continue;
   return (
-    <section className="lx-hero-bg relative overflow-hidden rounded-xl border border-line bg-surface-1 animate-rise-in" aria-labelledby="welcome-title">
+    <section className="lx-hero-bg relative overflow-hidden rounded-[1.75rem] border border-line bg-surface-1 animate-rise-in" aria-labelledby="welcome-title">
+      <div aria-hidden className="lx-rings pointer-events-none absolute inset-0" />
       <div aria-hidden className="lx-grid pointer-events-none absolute inset-0" />
       <div className="relative grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10 lg:p-10">
         <div className="flex flex-col justify-between gap-7">

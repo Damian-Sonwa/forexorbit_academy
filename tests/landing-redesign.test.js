@@ -101,7 +101,7 @@ test('lab: each example candle reads as its label says', () => {
 
 test('page: honest claims, a risk notice, and nothing for features that are switched off', () => {
   const page = read('pages/index.tsx');
-  const all = page + ['HeroVisual', 'GlossaryTicker', 'MethodPath', 'Lab', 'DeskPreview', 'DeviceMock', 'Receipt', 'OrderTicket'].map((c) => read(`components/landing/${c}.tsx`)).join('\n');
+  const all = page + ['HeroVisual', 'GlossaryTicker', 'MethodPath', 'Lab', 'DeskPreview', 'DeviceMock'].map((c) => read(`components/landing/${c}.tsx`)).join('\n');
   assert.match(page, /data-testid="risk-notice"/);
   assert.match(page, /education only/);
   assert.match(all, /virtual funds/i);
@@ -128,34 +128,29 @@ test('page: the new styles are scoped and the display face is loaded once', () =
   for (const line of selectors) assert.match(line.trim(), /^\.lx/, line);
   assert.match(css, /prefers-reduced-motion: no-preference/);
   assert.match(read('pages/_app.tsx'), /import '@\/styles\/landing\.css';/);
-  // The trader's typography: a condensed display face and a terminal monospace; no template serif.
+  // Owner's choice (December 2026): the serif for headings, a monospace only for the glossary and
+  // method labels; the condensed display face was tried and removed.
   const doc = read('pages/_document.tsx');
-  assert.match(doc, /family=Big\+Shoulders\+Display/);
+  assert.match(doc, /family=Instrument\+Serif/);
   assert.match(doc, /family=IBM\+Plex\+Mono/);
-  assert.doesNotMatch(doc, /Instrument\+Serif/);
+  assert.doesNotMatch(doc, /Big\+Shoulders/);
   assert.doesNotMatch(read('pages/index.tsx'), /landing-shell/, 'the light-theme overrides for old pages do not apply here');
 });
 
-test('page: no session clock; the trader-language devices are in place', () => {
+test('page: no session clock; the glossary ticker, diamond markers and the method path stay', () => {
   const page = read('pages/index.tsx');
   assert.equal(fs.existsSync(path.join(ROOT, 'components/landing/SessionClock.tsx')), false);
   assert.doesNotMatch(page, /SessionClock|market-sessions/);
-  // Every numbered section is a chart level, numbered in order.
-  const levels = [...page.matchAll(/<Level n="(\d\d)"/g)].map((m) => m[1]);
-  assert.deepEqual(levels, ['01', '02', '03', '04', '05', '06']);
-  for (const c of ['<GlossaryTicker />', '<MethodPath steps={METHOD} />', '<Receipt ', '<OrderTicket ']) assert.ok(page.includes(c), c);
+  for (const c of ['<GlossaryTicker />', '<MethodPath steps={METHOD} />']) assert.ok(page.includes(c), c);
+  assert.match(page, /rotate-45 bg-\[var\(--fo-brand\)\]/, 'diamond markers in the hero list');
+  assert.match(page, /lx-rings/, 'the orbit rings stay in the hero background');
+  // The partial revert removed these devices.
+  for (const gone of ['Level', 'Receipt', 'OrderTicket']) assert.equal(fs.existsSync(path.join(ROOT, `components/landing/${gone}.tsx`)), false, gone);
   // The glossary defines; it never quotes a price.
   const { GLOSSARY } = loadModule('components/landing/glossary.ts');
   assert.ok(GLOSSARY.length >= 8);
   assert.match(GLOSSARY.find(([t]) => t === 'Pip')[1], /0\.0001 on most pairs/);
   for (const [, meaning] of GLOSSARY) assert.doesNotMatch(meaning, /\b\d+\.\d{3,}\b(?! on)/, meaning);
-  // The statement and the ticket state no course price of their own (the pricing page owns it).
-  for (const f of ['components/landing/Receipt.tsx', 'components/landing/OrderTicket.tsx']) {
-    const src = read(f);
-    assert.doesNotMatch(src, /NGN|₦|\$\s?\d|USD\s?\d|COURSE_PRICE/, f);
-  }
-  assert.match(read('components/landing/Receipt.tsx'), /href="\/pricing"/);
-  assert.match(read('components/landing/OrderTicket.tsx'), /costs nothing/);
 });
 
 test('dashboard: Orbit look stays on the student dashboard; shared primitives only gain hook classes', () => {

@@ -1,20 +1,16 @@
 /**
- * Landing page. The design borrows the trader's own visual language instead of a web template:
+ * Landing page ("Orbit" redesign, December 2026).
  *
- *   Hero         condensed exchange-board headline with one word flagged like a price label, and
- *                the coded lesson-replay chart (components/landing/HeroVisual)
- *   Glossary     a ticker of definitions where a trading site would run prices (GlossaryTicker)
- *   L.01 Method  the four steps as an uptrend of higher highs (MethodPath)
- *   L.02 Lab     position sizing and candle reading, no account needed (Lab)
- *   L.03 Desk    the simulated desk and an instructor's written review (DeskPreview)
- *   L.04 Courses the real published catalogue, pre-rendered (getStaticProps), with search and filters
- *   L.05 Start   a phone, and what starting costs written as a statement (DeviceMock, Receipt)
- *   L.06 FAQ     plain answers
- *   Close        an order ticket: buy your first lesson, cost 0.00 (OrderTicket); risk notice
+ *   Hero         editorial headline and the coded lesson-replay instrument (components/landing/HeroVisual)
+ *   Glossary     a ticker of definitions under the hero, never prices (components/landing/GlossaryTicker)
+ *   Method       understand → practise → get reviewed → track, as an uptrend (components/landing/MethodPath)
+ *   Lab          position sizing and candle reading, no account needed (components/landing/Lab)
+ *   Practice     the simulated desk and instructor reviews (components/landing/DeskPreview)
+ *   Courses      the real published catalogue, pre-rendered (getStaticProps), with search and filters
+ *   Free / paid, questions, closing call and a risk notice.
  *
- * Section headers are chart levels (Level): a dashed price line with a price-tag flag.
- * No invented figures: the only numbers are the catalogue's own counts and what the visitor types
- * into the lab. Styles: styles/landing.css (scoped under .lx).
+ * No invented figures: the only numbers are the catalogue's own counts, the visitor's clock and
+ * what the visitor types into the lab. Styles: styles/landing.css (scoped under .lx).
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -25,14 +21,11 @@ import BrandLogo from '@/components/BrandLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 import HeroVisual from '@/components/landing/HeroVisual';
 import GlossaryTicker from '@/components/landing/GlossaryTicker';
-import Level from '@/components/landing/Level';
-import MethodPath, { type MethodStep } from '@/components/landing/MethodPath';
+import MethodPath from '@/components/landing/MethodPath';
 import Lab from '@/components/landing/Lab';
 import DeskPreview from '@/components/landing/DeskPreview';
 import DeviceMock from '@/components/landing/DeviceMock';
-import Receipt from '@/components/landing/Receipt';
-import OrderTicket from '@/components/landing/OrderTicket';
-import { ArrowRight, ArrowUpRight, BookOpen, Menu, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Menu, Plus, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCourses, type Course } from '@/hooks/useCourses';
 import { apiClient } from '@/lib/api-client';
@@ -88,13 +81,13 @@ function CatalogEntry({
     .join(' · ');
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-[var(--fo-line)] bg-[var(--fo-surface-1)] transition-[box-shadow,transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--fo-brand)_45%,transparent)] hover:shadow-[var(--fo-shadow-lift)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[var(--fo-line)] bg-[var(--fo-surface-1)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--fo-shadow-lift)]">
       <Link href={courseHref} className="block overflow-hidden" aria-label={course.title} tabIndex={-1}>
         <CourseCover course={course} className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
       </Link>
       <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
-        <p className="lx-mono text-[0.6875rem] uppercase tracking-[0.12em] text-[var(--fo-text-subtle)]">{meta}</p>
-        <h3 className="lx-serif mt-2 text-[1.75rem] leading-[1.02]">
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-[var(--fo-text-subtle)]">{meta}</p>
+        <h3 className="lx-serif mt-2 text-2xl leading-tight">
           <Link href={courseHref} className="hover:text-[var(--fo-brand-strong)]">{course.title}</Link>
         </h3>
         {description ? <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--fo-text-muted)]">{description}</p> : null}
@@ -116,11 +109,36 @@ function CatalogEntry({
   );
 }
 
-const METHOD: MethodStep[] = [
-  { n: '01', title: 'Understand', text: 'Short lessons in order, from what a pip is to reading market structure. Each ends with a quiz that checks the idea, not your memory.' },
-  { n: '02', title: 'Practise', text: 'A desk with virtual funds on a simulated market. Size, place and close trades, and keep a journal, without paying to learn.' },
-  { n: '03', title: 'Get reviewed', text: 'Practical tasks and written trade reviews from instructors: what was sound, what to change, and why.' },
-  { n: '04', title: 'Track', text: 'Results, journal and progress stay on your account. Your level rises as you complete courses, and new rooms open with it.' },
+const METHOD = [
+  {
+    n: '01',
+    title: 'Understand',
+    text: 'Short lessons in order, from what a pip is to reading market structure. Each one ends with a quiz that checks the idea, not your memory.',
+  },
+  {
+    n: '02',
+    title: 'Practise',
+    text: 'A desk with virtual funds on a simulated market. Size, place and close trades, and keep a journal, without paying to learn.',
+  },
+  {
+    n: '03',
+    title: 'Get reviewed',
+    text: 'Practical tasks and written trade reviews from instructors: what was sound, what to change, and why.',
+  },
+  {
+    n: '04',
+    title: 'Track and repeat',
+    text: 'Results, journal and progress stay on your account. Your level rises as you complete courses, and new rooms open with it.',
+  },
+];
+
+const FREE = [
+  'Your account, with no card',
+  'Enrolling in any course',
+  'Free preview lessons on selected courses',
+  'The practice desk, with virtual funds',
+  'Community rooms for your level',
+  'Booking a consultation',
 ];
 
 const FAQ = [
@@ -180,8 +198,6 @@ const NAV: Array<[string, string]> = [
   ['/community', 'Community'],
 ];
 
-const H2 = 'lx-serif mt-6 text-[3rem] uppercase leading-[0.9] sm:text-[4.25rem] lg:text-[5rem]';
-
 export default function Home({ initialCourses = [] }: { initialCourses?: Course[] }) {
   const { isAuthenticated } = useAuth();
   const [filters, setFilters] = useState({ category: '', difficulty: '', search: '' });
@@ -226,18 +242,18 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           <Link href="/" aria-label="FX Orbit Academy home" className="flex shrink-0 items-center rounded-md transition-opacity hover:opacity-85">
             <BrandLogo priority className="h-8 sm:h-9" />
           </Link>
-          <nav aria-label="Main" className="lx-mono ml-8 hidden items-center gap-1 text-[0.8125rem] uppercase tracking-[0.08em] lg:flex">
-            {NAV.map(([href, label]) => linkFor(href, label, 'rounded-md px-3 py-2 text-[var(--fo-text-muted)] transition-colors hover:bg-[var(--fo-brand-tint)] hover:text-[var(--fo-text)]'))}
+          <nav aria-label="Main" className="ml-8 hidden items-center gap-1 text-sm lg:flex">
+            {NAV.map(([href, label]) => linkFor(href, label, 'rounded-full px-3.5 py-2 text-[var(--fo-text-muted)] transition-colors hover:bg-[var(--fo-brand-tint)] hover:text-[var(--fo-text)]'))}
           </nav>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <ThemeToggle className="text-ink-muted hover:bg-surface-2 hover:text-ink" />
-            {!isAuthenticated && <Link href="/login" className="hidden rounded-md px-4 py-2 text-sm font-semibold hover:bg-[var(--fo-brand-tint)] sm:inline-flex">Sign in</Link>}
+            {!isAuthenticated && <Link href="/login" className="hidden rounded-full px-4 py-2 text-sm font-semibold hover:bg-[var(--fo-brand-tint)] sm:inline-flex">Sign in</Link>}
             <Link href={accountHref} className="lx-btn lx-btn-primary !min-h-[2.5rem] whitespace-nowrap !px-4 !text-sm sm:!px-5">
               {isAuthenticated ? 'Dashboard' : 'Start free'}
             </Link>
             <button
               type="button"
-              className="rounded-md border border-[var(--fo-line-strong)] p-2.5 lg:hidden"
+              className="rounded-full border border-[var(--fo-line-strong)] p-2.5 lg:hidden"
               aria-expanded={menuOpen}
               aria-controls="lx-menu"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -249,8 +265,8 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
         </div>
         {menuOpen && (
           <div id="lx-menu" className="border-t border-[var(--fo-line)] px-4 pb-5 pt-2 lg:hidden">
-            <nav aria-label="Main" className="lx-mono flex flex-col uppercase tracking-[0.08em]">
-              {NAV.map(([href, label]) => linkFor(href, label, 'border-b border-[var(--fo-line)] py-3.5 text-sm', () => setMenuOpen(false)))}
+            <nav aria-label="Main" className="flex flex-col">
+              {NAV.map(([href, label]) => linkFor(href, label, 'border-b border-[var(--fo-line)] py-3.5 text-base font-medium', () => setMenuOpen(false)))}
             </nav>
             <div className="mt-4 flex gap-3">
               {!isAuthenticated && <Link href="/login" className="lx-btn lx-btn-ghost flex-1">Sign in</Link>}
@@ -263,14 +279,15 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
       <main>
         {/* ---------------------------------------------------------------- Hero */}
         <section className="lx-hero-bg relative overflow-hidden">
+          <div aria-hidden className="lx-rings pointer-events-none absolute inset-0" />
           <div aria-hidden className="lx-grid pointer-events-none absolute inset-0" />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12 lg:pb-20 lg:pt-20">
+          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20">
             <div>
-              <p className="lx-kicker lx-enter">ForexOrbit Academy — forex education</p>
-              <h1 className="lx-serif lx-enter mt-6 text-[3.6rem] uppercase leading-[0.86] sm:text-[5.25rem] xl:text-[6.75rem]" style={{ ['--d' as string]: '0.08s' }}>
-                Learn the market <span className="lx-tag-word">before</span> you trade&nbsp;it.
+              <p className="lx-kicker lx-enter">ForexOrbit Academy · Forex education</p>
+              <h1 className="lx-serif lx-enter mt-6 text-[3.25rem] leading-[0.95] sm:text-7xl xl:text-[5.75rem]" style={{ ['--d' as string]: '0.08s' }}>
+                Learn the market <em className="text-[var(--fo-brand-strong)]">before</em> you trade it.
               </h1>
-              <p className="lx-enter mt-8 max-w-xl text-lg leading-relaxed text-[var(--fo-text-muted)]" style={{ ['--d' as string]: '0.16s' }}>
+              <p className="lx-enter mt-7 max-w-xl text-lg leading-relaxed text-[var(--fo-text-muted)]" style={{ ['--d' as string]: '0.16s' }}>
                 A structured forex academy. Lessons that explain why price moves, a practice desk with virtual funds, and instructors who review your trades. Build the judgement first; risk real money later, or never.
               </p>
               <div className="lx-enter mt-9 flex flex-col gap-3 sm:flex-row" style={{ ['--d' as string]: '0.24s' }}>
@@ -279,8 +296,8 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
                 </Link>
                 <a href="#lab" className="lx-btn lx-btn-ghost !min-h-[3.25rem] !px-7">Try the lab first</a>
               </div>
-              <ul className="lx-mono lx-enter mt-8 flex flex-wrap gap-x-6 gap-y-2 text-xs uppercase tracking-[0.08em] text-[var(--fo-text-subtle)]" style={{ ['--d' as string]: '0.32s' }}>
-                {['No card needed', 'Virtual-funds desk', 'Reviewed by instructors'].map((item) => (
+              <ul className="lx-enter mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--fo-text-muted)]" style={{ ['--d' as string]: '0.32s' }}>
+                {['No card needed', 'Virtual-funds practice desk', 'Reviewed by instructors'].map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <span aria-hidden className="h-1.5 w-1.5 rotate-45 bg-[var(--fo-brand)]" /> {item}
                   </li>
@@ -293,12 +310,16 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
 
         <GlossaryTicker />
 
-        {/* ---------------------------------------------------------------- L.01 Method */}
+        {/* ---------------------------------------------------------------- Method */}
         <section id="method" className="scroll-mt-20 py-24 lg:py-32">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <Level n="01" label="The method" />
-            <div className="lx-reveal grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:items-end">
-              <h2 className={H2}>Four steps, each a higher high.</h2>
+            <div className="lx-reveal grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
+              <div>
+                <p className="lx-kicker">The method</p>
+                <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">
+                  Four steps, <em className="text-[var(--fo-brand-strong)]">each a higher high.</em>
+                </h2>
+              </div>
               <p className="max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)] lg:justify-self-end">
                 Most people learn forex backwards: they trade first and study after the losses. ForexOrbit puts the understanding, the practice and the feedback before the risk, with room for the pullbacks in between.
               </p>
@@ -309,12 +330,12 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           </div>
         </section>
 
-        {/* ---------------------------------------------------------------- L.02 Lab */}
+        {/* ---------------------------------------------------------------- Lab */}
         <section id="lab" className="scroll-mt-20 border-y border-[var(--fo-line)] bg-[var(--fo-shell)] py-24 lg:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <Level n="02" label="The lab" />
             <div className="lx-reveal mb-12 max-w-3xl">
-              <h2 className={H2}>Two minutes of the thinking we teach.</h2>
+              <p className="lx-kicker">The lab</p>
+              <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">Two minutes of the thinking we teach.</h2>
               <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--fo-text-muted)]">
                 Size a trade from its stop, then read what a single candle is telling you. Both come from the first courses.
               </p>
@@ -325,57 +346,56 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           </div>
         </section>
 
-        {/* ---------------------------------------------------------------- L.03 Practice and review */}
+        {/* ---------------------------------------------------------------- Practice and review */}
         <section id="practice" className="scroll-mt-20 py-24 lg:py-32">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <Level n="03" label="The desk" />
-            <div className="mt-2 grid items-center gap-16 lg:grid-cols-2">
-              <div className="lx-reveal">
-                <h2 className={H2}>Make the mistakes here, where they cost nothing.</h2>
-                <p className="mt-6 max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)]">
-                  The practice desk runs on virtual funds and a simulated market. Every order needs a size, a stop and a reason. Then an instructor reads it and tells you, in writing, what to keep and what to change.
-                </p>
-                <ul className="lx-mono mt-8 space-y-3 text-sm">
-                  {[
-                    'Orders, positions and a trade journal on one desk',
-                    'Practical tasks set by instructors, with written grades',
-                    'Results and progress that stay on your account',
-                  ].map((t, i) => (
-                    <li key={t} className="flex items-start gap-3">
-                      <span className="text-[var(--fo-brand-strong)]">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="text-[var(--fo-text-muted)]">{t}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link href={isAuthenticated ? '/student-dashboard' : '/signup'} className="lx-btn lx-btn-ghost mt-10">
-                  Open the practice desk <ArrowUpRight className="h-4 w-4" aria-hidden />
-                </Link>
-              </div>
-              <div className="lx-reveal">
-                <DeskPreview />
-              </div>
+          <div className="mx-auto grid max-w-7xl items-center gap-16 px-4 sm:px-6 lg:grid-cols-2">
+            <div className="lx-reveal">
+              <p className="lx-kicker">Practice, then feedback</p>
+              <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">
+                Make the mistakes <em className="text-[var(--fo-brand-strong)]">here,</em> where they cost nothing.
+              </h2>
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)]">
+                The practice desk runs on virtual funds and a simulated market. Every order needs a size, a stop and a reason. Then an instructor reads it and tells you, in writing, what to keep and what to change.
+              </p>
+              <ul className="mt-8 space-y-3.5">
+                {[
+                  'Orders, positions and a trade journal on one desk',
+                  'Practical tasks set by instructors, with written grades',
+                  'Results and progress that stay on your account',
+                ].map((t) => (
+                  <li key={t} className="flex items-start gap-3 text-[0.9375rem]">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--fo-brand-tint)]">
+                      <Check className="h-3.5 w-3.5 text-[var(--fo-brand-strong)]" aria-hidden />
+                    </span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              <Link href={isAuthenticated ? '/student-dashboard' : '/signup'} className="lx-btn lx-btn-ghost mt-10">
+                Open the practice desk <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </div>
+            <div className="lx-reveal">
+              <DeskPreview />
             </div>
           </div>
         </section>
 
-        {/* ---------------------------------------------------------------- L.04 Courses */}
+        {/* ---------------------------------------------------------------- Courses */}
         <section id="courses" className="scroll-mt-20 border-t border-[var(--fo-line)] bg-[var(--fo-shell)] py-24 lg:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <Level n="04" label="The courses" />
             <div className="lx-reveal flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl">
-                <h2 className={H2}>Start where you are.</h2>
-                <p className="mt-5 text-lg leading-relaxed text-[var(--fo-text-muted)]">
-                  Enrol for free and open the preview lessons. Unlock a whole course when you are ready for all of it; the{' '}
-                  <Link href="/pricing" className="font-semibold text-[var(--fo-brand-strong)] underline-offset-4 hover:underline">pricing page</Link> shows what that costs.
-                </p>
+                <p className="lx-kicker">The courses</p>
+                <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">Start where you are.</h2>
+                <p className="mt-5 text-lg leading-relaxed text-[var(--fo-text-muted)]">Enrol for free and open the preview lessons. Unlock a whole course when you are ready for all of it.</p>
               </div>
               {initialCourses.length > 0 && (
-                <dl className="flex gap-8" aria-label="Published courses by level">
+                <dl className="lx-num flex gap-8" aria-label="Published courses by level">
                   {levels.map(([label, n]) => (
                     <div key={label} className="flex flex-col-reverse">
-                      <dt className="lx-mono mt-2 text-[0.6875rem] uppercase tracking-[0.12em] text-[var(--fo-text-subtle)]">{label}</dt>
-                      <dd className="lx-serif lx-num text-6xl leading-none">{n}</dd>
+                      <dt className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fo-text-subtle)]">{label}</dt>
+                      <dd className="lx-serif text-5xl leading-none">{n}</dd>
                     </div>
                   ))}
                 </dl>
@@ -408,7 +428,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             {loading && courses.length === 0 ? (
               <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {[0, 1, 2].map((item) => (
-                  <div key={item} className="h-96 animate-pulse rounded-xl bg-[var(--fo-surface-1)]" />
+                  <div key={item} className="h-96 animate-pulse rounded-[1.5rem] bg-[var(--fo-surface-1)]" />
                 ))}
               </div>
             ) : courses.length === 0 ? (
@@ -440,12 +460,12 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
         {instructors.length > 0 && (
           <section className="py-24">
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
-              <Level label="Instructors" />
-              <h2 className={H2}>People who teach the chart.</h2>
+              <p className="lx-kicker">Instructors</p>
+              <h2 className="lx-serif mt-4 text-5xl leading-[1]">People who teach the chart.</h2>
               <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {instructors.map((instructor) => (
                   <article key={instructor._id || instructor.id || instructor.name} className="lx-card lx-reveal flex gap-5 p-6">
-                    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[var(--fo-brand-tint)] text-xl font-semibold text-[var(--fo-brand-strong)]">
+                    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--fo-brand-tint)] text-xl font-semibold text-[var(--fo-brand-strong)]">
                       <span aria-hidden>{(instructor.name || 'F').charAt(0)}</span>
                       {instructor.imageUrl ? (
                         <img
@@ -461,7 +481,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
                     </div>
                     <div className="min-w-0">
                       <h3 className="font-semibold">{instructor.name}</h3>
-                      {instructor.title ? <p className="lx-mono text-xs uppercase tracking-[0.08em] text-[var(--fo-brand-strong)]">{instructor.title}</p> : null}
+                      {instructor.title ? <p className="text-sm text-[var(--fo-brand-strong)]">{instructor.title}</p> : null}
                       {instructor.description ? <p className="mt-2 line-clamp-4 text-sm leading-relaxed text-[var(--fo-text-muted)]">{instructor.description}</p> : null}
                     </div>
                   </article>
@@ -471,67 +491,80 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
           </section>
         )}
 
-        {/* ---------------------------------------------------------------- L.05 Start */}
+        {/* ---------------------------------------------------------------- Anywhere + free */}
         <section className="border-t border-[var(--fo-line)] py-24 lg:py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <Level n="05" label="Starting" />
-            <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
-              <div className="lx-reveal">
-                <h2 className={H2.replace('mt-6 ', '')}>The lesson, the desk and the room, on every screen.</h2>
-                <p className="mt-5 max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)]">
+          <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+            <div className="lx-card lx-reveal overflow-hidden">
+              <div className="p-7 sm:p-10">
+                <p className="lx-kicker">Study anywhere</p>
+                <h2 className="lx-serif mt-4 text-4xl leading-[1.05] sm:text-5xl">The lesson, the desk and the room, on every screen.</h2>
+                <p className="mt-4 max-w-lg text-[var(--fo-text-muted)]">
                   Phone, laptop or the hour between other work. Install it to your home screen; your next lesson is always the one you have not finished.
                 </p>
-                <div className="lx-card mt-10 overflow-hidden pt-8">
-                  <DeviceMock />
-                </div>
               </div>
-              <div className="lx-reveal lg:pt-4">
-                <Receipt accountHref={accountHref} accountLabel={accountLabel} />
-              </div>
+              <DeviceMock />
             </div>
-          </div>
-        </section>
 
-        {/* ---------------------------------------------------------------- L.06 Questions */}
-        <section id="questions" className="scroll-mt-20 border-t border-[var(--fo-line)] bg-[var(--fo-shell)] py-24 lg:py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <Level n="06" label="Questions" />
-            <div className="mt-2 grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-              <div className="lx-reveal">
-                <h2 className={H2}>Before you start.</h2>
-                <p className="mt-5 max-w-sm text-[var(--fo-text-muted)]">
-                  Anything else? The <Link href="/help" className="font-semibold text-[var(--fo-brand-strong)] underline-offset-4 hover:underline">help centre</Link> answers account, lesson and payment questions.
-                </p>
-              </div>
-              <div className="lx-reveal border-t border-[var(--fo-line)] lg:mt-6">
-                {FAQ.map((item, i) => (
-                  <details key={item.q} className="lx-faq group border-b border-[var(--fo-line)]">
-                    <summary className="flex items-baseline gap-5 py-6 text-lg font-semibold">
-                      <span className="lx-mono shrink-0 text-xs font-medium text-[var(--fo-brand-strong)]">Q.{String(i + 1).padStart(2, '0')}</span>
-                      <span className="flex-1">{item.q}</span>
-                      <span aria-hidden className="lx-mono lx-faq-icon shrink-0 text-xl font-normal text-[var(--fo-text-subtle)]">+</span>
-                    </summary>
-                    <p className="-mt-1 max-w-2xl pb-6 pl-[3.1rem] pr-8 leading-relaxed text-[var(--fo-text-muted)]">{item.a}</p>
-                  </details>
+            <div className="lx-panel lx-reveal flex flex-col p-7 sm:p-10">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffb27a]">Start free</p>
+              <h2 className="lx-serif mt-4 text-4xl leading-[1.05] sm:text-5xl">Pay per course, once. Everything else is free.</h2>
+              <ul className="mt-8 space-y-3.5 text-[0.9375rem]">
+                {FREE.map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#7fe0b6]" aria-hidden /> {item}
+                  </li>
                 ))}
+              </ul>
+              <div className="mt-auto flex flex-col gap-3 pt-10 sm:flex-row">
+                <Link href={accountHref} className="lx-btn lx-btn-primary">{accountLabel}</Link>
+                <Link href="/pricing" className="lx-btn border border-white/15 text-[var(--lx-panel-text)] hover:bg-white/5">See pricing</Link>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ---------------------------------------------------------------- Close: the order ticket */}
-        <section className="py-24 lg:py-32">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        {/* ---------------------------------------------------------------- Questions */}
+        <section id="questions" className="scroll-mt-20 border-t border-[var(--fo-line)] bg-[var(--fo-shell)] py-24 lg:py-28">
+          <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
             <div className="lx-reveal">
-              <h2 className="lx-serif text-[3.4rem] uppercase leading-[0.88] sm:text-[5rem] lg:text-[6rem]">
-                Be early to the next lesson, <span className="text-[var(--fo-brand-strong)]">not the next rumour.</span>
-              </h2>
-              <p className="mt-6 max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)]">
-                Create a free account, tell us where you are starting, and open your first lesson today.
+              <p className="lx-kicker">Questions</p>
+              <h2 className="lx-serif mt-4 text-5xl leading-[1] sm:text-6xl">Before you start.</h2>
+              <p className="mt-5 max-w-sm text-[var(--fo-text-muted)]">
+                Anything else? The <Link href="/help" className="font-semibold text-[var(--fo-brand-strong)] underline-offset-4 hover:underline">help centre</Link> answers account, lesson and payment questions.
               </p>
             </div>
-            <div className="lx-reveal">
-              <OrderTicket href={accountHref} signedIn={isAuthenticated} />
+            <div className="lx-reveal border-t border-[var(--fo-line)]">
+              {FAQ.map((item) => (
+                <details key={item.q} className="lx-faq group border-b border-[var(--fo-line)]">
+                  <summary className="flex items-center justify-between gap-6 py-6 text-lg font-semibold">
+                    {item.q}
+                    <span className="lx-faq-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--fo-line-strong)]">
+                      <Plus className="h-4 w-4" aria-hidden />
+                    </span>
+                  </summary>
+                  <p className="-mt-1 max-w-2xl pb-6 pr-12 leading-relaxed text-[var(--fo-text-muted)]">{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------------------------------------------------------- Closing */}
+        <section className="relative overflow-hidden px-4 py-24 sm:px-6 lg:py-32">
+          <div className="lx-panel lx-reveal relative mx-auto max-w-6xl overflow-hidden px-6 py-16 text-center sm:px-12 sm:py-24">
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_22rem_at_50%_0%,rgba(255,112,18,0.28),transparent_70%)]" />
+            <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[46rem] w-[46rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.05]" />
+            <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
+            <div className="relative">
+              <h2 className="lx-serif mx-auto max-w-3xl text-5xl leading-[1] sm:text-7xl">
+                Be early to the next lesson, <em className="text-[#ffb27a]">not the next rumour.</em>
+              </h2>
+              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed lx-panel-muted">
+                Create a free account, tell us where you are starting, and open your first lesson today.
+              </p>
+              <Link href={accountHref} className="lx-btn lx-btn-primary mt-10 !min-h-[3.5rem] !px-8 !text-base">
+                {accountLabel} <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </div>
           </div>
         </section>
@@ -553,7 +586,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             ['Account', [['/login', 'Sign in'], ['/signup', 'Create an account'], ['/dashboard', 'Dashboard']]],
           ].map(([title, links]) => (
             <div key={title as string}>
-              <p className="lx-mono text-xs uppercase tracking-[0.12em] text-[var(--fo-text-subtle)]">{title as string}</p>
+              <p className="text-sm font-semibold">{title as string}</p>
               <ul className="mt-4 space-y-2.5 text-sm text-[var(--fo-text-muted)]">
                 {(links as Array<[string, string]>).map(([href, label]) => (
                   <li key={href}><Link href={href} className="hover:text-[var(--fo-text)]">{label}</Link></li>
@@ -567,7 +600,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             <p className="max-w-3xl" data-testid="risk-notice">
               <strong className="font-semibold text-[var(--fo-text-muted)]">Risk notice.</strong> Trading foreign exchange on margin carries a high level of risk and may not be suitable for everyone; you can lose more than you expect. ForexOrbit Academy provides education only and nothing on this site is financial advice. The practice desk uses virtual funds on a simulated market.
             </p>
-            <p className="lx-mono shrink-0">© {new Date().getFullYear()} ForexOrbit Academy</p>
+            <p className="shrink-0">© {new Date().getFullYear()} ForexOrbit Academy</p>
           </div>
         </div>
       </footer>
