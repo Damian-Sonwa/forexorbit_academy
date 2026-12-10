@@ -1,95 +1,54 @@
 /**
- * Support Index Page
- * Main support hub with links to help resources
+ * Contact page (/support). How to reach ForexOrbit: Support for problems and questions, Feedback for
+ * ideas (separate inboxes, both read in the Communication Centre), plus self-service links.
+ * Replaces an older hub whose links pointed at pages that did not exist.
  */
 
+import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import Link from 'next/link';
+import ContactChannels from '@/components/ContactChannels';
 
-export default function Support() {
+const SELF_SERVICE: Array<[string, string, string]> = [
+  ['/help', 'Help centre', 'Getting started, courses, community and troubleshooting.'],
+  ['/#questions', 'Common questions', 'Pricing, certificates, the practice desk and more.'],
+  ['/forgot-password', 'Reset your password', 'Get a reset link by email if you cannot sign in.'],
+];
+
+export default function ContactPage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <Header />
-      
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-12 text-center">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">Support Center</h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400">
-            We're here to help you succeed. Find the support you need below.
-          </p>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-12 sm:px-6 lg:px-8 lg:pt-16">
+        <div className="max-w-2xl">
+          <p className="page-kicker">Contact</p>
+          <h1 className="page-title mt-3">Talk to ForexOrbit</h1>
+          <p className="page-lede">Email us and a person will reply by email. Choose Support for anything that needs fixing or answering, and Feedback for ideas.</p>
         </div>
 
-        {/* Support Options Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <Link href="/support/help-center" className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow">
-            <div className="flex flex-col items-center text-center">
-              <div className="w-16 h-16 bg-primary-100 dark:bg-primary-900 rounded-xl flex items-center justify-center mb-4">
-                <svg className="w-8 h-8 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Help Center</h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                Comprehensive guides and tutorials to help you get the most out of ForexOrbit Academy
-              </p>
-            </div>
-          </Link>
-
-          <Link href="/support/contact" className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow">
-            <div className="flex flex-col items-center text-center">
-              <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-xl flex items-center justify-center mb-4">
-                <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Contact Us</h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                Get in touch with our support team via phone or email for personalized assistance
-              </p>
-            </div>
-          </Link>
-
-          <Link href="/support/faq" className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow">
-            <div className="flex flex-col items-center text-center">
-              <div className="w-16 h-16 bg-neutral-100 dark:bg-neutral-900 rounded-xl flex items-center justify-center mb-4">
-                <svg className="w-8 h-8 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">FAQ</h3>
-              <p className="text-gray-600 dark:text-gray-400">
-                Quick answers to the most frequently asked questions about our platform
-              </p>
-            </div>
-          </Link>
+        <div className="mt-10">
+          <ContactChannels />
         </div>
 
-        {/* Quick Links */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Quick Links</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Link href="/help" className="text-primary-600 dark:text-primary-400 hover:underline font-semibold">
-              → Help Center (Alternative Link)
-            </Link>
-            <Link href="/contact" className="text-primary-600 dark:text-primary-400 hover:underline font-semibold">
-              → Contact Us (Alternative Link)
-            </Link>
-            <Link href="/faq" className="text-primary-600 dark:text-primary-400 hover:underline font-semibold">
-              → FAQ (Alternative Link)
-            </Link>
-            <Link href="/about" className="text-primary-600 dark:text-primary-400 hover:underline font-semibold">
-              → About ForexOrbit Academy
-            </Link>
-          </div>
-        </div>
+        <section aria-labelledby="self-service" className="mt-12">
+          <h2 id="self-service" className="section-title">Before you write</h2>
+          <ul className="mt-4 divide-y divide-[var(--fo-line)] rounded-panel border border-line bg-surface-1">
+            {SELF_SERVICE.map(([href, label, text]) => (
+              <li key={href}>
+                <Link href={href} className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-tint">
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium text-ink">{label}</span>
+                    <span className="block text-sm text-ink-muted">{text}</span>
+                  </span>
+                  <span aria-hidden className="text-ink-subtle">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-xs text-ink-subtle">ForexOrbit Academy provides education only. We cannot give personal trading or investment advice.</p>
+        </section>
       </main>
-
       <Footer />
     </div>
   );
 }
-
-
-
-

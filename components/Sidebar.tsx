@@ -54,13 +54,6 @@ const PaymentsIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const SettingsIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4" />
-  </svg>
-);
-
-
 const UsersIcon = ({ className }: { className?: string }) => (
   <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -149,75 +142,69 @@ export default function Sidebar({ }: SidebarProps) {
     { href: '/announcements', label: 'Announcements', icon: CommunityIcon, group: 'Community' },
     { href: '/consultations', label: 'Expert Consultation', icon: ConsultationIcon, group: 'Community' },
     { href: '/payments', label: 'Payments', icon: PaymentsIcon, group: 'Account' },
-    { href: '/profile', label: 'Settings', icon: SettingsIcon, group: 'Account' },
+    // Settings live in the header (settings icon) for every role, so they are not repeated here.
   ];
 
-  // Instructor navigation
-  // Lessons & Quizzes removed from sidebar - they remain in Dashboard only
-  // Dashboard and Course Management are separate navigation items
-  // Course Management uses section parameter to focus on course management area
-  // Phase 12: the teaching portal (overview, students, grading, activity) is listed here too.
+  // Instructor navigation: grouped by job. Lessons & quizzes stay inside the dashboard; Course
+  // Management focuses the dashboard's course section. Settings are in the header.
   const instructorNavItems = [
-    { href: '/instructor/overview', label: 'Teaching overview', icon: AnalyticsIcon },
-    { href: '/instructor/dashboard', label: 'Dashboard', icon: DashboardIcon },
-    { href: '/instructor/dashboard?section=courses', label: 'Course Management', icon: CoursesIcon },
-    { href: '/instructor/students', label: 'Students', icon: UsersIcon },
-    { href: '/instructor/grading', label: 'Grading', icon: ApprovalsIcon },
-    { href: '/instructor/activity', label: 'Teaching activity', icon: ProgressIcon },
-    { href: '/instructor/practical-tasks', label: 'Practical tasks', icon: CoursesIcon },
-    { href: '/instructor/demo-tasks', label: 'Demo Tasks', icon: CoursesIcon },
-    { href: '/announcements', label: 'Announcements', icon: CommunityIcon },
-    { href: '/community/moderation', label: 'Moderation', icon: ApprovalsIcon },
-    { href: '/progress', label: 'Progress', icon: ProgressIcon },
-    { href: '/certificates', label: 'Certificates', icon: CertificatesIcon },
-    { href: '/community', label: 'Community', icon: CommunityIcon },
-    { href: '/consultations/expert', label: 'Consultation availability', icon: ConsultationIcon },
-    { href: '/profile', label: 'Settings', icon: SettingsIcon },
+    { href: '/instructor/overview', label: 'Teaching overview', icon: AnalyticsIcon, group: 'Teach' },
+    { href: '/instructor/dashboard', label: 'Dashboard', icon: DashboardIcon, group: 'Teach' },
+    { href: '/instructor/dashboard?section=courses', label: 'Course Management', icon: CoursesIcon, group: 'Teach' },
+    { href: '/instructor/students', label: 'Students', icon: UsersIcon, group: 'Teach' },
+    { href: '/instructor/grading', label: 'Grading', icon: ApprovalsIcon, group: 'Teach' },
+    { href: '/instructor/practical-tasks', label: 'Practical tasks', icon: CoursesIcon, group: 'Teach' },
+    { href: '/instructor/demo-tasks', label: 'Demo Tasks', icon: CoursesIcon, group: 'Teach' },
+    { href: '/instructor/activity', label: 'Teaching activity', icon: ProgressIcon, group: 'Insights' },
+    { href: '/progress', label: 'Progress', icon: ProgressIcon, group: 'Insights' },
+    { href: '/certificates', label: 'Certificates', icon: CertificatesIcon, group: 'Insights' },
+    { href: '/announcements', label: 'Announcements', icon: CommunityIcon, group: 'Community' },
+    { href: '/community', label: 'Community', icon: CommunityIcon, group: 'Community' },
+    { href: '/community/moderation', label: 'Moderation', icon: ApprovalsIcon, group: 'Community' },
+    { href: '/consultations/expert', label: 'Consultation availability', icon: ConsultationIcon, group: 'Community' },
   ];
 
-  // Admin navigation
-  // Phase 13: the platform operations portal (overview, users, courses, enrollments, reports).
+  // Admin navigation: platform operations (Phase 13 portal plus the classic dashboard tabs),
+  // communication, consultations. No approvals (Super Admin only) and no finance pages.
   const adminNavItems = [
-    { href: '/admin/overview', label: 'Platform operations', icon: AnalyticsIcon },
-    { href: '/admin', label: 'Dashboard', icon: DashboardIcon },
-    { href: '/admin', label: 'Users', icon: UsersIcon, tab: 'users' },
-    { href: '/admin', label: 'Courses', icon: CoursesIcon, tab: 'courses' },
-    { href: '/admin', label: 'Certificates', icon: CertificatesIcon, tab: 'certificates' },
-    { href: '/admin', label: 'Analytics', icon: AnalyticsIcon, tab: 'analytics' },
-    { href: '/admin', label: 'Instructors', icon: UsersIcon, tab: 'instructors' },
-    { href: '/admin', label: 'Upcoming classes', icon: ProgressIcon, tab: 'classes' },
-    { href: '/admin', label: 'Consultation requests', icon: ConsultationIcon, tab: 'consultations' },
-    { href: '/community', label: 'Community', icon: CommunityIcon },
-    { href: '/announcements', label: 'Announcements', icon: CommunityIcon },
-    { href: '/community/moderation', label: 'Moderation', icon: ApprovalsIcon },
-    { href: '/admin/inbox', label: 'Communication Centre', icon: InboxIcon },
-    { href: '/admin/communication', label: 'Communication ops', icon: AnalyticsIcon },
-    { href: '/consultations/expert', label: 'Consultation availability', icon: ConsultationIcon },
-    { href: '/profile', label: 'Settings', icon: SettingsIcon },
+    { href: '/admin/overview', label: 'Platform operations', icon: AnalyticsIcon, group: 'Operations' },
+    { href: '/admin', label: 'Dashboard', icon: DashboardIcon, group: 'Operations' },
+    { href: '/admin', label: 'Users', icon: UsersIcon, tab: 'users', group: 'Operations' },
+    { href: '/admin', label: 'Instructors', icon: UsersIcon, tab: 'instructors', group: 'Operations' },
+    { href: '/admin', label: 'Courses', icon: CoursesIcon, tab: 'courses', group: 'Operations' },
+    { href: '/admin', label: 'Certificates', icon: CertificatesIcon, tab: 'certificates', group: 'Operations' },
+    { href: '/admin', label: 'Analytics', icon: AnalyticsIcon, tab: 'analytics', group: 'Operations' },
+    { href: '/admin', label: 'Upcoming classes', icon: ProgressIcon, tab: 'classes', group: 'Operations' },
+    { href: '/admin/inbox', label: 'Communication Centre', icon: InboxIcon, group: 'Communication' },
+    { href: '/announcements', label: 'Announcements', icon: CommunityIcon, group: 'Communication' },
+    { href: '/community', label: 'Community', icon: CommunityIcon, group: 'Communication' },
+    { href: '/community/moderation', label: 'Moderation', icon: ApprovalsIcon, group: 'Communication' },
+    { href: '/admin/communication', label: 'Communication ops', icon: AnalyticsIcon, group: 'Communication' },
+    { href: '/admin', label: 'Consultation requests', icon: ConsultationIcon, tab: 'consultations', group: 'Consultations' },
+    { href: '/consultations/expert', label: 'Consultation availability', icon: ConsultationIcon, group: 'Consultations' },
   ];
 
-  // Super Admin navigation (includes approvals)
+  // Super Admin navigation: everything an admin has, plus approvals (theirs alone) and finance.
   const superAdminNavItems = [
-    { href: '/admin/overview', label: 'Platform operations', icon: AnalyticsIcon },
-    { href: '/admin', label: 'Dashboard', icon: DashboardIcon },
-    { href: '/admin', label: 'Pending Approvals', icon: ApprovalsIcon, tab: 'approvals' },
-    { href: '/admin', label: 'Users', icon: UsersIcon, tab: 'users' },
-    { href: '/admin', label: 'Courses', icon: CoursesIcon, tab: 'courses' },
-    { href: '/admin', label: 'Certificates', icon: CertificatesIcon, tab: 'certificates' },
-    { href: '/admin', label: 'Analytics', icon: AnalyticsIcon, tab: 'analytics' },
-    { href: '/admin', label: 'Instructors', icon: UsersIcon, tab: 'instructors' },
-    { href: '/admin', label: 'Upcoming classes', icon: ProgressIcon, tab: 'classes' },
-    { href: '/admin', label: 'Consultation requests', icon: ConsultationIcon, tab: 'consultations' },
-    { href: '/admin/purchases', label: 'Course Purchases', icon: CertificatesIcon },
-    { href: '/admin/course-access', label: 'Course Access', icon: UsersIcon },
-    { href: '/community', label: 'Community', icon: CommunityIcon },
-    { href: '/announcements', label: 'Announcements', icon: CommunityIcon },
-    { href: '/community/moderation', label: 'Moderation', icon: ApprovalsIcon },
-    { href: '/admin/inbox', label: 'Communication Centre', icon: InboxIcon },
-    { href: '/admin/communication', label: 'Communication ops', icon: AnalyticsIcon },
-    { href: '/consultations/expert', label: 'Consultation availability', icon: ConsultationIcon },
-    { href: '/consultations/admin', label: 'Consultation Admin', icon: ConsultationIcon },
-    { href: '/profile', label: 'Settings', icon: SettingsIcon },
+    { href: '/admin/overview', label: 'Platform operations', icon: AnalyticsIcon, group: 'Operations' },
+    { href: '/admin', label: 'Dashboard', icon: DashboardIcon, group: 'Operations' },
+    { href: '/admin', label: 'Pending Approvals', icon: ApprovalsIcon, tab: 'approvals', group: 'Operations' },
+    { href: '/admin', label: 'Users', icon: UsersIcon, tab: 'users', group: 'Operations' },
+    { href: '/admin', label: 'Instructors', icon: UsersIcon, tab: 'instructors', group: 'Operations' },
+    { href: '/admin', label: 'Courses', icon: CoursesIcon, tab: 'courses', group: 'Operations' },
+    { href: '/admin', label: 'Certificates', icon: CertificatesIcon, tab: 'certificates', group: 'Operations' },
+    { href: '/admin', label: 'Analytics', icon: AnalyticsIcon, tab: 'analytics', group: 'Operations' },
+    { href: '/admin', label: 'Upcoming classes', icon: ProgressIcon, tab: 'classes', group: 'Operations' },
+    { href: '/admin/purchases', label: 'Course Purchases', icon: CertificatesIcon, group: 'Finance' },
+    { href: '/admin/course-access', label: 'Course Access', icon: UsersIcon, group: 'Finance' },
+    { href: '/admin/inbox', label: 'Communication Centre', icon: InboxIcon, group: 'Communication' },
+    { href: '/announcements', label: 'Announcements', icon: CommunityIcon, group: 'Communication' },
+    { href: '/community', label: 'Community', icon: CommunityIcon, group: 'Communication' },
+    { href: '/community/moderation', label: 'Moderation', icon: ApprovalsIcon, group: 'Communication' },
+    { href: '/admin/communication', label: 'Communication ops', icon: AnalyticsIcon, group: 'Communication' },
+    { href: '/admin', label: 'Consultation requests', icon: ConsultationIcon, tab: 'consultations', group: 'Consultations' },
+    { href: '/consultations/expert', label: 'Consultation availability', icon: ConsultationIcon, group: 'Consultations' },
+    { href: '/consultations/admin', label: 'Consultation Admin', icon: ConsultationIcon, group: 'Consultations' },
   ];
 
   // Get navigation items based on user role
@@ -399,8 +386,6 @@ export default function Sidebar({ }: SidebarProps) {
                 }
               } else {
                 isActive = isActiveRoute(baseHref, (item as any).tab);
-                // Settings is /profile and the pages under /settings.
-                if (baseHref === '/profile' && router.pathname.startsWith('/settings')) isActive = true;
               }
 
               const href = (item as any).tab ? `${baseHref}?tab=${(item as any).tab}` : item.href;

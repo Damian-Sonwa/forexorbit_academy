@@ -6,6 +6,7 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
+import ContactChannels from '@/components/ContactChannels';
 
 export default function HelpCenter() {
   return (
@@ -237,20 +238,13 @@ export default function HelpCenter() {
         </section>
 
         {/* Contact Support */}
-        <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Still Need Help?</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">
-            Our support team is here to assist you. Reach out through any of these channels:
+        <section id="contact" aria-labelledby="still-need-help" className="scroll-mt-20">
+          <h2 id="still-need-help" className="text-2xl font-bold text-gray-900 dark:text-white">Still need help?</h2>
+          <p className="mt-2 mb-6 text-gray-600 dark:text-gray-400">
+            Email us and a person will reply. See the <Link href="/#questions" className="font-semibold text-primary-700 hover:underline dark:text-primary-400">common questions</Link> or the <Link href="/support" className="font-semibold text-primary-700 hover:underline dark:text-primary-400">contact page</Link> too.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/contact" className="px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-semibold transition-colors">
-              Contact Us
-            </Link>
-            <Link href="/faq" className="px-6 py-3 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600 rounded-lg font-semibold transition-colors">
-              View FAQ
-            </Link>
-          </div>
-        </div>
+          <ContactChannels compact />
+        </section>
       </main>
 
       <Footer />

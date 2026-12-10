@@ -5,6 +5,7 @@
 
 import Link from 'next/link';
 import BrandLogo from '@/components/BrandLogo';
+import { FEEDBACK_EMAIL, SUPPORT_EMAIL, feedbackMailto, supportMailto } from '@/lib/contact';
 
 const columns = [
   {
@@ -19,8 +20,8 @@ const columns = [
   {
     title: 'Support',
     links: [
-      { href: '/help', label: 'Help Center' },
-      { href: '/support', label: 'Contact support' },
+      { href: '/help', label: 'Help centre' },
+      { href: '/support', label: 'Contact' },
       { href: '/help#troubleshooting', label: 'Troubleshooting' },
     ],
   },
@@ -50,6 +51,16 @@ export default function Footer() {
             <p className="max-w-xs text-sm leading-relaxed text-ink-muted">
               Structured Forex education: courses, guided practice, and a learning community with expert instructors.
             </p>
+            <dl className="mt-6 space-y-3 text-sm" data-testid="footer-contact">
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">Support</dt>
+                <dd><a href={supportMailto()} className="break-all text-ink-muted transition-colors hover:text-primary-600 dark:hover:text-primary-400">{SUPPORT_EMAIL}</a></dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">Feedback</dt>
+                <dd><a href={feedbackMailto()} className="break-all text-ink-muted transition-colors hover:text-primary-600 dark:hover:text-primary-400">{FEEDBACK_EMAIL}</a></dd>
+              </div>
+            </dl>
           </div>
 
           {columns.map((column) => (

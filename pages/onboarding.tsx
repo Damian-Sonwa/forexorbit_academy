@@ -20,6 +20,7 @@ import { ChannelsField, GenderField, LevelField, TextField, TopicsField, YearsFi
 import Skyline from '@/components/profile/Skyline';
 import StudentPass from '@/components/profile/StudentPass';
 import { useAuth } from '@/hooks/useAuth';
+import { supportMailto } from '@/lib/contact';
 import { apiClient } from '@/lib/api-client';
 import { afterOnboardingPath, mustFinishOnboarding } from '@/lib/onboarding-route';
 import {
@@ -201,6 +202,8 @@ export default function Onboarding() {
     <div className="relative z-10 mx-auto flex w-full max-w-[76rem] items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-5">
       <Link href="/" aria-label="FX Orbit Academy home" className="inline-flex shrink-0"><BrandLogo variant="light" priority className="h-7 brightness-0 invert sm:h-9" /></Link>
       <div className="flex items-center text-sm font-medium sm:gap-1">
+        {/* Onboarding has no dashboard header: support stays one click away while it is required. */}
+        <a href={supportMailto('Help with getting started')} className="inline-flex min-h-[2.75rem] items-center whitespace-nowrap rounded-full px-2.5 hover:bg-white/10">Help</a>
         <button type="button" onClick={() => void signOut()} title={user?.email} className="min-h-[2.75rem] whitespace-nowrap rounded-full px-2.5 hover:bg-white/10">Sign out</button>
         {!finished && canSkip && <button type="button" onClick={() => router.push('/dashboard')} className="min-h-[2.75rem] whitespace-nowrap rounded-full border border-white/40 px-3.5 hover:bg-white/10">{editing ? 'Dashboard' : 'Skip for now'}</button>}
       </div>

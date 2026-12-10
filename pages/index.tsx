@@ -22,6 +22,7 @@ import { messageFromUnknown } from '@/lib/public-error';
 import type { GetStaticProps } from 'next';
 import Link from 'next/link';
 import BrandLogo from '@/components/BrandLogo';
+import { FEEDBACK_EMAIL, SUPPORT_EMAIL, feedbackMailto, supportMailto } from '@/lib/contact';
 import ThemeToggle from '@/components/ThemeToggle';
 import HeroVisual from '@/components/landing/HeroVisual';
 import GlossaryTicker from '@/components/landing/GlossaryTicker';
@@ -597,7 +598,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
               <p className="lx-kicker">Questions</p>
               <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">Before you start.</h2>
               <p className="mt-5 max-w-sm text-[var(--fo-text-muted)]">
-                Anything else? The <Link href="/help" className="font-semibold text-[var(--fo-brand-strong)] underline-offset-4 hover:underline">help centre</Link> answers account, lesson and payment questions.
+                Anything else? The <Link href="/help" className="font-semibold text-[var(--fo-brand-strong)] underline-offset-4 hover:underline">help centre</Link> answers account, lesson and payment questions, or email <a href={supportMailto()} className="font-semibold text-[var(--fo-brand-strong)] underline-offset-4 hover:underline">{SUPPORT_EMAIL}</a>.
               </p>
             </div>
             <div className="lx-reveal border-t border-[var(--fo-line)]">
@@ -646,10 +647,20 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--fo-text-muted)]">
               A forex academy: courses in order, a practice desk with virtual funds, and instructors who review the work.
             </p>
+            <dl className="mt-6 space-y-3 text-sm" data-testid="footer-contact">
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fo-text-subtle)]">Support</dt>
+                <dd><a href={supportMailto()} className="break-all text-[var(--fo-text-muted)] hover:text-[var(--fo-text)]">{SUPPORT_EMAIL}</a></dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fo-text-subtle)]">Feedback</dt>
+                <dd><a href={feedbackMailto()} className="break-all text-[var(--fo-text-muted)] hover:text-[var(--fo-text)]">{FEEDBACK_EMAIL}</a></dd>
+              </div>
+            </dl>
           </div>
           {[
             ['Learn', [['/courses', 'Courses'], ['/demo-trading', 'Practice desk'], ['/community', 'Community'], ['/consultations', 'Consultations']]],
-            ['Information', [['/about', 'About'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/help', 'Help'], ['/privacy', 'Privacy'], ['/terms', 'Terms']]],
+            ['Information', [['/about', 'About'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/help', 'Help'], ['/support', 'Contact'], ['/privacy', 'Privacy'], ['/terms', 'Terms']]],
             ['Account', [['/login', 'Sign in'], ['/signup', 'Create an account'], ['/dashboard', 'Dashboard']]],
           ].map(([title, links]) => (
             <div key={title as string}>

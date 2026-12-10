@@ -126,5 +126,5 @@ test('pages: shell, data sources, Super Admin gating, states, no HTML sinks', ()
   assert.match(read('pages/admin/refunds.tsx'), /never issued from this list/);
   assert.match(read('pages/admin/settings.tsx'), /not from this page/);
   const sidebar = read('components/Sidebar.tsx');
-  assert.equal((sidebar.match(/\{ href: '\/admin\/overview', label: 'Platform operations', icon: AnalyticsIcon \}/g) || []).length, 2, 'both admin menus');
+  assert.equal((sidebar.match(/\{ href: '\/admin\/overview', label: 'Platform operations', icon: AnalyticsIcon(, group: '[A-Za-z]+')? \}/g) || []).length, 2, 'both admin menus');
 });
