@@ -34,7 +34,7 @@ export const TOUCH_INTERVAL_MS: number;
 
 export function clearedSessionCookie(): string;
 export function cookieMaxAgeSeconds(session: Pick<SessionRecord, 'absoluteExpiresAt'>, now?: Date): number;
-export function createSession(db: Db, input: { userId: string; generation: number; now?: Date }): Promise<{ token: string; session: SessionRecord }>;
+export function createSession(db: Db, input: { userId: string; generation: number; now?: Date; auth?: { method: 'google'; identityId: string } | null }): Promise<{ token: string; session: SessionRecord }>;
 export function decideSession(input: { session: SessionRecord | null; user: unknown; now?: Date }):
   | { ok: true; user: SessionAccount; grace: boolean; rotate: boolean; touch: boolean }
   | SessionRefusal;

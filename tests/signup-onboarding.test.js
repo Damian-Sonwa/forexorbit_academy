@@ -258,21 +258,29 @@ test('browser route rules: what a held student may open, and where they go next'
 // Signup, per role
 // ---------------------------------------------------------------------------
 
-test('signup: a new student is signed in, required to onboard, and cannot set their own onboarding state', async () => {
+test('signup: a new student verifies their email, then signs in, is required to onboard, and cannot set their own onboarding state', async () => {
   await withEnv(ENV, async () => {
     const db = memoryDb();
-    const { signup, me } = routes(db);
-    const res = await call(signup, { body: { email: 'new@example.com', password: 'a-good-password', name: 'New Student', role: 'student', onboardingRequired: false, onboardingCompleted: true, status: 'approved' } });
+    const { signup, login, me } = routes(db);
+    const res = await call(signup, { body: { email: 'new@example.com', password: 'a-good-password', name: 'New Student', role: 'student', onboardingRequired: false, onboardingCompleted: true, status: 'approved', emailVerified: true } });
     assert.equal(res.statusCode, 201);
-    assert.equal(res.body.signedIn, true);
-    assert.ok(res.session, 'a session cookie was set');
-    assert.equal(res.body.user.onboardingRequired, true);
+    assert.equal(res.body.signedIn, false);
+    assert.equal(res.session, null, 'no session before the address is verified');
 
     const stored = db.data.users[0];
     assert.equal(stored.onboardingRequired, true, 'the server sets the flag, whatever the body says');
     assert.equal(stored.onboardingCompleted, undefined, 'not marked complete at signup');
+    assert.equal(stored.emailVerified, false, 'the body cannot mark the address verified');
 
-    const profile = await call(me, { method: 'GET', token: res.session });
+    const early = await call(login, { body: { email: 'new@example.com', password: 'a-good-password' } });
+    assert.equal(early.statusCode, 403);
+    assert.equal(early.body.code, 'email_verification_required');
+    assert.equal(early.session, null);
+
+    stored.emailVerified = true; // the emailed link was opened
+    const signedIn = await call(login, { body: { email: 'new@example.com', password: 'a-good-password' } });
+    assert.ok(signedIn.session, 'a session cookie was set after verification');
+    const profile = await call(me, { method: 'GET', token: signedIn.session });
     assert.equal(profile.statusCode, 200);
     assert.deepEqual([profile.body.onboardingRequired, profile.body.onboardingCompleted, profile.body.onboardingPending], [true, false, true]);
   });
@@ -289,6 +297,7 @@ test('signup: an instructor waits for Super Admin approval with no session and n
     const stored = db.data.users[0];
     assert.deepEqual([stored.status, stored.onboardingRequired], ['pending', undefined]);
 
+    stored.emailVerified = true; // verification never replaces approval
     const attempt = await call(login, { body: { email: 'teach@example.com', password: 'a-good-password' } });
     assert.equal(attempt.statusCode, 403);
     assert.match(attempt.body.error, /pending approval/);
@@ -309,7 +318,8 @@ test('signup: admin and super admin cannot be requested; duplicates and invalid 
     assert.equal(db.data.users.length, 0);
     assert.equal((await call(signup, { body: { email: 'dup@example.com', password: 'a-good-password', name: 'X' } })).statusCode, 201);
     const again = await call(signup, { body: { email: 'dup@example.com', password: 'a-good-password', name: 'Y' }, ip: '203.0.113.21' });
-    assert.equal(again.statusCode, 400);
+    assert.equal(again.statusCode, 201, 'same answer as a new address: no enumeration');
+    assert.equal(again.body.verificationRequired, true);
     assert.equal(db.data.users.length, 1);
   });
 });
@@ -389,7 +399,9 @@ test('signing out and in again, or a stale session, does not skip onboarding', a
   await withEnv(ENV, async () => {
     const db = memoryDb();
     const { signup, login, me } = routes(db);
-    const first = await call(signup, { body: { email: 'again@example.com', password: 'a-good-password', name: 'Again' } });
+    await call(signup, { body: { email: 'again@example.com', password: 'a-good-password', name: 'Again' } });
+    db.data.users[0].emailVerified = true; // the emailed link was opened
+    const first = await call(login, { body: { email: 'again@example.com', password: 'a-good-password' } });
     const stale = first.session;
     const second = await call(login, { body: { email: 'again@example.com', password: 'a-good-password' } });
     assert.equal(second.statusCode, 200, 'sign-in is allowed; the account is approved');

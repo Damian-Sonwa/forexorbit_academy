@@ -72,6 +72,14 @@ export default async function handler(
       return res.status(401).json({ error: INVALID_LOGIN });
     }
 
+    // Only after a correct password, so the answer reveals nothing to someone without it.
+    if (user.emailVerified === false) {
+      return res.status(403).json({
+        error: 'Please verify your email address first. Use the link we emailed you, or request a new one below.',
+        code: 'email_verification_required',
+      });
+    }
+
     const userId = user._id.toString();
     const decision = decideAccountAccess({ userId, record: user });
     if (!decision.ok) {

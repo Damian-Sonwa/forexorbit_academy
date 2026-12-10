@@ -19,6 +19,7 @@ const OPEN_PATHS = new Set([
   '/signup',
   '/forgot-password',
   '/reset-password',
+  '/verify-email',
   '/about',
   '/how-it-works',
   '/pricing',

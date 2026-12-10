@@ -89,11 +89,12 @@ export async function authenticateRequest(req: NextApiRequest, res: NextApiRespo
 export async function startSession(
   res: NextApiResponse,
   db: Db,
-  account: { userId: string; sessionGeneration?: unknown }
+  account: { userId: string; sessionGeneration?: unknown; auth?: { method: 'google'; identityId: string } | null }
 ) {
   const { token, session } = await createSession(db, {
     userId: account.userId,
     generation: generationOf(account),
+    auth: account.auth || null,
   });
   appendSetCookie(res, sessionCookie(token, cookieMaxAgeSeconds(session, session.createdAt)));
   return session;

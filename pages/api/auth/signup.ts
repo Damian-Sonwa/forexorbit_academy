@@ -1,21 +1,60 @@
 /**
  * Signup API Route
- * Creates new user account with email/password
+ * Creates a new email/password account. The account starts with an unverified email address and
+ * gets no session: a single-use verification link is emailed through Resend
+ * (lib/email-verification.js, lib/email.ts). Once verified, students sign in and complete
+ * onboarding; instructors wait for the Super Admin, who is told about a pending account only after
+ * its address is verified (pages/api/auth/verify-email).
+ *
+ * No enumeration: signing up with an address that already has an account gets exactly the same
+ * answer as a new sign-up ("check your email"), after the same work (the password is hashed either
+ * way). Nothing is created; instead the owner is emailed: a fresh verification link if their
+ * account is still unverified, otherwise a notice that they already have an account.
  */
 
 import type { NextApiRequest, NextApiResponse } from 'next';
 import bcrypt from 'bcryptjs';
+import { ObjectId } from 'mongodb';
 import { getDb } from '@/lib/mongodb';
-import { startSession } from '@/lib/session-auth';
 import { unexpectedBody } from '@/lib/public-error';
-import { isDuplicateKey, signupConflict } from '@/lib/signup-conflict';
+import type { Db } from 'mongodb';
+import { isDuplicateKey } from '@/lib/signup-conflict';
 import { PUBLIC_SIGNUP_ROLES } from '@/lib/account-approval';
-import { createNotificationsForUsers } from '@/lib/notifications';
 import { SIGNUP_RULES, createAuthLimiter, sendRefusal } from '@/lib/auth-rate-limit';
 import { clientAddress } from '@/lib/client-ip';
 import { checkSignupFields } from '@/lib/signup-input';
+import { newVerification, reissueVerification } from '@/lib/email-verification';
+import { sendEmailVerificationEmail, sendExistingAccountNotice } from '@/lib/email';
 
 const signupLimiter = createAuthLimiter(SIGNUP_RULES);
+
+const CHECK_EMAIL = 'Check your email: we sent a link to verify your address. You can sign in once it is verified.';
+
+/** The one answer every accepted sign-up gets, whether or not the address exists. */
+function sendCheckEmail(res: NextApiResponse, { email, name, role }: { email: string; name: string; role: string }) {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(201).json({ signedIn: false, verificationRequired: true, user: { email, name, role }, message: CHECK_EMAIL });
+}
+
+/** Emails the owner of an existing account instead of creating a second one. Never throws. */
+async function notifyExistingOwner(db: Db, email: string) {
+  try {
+    const owner = await db.collection('users').findOne({ email }, { projection: { _id: 1, name: 1, emailVerified: 1 } });
+    if (!owner) return;
+    if (owner.emailVerified === false) {
+      // Still unverified: a fresh link helps (at most one per minute per account).
+      const issued = await reissueVerification(db, email);
+      if (issued.sent) {
+        await sendEmailVerificationEmail({ to: email, name: owner.name, token: issued.token, expiresAt: new Date(Date.now() + 24 * 3600e3), idempotencyKey: `email-verification/${String(owner._id)}/${issued.tokenHash.slice(0, 16)}` });
+      }
+      return;
+    }
+    // One notice per account per hour at most (idempotency key), on top of the sign-up limits.
+    await sendExistingAccountNotice({ to: email, name: owner.name, idempotencyKey: `signup-existing/${String(owner._id)}/${Math.floor(Date.now() / 3600e3)}` });
+  } catch {
+    console.error(JSON.stringify({ event: 'signup', result: 'existing_notice_failed' }));
+  }
+}
 
 export default async function handler(
   req: NextApiRequest,
@@ -55,81 +94,56 @@ export default async function handler(
     const users = db.collection('users');
 
     const existingUser = await users.findOne({ email: emailNorm });
-    const conflict = signupConflict(existingUser, null);
-    if (conflict) {
-      return res.status(conflict.status).json(conflict.body);
+    // Hashed in both cases, so the answer takes about as long whether or not the address exists.
+    const hashedPassword = await bcrypt.hash(password, 10);
+    if (existingUser) {
+      await notifyExistingOwner(db, emailNorm);
+      return sendCheckEmail(res, { email: emailNorm, name: nameTrim, role });
     }
 
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Determine approval status:
-    // - Students: automatically approved
-    // - Instructors: require Super Admin approval (pending)
+    // Approval is separate from verification and unchanged:
+    // - Students: approved (they still verify their email, then complete onboarding)
+    // - Instructors: pending until the Super Admin approves
     const status = role === 'student' ? 'approved' : 'pending';
 
-    // Create user
-    const result = await users.insertOne({
+    const now = new Date();
+    const userId = new ObjectId();
+    const verification = newVerification(userId, now);
+    await users.insertOne({
+      _id: userId,
       email: emailNorm,
       password: hashedPassword,
       name: nameTrim,
       role,
-      status, // Add status field: 'pending', 'approved', or 'rejected'
+      status,
       // New students must finish onboarding before using the app (lib/onboarding-gate.js). Set by
       // the server only; accounts created before this field existed are never held.
       ...(role === 'student' ? { onboardingRequired: true } : {}),
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      // Unverified until the emailed link is opened; only the token's hash is stored.
+      emailVerified: false,
+      emailVerification: verification.fields,
+      createdAt: now,
+      updatedAt: now,
     });
 
-    // Phase 13: a pending account is announced to the Super Admin only (approval is theirs alone),
-    // once per account (dedupe key), and a failed notification never fails the signup.
-    if (status === 'pending') {
-      try {
-        const superAdmins = await users.find({ role: 'superadmin' }, { projection: { _id: 1 } }).limit(20).toArray();
-        if (superAdmins.length) {
-          await createNotificationsForUsers(superAdmins.map((u) => String(u._id)), {
-            type: 'system_alert',
-            title: 'Account waiting for approval',
-            message: `A new ${role} account (${nameTrim}) is waiting for your approval.`,
-            roleTarget: 'superadmin',
-            relatedId: result.insertedId.toString(),
-            dedupeKey: `pending-account:${result.insertedId.toString()}`,
-          });
-        }
-      } catch {
-        console.error(JSON.stringify({ event: 'signupApprovalNotify', result: 'failed' }));
-      }
-    }
-
-    // Only an approved account (students are auto-approved) is signed in. Pending accounts wait
-    // for the Super Admin's decision and get no session.
-    const signedIn = status === 'approved';
-    if (signedIn) {
-      await startSession(res, db, { userId: result.insertedId.toString(), sessionGeneration: 0 });
-    }
-
-    res.setHeader('Cache-Control', 'no-store');
-    res.status(201).json({
-      signedIn,
-      user: {
-        id: result.insertedId.toString(),
-        email: emailNorm,
-        name: nameTrim,
-        role,
-        status,
-        onboardingRequired: role === 'student',
-        onboardingCompleted: false,
-      },
-      message: status === 'pending' 
-        ? 'Your registration is pending approval. You will be notified once approved.'
-        : 'Registration successful!',
+    // A failed send never fails the signup: the person can request a new link (generic answer).
+    const sent = await sendEmailVerificationEmail({
+      to: emailNorm,
+      name: nameTrim,
+      token: verification.token,
+      expiresAt: verification.fields.expiresAt,
+      idempotencyKey: `email-verification/${userId.toString()}/${verification.fields.tokenHash.slice(0, 16)}`,
     });
+    console.log(JSON.stringify({ event: 'signup', verificationEmail: sent.ok ? 'sent' : 'not_sent' }));
+
+    // No session for anyone until the address is verified.
+    return sendCheckEmail(res, { email: emailNorm, name: nameTrim, role });
   } catch (error: any) {
+    // A simultaneous sign-up for the same address won the unique index: same answer, no second account.
     if (isDuplicateKey(error)) {
-      return res.status(400).json(signupConflict(true, false)!.body);
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      return sendCheckEmail(res, { email: String(body.email || '').trim().toLowerCase(), name: String(body.name || '').trim(), role: String(body.role || 'student') });
     }
     res.status(500).json(unexpectedBody('signup', error));
   }
 }
-

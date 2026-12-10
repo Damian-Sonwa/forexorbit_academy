@@ -25,4 +25,5 @@ export function resolveGoogleAccount(db: Db, input: { flow: GoogleFlow; claims: 
 >;
 export function unlinkGoogle(db: Db, userId: string, options?: { now?: Date }): Promise<{ ok: boolean; status?: number; code?: string; error?: string }>;
 export function googleLinkStatus(db: Db, userId: string): Promise<{ linked: boolean; email: string | null; hasPassword: boolean }>;
+export function identityId(sub: string): string;
 export function createKeyStore(options?: { fetchImpl?: typeof fetch; now?: () => number }): { get(kid: string): Promise<unknown> };

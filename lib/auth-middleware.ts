@@ -64,7 +64,8 @@ export function withAuth(
       const session = await authenticateRequest(req, res, db);
       if (!session.ok) {
         preserveCors(res, existingCorsOrigin);
-        res.status(session.status).json({ error: session.error });
+        const code = (session as { code?: string }).code;
+        res.status(session.status).json(code ? { error: session.error, code } : { error: session.error });
         return;
       }
 

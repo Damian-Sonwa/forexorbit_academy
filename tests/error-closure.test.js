@@ -29,7 +29,9 @@ test('duplicate email and phone signups share one response and do not create an 
   const signup = read('pages/api/auth/signup.ts');
   assert.equal(signup.includes('User already exists'), false);
   assert.equal(signup.includes('already registered'), false);
-  assert.equal(signup.includes('signupConflict'), true);
+  // Stronger than a shared error: an existing address gets the same "check your email" answer as a new one.
+  assert.equal(signup.includes('signupConflict('), false);
+  assert.match(signup, /if \(existingUser\) \{\s*await notifyExistingOwner\(db, emailNorm\);\s*return sendCheckEmail\(res,/);
   assert.equal(signup.includes('phoneE164'), false);
   assert.equal(signup.includes('parseToE164'), false);
 });

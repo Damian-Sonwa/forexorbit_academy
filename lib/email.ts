@@ -17,7 +17,7 @@
  */
 
 import { Resend } from 'resend';
-import { passwordChangedEmail, passwordResetEmail, type PasswordChangeMethod, type RenderedEmail } from './email-templates';
+import { emailVerificationEmail, existingAccountSignupEmail, passwordChangedEmail, passwordResetEmail, type PasswordChangeMethod, type RenderedEmail } from './email-templates';
 
 type Env = Record<string, string | undefined>;
 
@@ -135,6 +135,45 @@ export async function sendPasswordResetEmail(
     expiresInMinutes: minutes,
   });
   return deliver(config, input.to, message, { kind: 'password_reset', idempotencyKey: input.idempotencyKey, timeoutMs });
+}
+
+/** The verification page with the token in the fragment (never sent to a server or logged). */
+export function buildEmailVerificationUrl(appBaseUrl: string, token: string): string {
+  return `${appBaseUrl}/verify-email#token=${encodeURIComponent(token)}`;
+}
+
+/** Emails an address-verification link. `idempotencyKey` must identify the link (one key per link). */
+export async function sendEmailVerificationEmail(
+  input: { to: string; name?: unknown; token: string; expiresAt: Date; idempotencyKey: string },
+  { env = process.env, timeoutMs = EMAIL_SEND_TIMEOUT_MS }: SendOptions = {}
+): Promise<EmailResult> {
+  const config = readEmailConfig(env);
+  if (!config.ok) {
+    console.warn(JSON.stringify({ event: 'email_not_sent', kind: 'email_verification', reason: config.reason }));
+    return { ok: false, reason: config.reason };
+  }
+  const hours = Math.max(1, Math.round((input.expiresAt.getTime() - Date.now()) / 3600000));
+  const message = emailVerificationEmail({
+    name: input.name,
+    verifyUrl: buildEmailVerificationUrl(config.appBaseUrl, input.token),
+    resendUrl: `${config.appBaseUrl}/verify-email`,
+    expiresInHours: hours,
+  });
+  return deliver(config, input.to, message, { kind: 'email_verification', idempotencyKey: input.idempotencyKey, timeoutMs });
+}
+
+/** Tells an existing account's owner that someone tried to sign up with their address. */
+export async function sendExistingAccountNotice(
+  input: { to: string; name?: unknown; idempotencyKey: string },
+  { env = process.env, timeoutMs = EMAIL_SEND_TIMEOUT_MS }: SendOptions = {}
+): Promise<EmailResult> {
+  const config = readEmailConfig(env);
+  if (!config.ok) {
+    console.warn(JSON.stringify({ event: 'email_not_sent', kind: 'existing_account_signup', reason: config.reason }));
+    return { ok: false, reason: config.reason };
+  }
+  const message = existingAccountSignupEmail({ name: input.name, signInUrl: `${config.appBaseUrl}/login`, forgotPasswordUrl: `${config.appBaseUrl}/forgot-password` });
+  return deliver(config, input.to, message, { kind: 'existing_account_signup', idempotencyKey: input.idempotencyKey, timeoutMs });
 }
 
 /** Tells the account holder their password was changed (by reset link, or in account settings). */

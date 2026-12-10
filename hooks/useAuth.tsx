@@ -89,6 +89,8 @@ function mergeUser(current: User | null, fresh: User): User {
  */
 export interface SignupResult {
   signedIn: boolean;
+  /** Email/password sign-ups must verify their address before they can sign in. */
+  verificationRequired?: boolean;
   user: User | null;
   message?: string;
 }
@@ -235,8 +237,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Extract error message from API response
       let errorMessage = 'Login failed. Please check your credentials.';
       if (error && typeof error === 'object' && 'response' in error) {
-        const apiError = error as { response?: { data?: { message?: string; error?: string } }; message?: string };
+        const apiError = error as { response?: { data?: { message?: string; error?: string; code?: string } }; message?: string };
         errorMessage = apiError.response?.data?.error || apiError.response?.data?.message || apiError.message || errorMessage;
+        // Keeps the server's refusal code (for example email_verification_required) for the page.
+        const failure = new Error(errorMessage) as Error & { code?: string };
+        failure.code = apiError.response?.data?.code;
+        throw failure;
       } else if (error instanceof Error) {
         errorMessage = error.message || errorMessage;
       }
@@ -248,7 +254,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Normalize email (trim + lowercase)
     const normalizedEmail = email.trim().toLowerCase();
 
-    const response = await apiClient.post<{ signedIn: boolean; user: User; message?: string }>('/auth/signup', {
+    const response = await apiClient.post<{ signedIn: boolean; verificationRequired?: boolean; user: User; message?: string }>('/auth/signup', {
       email: normalizedEmail,
       password,
       name,
@@ -259,7 +265,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // the Super Admin's approval and have no session, so this tab stays signed out: showing them
     // as signed in let pages treat a session that does not exist as real.
     if (!response.signedIn) {
-      return { signedIn: false, user: null, message: response.message };
+      return { signedIn: false, verificationRequired: Boolean(response.verificationRequired), user: null, message: response.message };
     }
     let signedIn: User = response.user;
     try {

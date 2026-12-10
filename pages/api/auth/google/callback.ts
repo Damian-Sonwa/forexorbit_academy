@@ -14,11 +14,11 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getDb } from '@/lib/mongodb';
 import { appendSetCookie, authenticateRequest, endCurrentSession, startSession } from '@/lib/session-auth';
-import { checkCallbackState, clearedStateCookie, exchangeCode, readStateCookie, resolveGoogleAccount, verifyIdToken } from '@/lib/google-oauth';
+import { checkCallbackState, clearedStateCookie, exchangeCode, identityId, readStateCookie, resolveGoogleAccount, verifyIdToken } from '@/lib/google-oauth';
 import type { GoogleMode, GoogleUser } from '@/lib/google-oauth';
 import { safeNextPath } from '@/lib/login-redirect';
 import { mustFinishOnboarding, onboardingHref } from '@/lib/onboarding-route';
-import { createNotificationsForUsers } from '@/lib/notifications';
+import { notifySuperAdminOfPendingAccount } from '@/lib/pending-account-notice';
 import { createAuthLimiter } from '@/lib/auth-rate-limit';
 import { clientAddress } from '@/lib/client-ip';
 
@@ -42,23 +42,6 @@ function redirect(res: NextApiResponse, location: string, outcome: string) {
 function destinationFor(user: GoogleUser, next: string | null) {
   const safe = safeNextPath(next);
   return mustFinishOnboarding({ role: user.role, onboardingRequired: user.onboardingRequired, onboardingCompleted: user.onboardingCompleted }) ? onboardingHref(safe) : safe ?? '/dashboard';
-}
-
-async function notifySuperAdmins(db: Awaited<ReturnType<typeof getDb>>, user: GoogleUser) {
-  try {
-    const admins = await db.collection('users').find({ role: 'superadmin' }, { projection: { _id: 1 } }).limit(20).toArray();
-    if (!admins.length) return;
-    await createNotificationsForUsers(admins.map((u) => String(u._id)), {
-      type: 'system_alert',
-      title: 'Account waiting for approval',
-      message: `A new ${user.role} account (${user.name}) is waiting for your approval.`,
-      roleTarget: 'superadmin',
-      relatedId: String(user._id),
-      dedupeKey: `pending-account:${String(user._id)}`,
-    });
-  } catch {
-    console.error(JSON.stringify({ event: 'googleApprovalNotify', result: 'failed' }));
-  }
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -100,13 +83,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (result.action === 'refused') return redirect(res, refusalPath(mode, result.code), result.code);
     if (result.action === 'linked') return redirect(res, `/profile?section=security&google=${result.already ? 'already_linked_here' : 'linked'}`, 'linked');
     if (result.action === 'created' && result.pending) {
-      await notifySuperAdmins(db, result.user);
+      await notifySuperAdminOfPendingAccount(db, result.user);
       return redirect(res, '/signup?google=pending_approval', 'created_pending');
     }
 
     // signed_in, or a new approved (student) account: the normal session, as password login does.
     await endCurrentSession(req, res, db, 'replaced_by_login', { clearCookie: false });
-    await startSession(res, db, { userId: String(result.user._id), sessionGeneration: result.user.sessionGeneration });
+    await startSession(res, db, { userId: String(result.user._id), sessionGeneration: result.user.sessionGeneration, auth: { method: 'google', identityId: identityId(verified.claims.sub) } });
     return redirect(res, destinationFor(result.user, flow.next), result.action);
   } catch {
     return redirect(res, refusalPath(mode, 'failed'), 'error');

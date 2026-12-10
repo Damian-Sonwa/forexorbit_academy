@@ -60,7 +60,9 @@ class ApiClient {
             const isSessionProbe = SESSION_PROBE_URLS.some((path) => url.includes(path));
 
             if (!isLoginPage && !isSessionProbe && !sessionChangeInProgress()) {
-              window.location.href = loginHref(`${window.location.pathname}${window.location.search}`);
+              // The session ended (expired, revoked, or the account was removed): say so on sign-in.
+              const target = loginHref(`${window.location.pathname}${window.location.search}`);
+              window.location.href = `${target}${target.includes('?') ? '&' : '?'}session=ended`;
             }
           }
         }

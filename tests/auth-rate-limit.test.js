@@ -330,21 +330,22 @@ test('login: simultaneous requests across two instances cannot exceed the limit'
 
 const signupBody = (email, role = 'student') => ({ email, password: 'a-good-password', name: 'New Person', role });
 
-test('signup: students and instructors still sign up as before', async () => {
+test('signup: students and instructors sign up; nobody gets a session before verifying their email', async () => {
   const h = await setup();
   await withEnv(h.env, async () => {
     const student = await post(h.signup[0], { body: signupBody('s1@example.com') });
     assert.equal(student.statusCode, 201);
-    assert.equal(student.body.signedIn, true);
+    assert.equal(student.body.signedIn, false);
+    assert.equal(student.body.verificationRequired, true);
     assert.equal(student.body.token, undefined, 'no credential in the body');
-    assert.ok(sessionFromResponse(student), 'an approved student is signed in by cookie');
-    assert.equal(student.body.user.status, 'approved');
+    assert.equal(sessionFromResponse(student), null, 'no session until the address is verified');
+    assert.equal(student.body.user.role, 'student');
     const instructor = await post(h.signup[1], { body: signupBody('i1@example.com', 'instructor') });
     assert.equal(instructor.statusCode, 201);
     assert.equal(instructor.body.signedIn, false);
     assert.equal(setCookies(instructor).length, 0, 'a pending instructor gets no session');
-    assert.equal(instructor.body.user.status, 'pending');
-    assert.equal(h.db.sessions.length, 1);
+    assert.equal(instructor.body.user.role, 'instructor');
+    assert.equal(h.db.sessions.length, 0);
   });
 });
 

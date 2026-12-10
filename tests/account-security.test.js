@@ -271,7 +271,8 @@ test('signup route: two simultaneous signups for one address create one account 
       body: { email: 'race@example.com', password: 'a-good-password', name: 'Racer', role: 'student' },
       ip: `203.0.113.${i}`,
     })));
-    assert.deepEqual(results.map((r) => r.statusCode).sort(), [201, 400]);
+    assert.deepEqual(results.map((r) => r.statusCode), [201, 201], 'both get the same answer');
+    assert.deepEqual(results[0].body, results[1].body);
     assert.equal(db.data.users.length, 1);
   });
 });

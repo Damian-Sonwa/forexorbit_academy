@@ -286,7 +286,7 @@ test('source contract: the course lessons route requires authentication before a
   const middleware = read('lib/auth-middleware.ts');
   // The session is resolved before the handler runs; a request without one is refused with 401.
   assert.ok(middleware.indexOf('authenticateRequest(req, res, db)') < middleware.indexOf('return handler(req, res)'));
-  assert.equal(middleware.includes('res.status(session.status).json({ error: session.error });'), true);
+  assert.equal(middleware.includes('res.status(session.status).json(code ? { error: session.error, code } : { error: session.error });'), true);
   const sessionAuth = read('lib/session-auth.ts');
   assert.equal(sessionAuth.includes("return { ok: false as const, status: 401, error: 'Authentication required', reason: 'missing' };"), true);
 });

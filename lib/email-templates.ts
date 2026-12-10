@@ -99,6 +99,84 @@ export function passwordResetEmail({
   return { subject, html, text };
 }
 
+/** Confirms ownership of the address used to register with email and password. */
+export function emailVerificationEmail({
+  name,
+  verifyUrl,
+  resendUrl,
+  expiresInHours,
+}: {
+  name: unknown;
+  verifyUrl: string;
+  resendUrl: string;
+  expiresInHours: number;
+}): RenderedEmail {
+  const who = greetingName(name);
+  const subject = `Verify your email for ${BRAND}`;
+  const html = layout({
+    preheader: `Confirm your email address to finish creating your ${BRAND} account.`,
+    heading: 'Verify your email address',
+    body: [
+      paragraph(`Hello ${escapeHtml(who)},`),
+      paragraph(`Thanks for registering with ${BRAND}. Please confirm this is your email address before you continue. You will not be able to sign in until it is verified.`),
+      button(verifyUrl, 'Verify email address'),
+      paragraph(`<strong>This link expires in ${expiresInHours} hours</strong> and can be used once.`),
+      paragraph(`Link expired or not working? <a href="${escapeHtml(resendUrl)}" style="color:${ACCENT};">Request a new verification email</a>.`),
+      paragraph(`If the button does not work, copy this link into your browser:<br><span style="word-break:break-all;color:#57534e;">${escapeHtml(verifyUrl)}</span>`),
+      paragraph(`If you did not create a ${BRAND} account, you can ignore this email.`),
+    ].join('\n'),
+  });
+  const text = [
+    `Verify your email for ${BRAND}`,
+    '',
+    `Hello ${who},`,
+    '',
+    `Thanks for registering with ${BRAND}. Please confirm this is your email address before you continue.`,
+    'Open this link to verify it:',
+    '',
+    verifyUrl,
+    '',
+    `This link expires in ${expiresInHours} hours and can be used once.`,
+    `Need a new link? ${resendUrl}`,
+    '',
+    `If you did not create a ${BRAND} account, you can ignore this email.`,
+  ].join('\n');
+  return { subject, html, text };
+}
+
+/**
+ * Sent to the owner of an existing account when someone signs up with their address. The sign-up
+ * page answers "check your email" either way, so it never reveals that the address is registered.
+ */
+export function existingAccountSignupEmail({ name, signInUrl, forgotPasswordUrl }: { name: unknown; signInUrl: string; forgotPasswordUrl: string }): RenderedEmail {
+  const who = greetingName(name);
+  const subject = `You already have a ${BRAND} account`;
+  const html = layout({
+    preheader: `Someone tried to create a new ${BRAND} account with this email address.`,
+    heading: 'You already have an account',
+    body: [
+      paragraph(`Hello ${escapeHtml(who)},`),
+      paragraph(`Someone, probably you, tried to create a new ${BRAND} account with this email address. You already have an account, so no new one was created.`),
+      button(signInUrl, 'Sign in'),
+      paragraph(`Forgotten your password? <a href="${escapeHtml(forgotPasswordUrl)}" style="color:${ACCENT};">Reset it here</a>.`),
+      paragraph('If this was not you, you can ignore this email. Nothing has changed on your account.'),
+    ].join('\n'),
+  });
+  const text = [
+    `You already have a ${BRAND} account`,
+    '',
+    `Hello ${who},`,
+    '',
+    `Someone, probably you, tried to create a new ${BRAND} account with this email address. You already have an account, so no new one was created.`,
+    '',
+    `Sign in: ${signInUrl}`,
+    `Forgotten your password? ${forgotPasswordUrl}`,
+    '',
+    'If this was not you, you can ignore this email. Nothing has changed on your account.',
+  ].join('\n');
+  return { subject, html, text };
+}
+
 /** How the password was changed: with an emailed reset link, or in account settings while signed in. */
 export type PasswordChangeMethod = 'reset' | 'settings';
 

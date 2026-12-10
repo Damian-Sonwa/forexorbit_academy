@@ -429,7 +429,7 @@ test('login: suspended, rejected and pending accounts are refused without a sess
 test('login: an identity row whose user does not confirm it never signs anyone in', route(async (x) => {
   x.db.rows('authIdentities').push({ _id: 'google:g-forged', provider: 'google', subject: 'g-forged', userId: x.w.superadmin });
   const { res, location } = await googleLogin(x, { mode: 'login', claims: { sub: 'g-forged' } });
-  assert.equal(location, '/login?google=failed');
+  assert.equal(location, '/login?google=identity_revoked');
   assert.equal(sessionSet(res), false);
 }));
 

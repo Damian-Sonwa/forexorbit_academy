@@ -16,6 +16,7 @@ import { mustFinishOnboarding, onboardingHref } from '@/lib/onboarding-route';
 import { PASSWORD_MIN_CHARS, checkNewPassword } from '@/lib/password-policy';
 import GoogleButton, { AuthDivider, useGoogleEnabled } from '@/components/auth/GoogleButton';
 import { googleOutcome, GoogleOutcomeClass } from '@/lib/google-outcome';
+import ResendVerification from '@/components/auth/ResendVerification';
 
 // Helper function to normalize email (trim + lowercase)
 const normalizeEmail = (email: string): string => {
@@ -38,6 +39,8 @@ export default function Signup() {
   const [loading, setLoading] = useState(false);
   /** Set after an instructor signs up: the account waits for Super Admin approval. */
   const [pending, setPending] = useState('');
+  /** Set after an email/password sign-up: the address must be verified before signing in. */
+  const [verifyEmail, setVerifyEmail] = useState('');
   const googleEnabled = useGoogleEnabled();
   // Field-dependent disabled state only after hydration (hooks/useHydrated.ts).
   const hydrated = useHydrated();
@@ -85,6 +88,10 @@ export default function Signup() {
     try {
       const result = await signup(normalizedEmail, password, name, role);
 
+      if (result.verificationRequired) {
+        setVerifyEmail(normalizedEmail);
+        return;
+      }
       if (!result.signedIn) {
         // Waiting for the Super Admin: no session, so nothing to open yet.
         setPending(result.message || 'Your registration is pending approval. You will be notified once approved.');
@@ -122,6 +129,23 @@ export default function Signup() {
       setLoading(false);
     }
   };
+
+  if (verifyEmail) {
+    return (
+      <AuthFrame
+        title="Check your email"
+        lead="One more step before you can sign in."
+        switcher={<Link href="/login" className="font-medium text-primary-700 hover:underline">Go to sign in</Link>}
+      >
+        <div className="notice" role="status" data-testid="signup-verify">
+          <p>We sent a verification link to <strong>{verifyEmail}</strong>. Open it to confirm your address. The link expires in 24 hours.</p>
+          <p className="mt-2">{role === 'instructor' ? 'After you verify, your instructor account waits for Super Admin approval.' : 'After you verify, sign in to set up your student profile.'}</p>
+        </div>
+        <p className="mt-4 text-sm text-ink-muted">Nothing arrived? Check your spam folder, or send a new link.</p>
+        <ResendVerification email={verifyEmail} />
+      </AuthFrame>
+    );
+  }
 
   if (pending) {
     return (

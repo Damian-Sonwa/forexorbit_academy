@@ -160,20 +160,25 @@ test('suspended accounts: sign-in is refused even with the right password', rout
   assert.match(read('lib/password-reset.js'), /const access = decideAccountAccess\(\{ userId: String\(user\._id\), record: user \}\);/);
 }));
 
-test('signup: a pending account notifies the Super Admin only, once', route(async () => {
+test('signup: a pending account notifies the Super Admin only, once, after its email is verified', route(async () => {
   const x = world();
-  // MongoDB assigns ObjectIds to new documents; the stand-in uses plain strings unless told.
-  const users = x.db.collection('users');
-  const insertOne = users.insertOne.bind(users);
-  users.insertOne = (doc, ...rest) => insertOne({ _id: new ObjectId(), ...doc }, ...rest);
-  const res = await call(x.r.signup, { method: 'POST', body: { name: 'New Teacher', email: 'teacher.new@example.test', password: 'Strong-Password-42!', role: 'instructor' } });
+  const mail = [];
+  const mailer = { 'lib/email': { sendEmailVerificationEmail: async (m) => { mail.push(m); return { ok: true }; } } };
+  const signup = loadModule('pages/api/auth/signup.ts', { ...x.stubs, ...mailer }).default;
+  const verify = loadModule('pages/api/auth/verify-email/index.ts', x.stubs).default;
+  const res = await call(signup, { method: 'POST', body: { name: 'New Teacher', email: 'teacher.new@example.test', password: 'Strong-Password-42!', role: 'instructor' } });
   assert.equal(res.statusCode, 201, JSON.stringify(res.body));
+  assert.equal(x.notifications.filter((m) => m.title === 'Account waiting for approval').length, 0, 'not before the address is verified');
+  const verified = await call(verify, { method: 'POST', body: { token: mail[0].token } });
+  assert.equal(verified.body.pendingApproval, true);
   const n = x.notifications.find((m) => m.title === 'Account waiting for approval');
   assert.ok(n, 'the Super Admin is told');
   assert.deepEqual(n.userIds, [x.w.sa], 'ordinary admins are not notified about approvals');
-  assert.equal(n.dedupeKey, `pending-account:${res.body.user.id}`, "one notice per account");
-  const student = await call(x.r.signup, { method: 'POST', body: { name: 'New Student', email: 'student.new@example.test', password: 'Strong-Password-42!', role: 'student' } });
+  const created = x.db.rows('users').find((u) => u.email === 'teacher.new@example.test');
+  assert.equal(n.dedupeKey, `pending-account:${String(created._id)}`, "one notice per account");
+  const student = await call(signup, { method: 'POST', body: { name: 'New Student', email: 'student.new@example.test', password: 'Strong-Password-42!', role: 'student' } });
   assert.equal(student.statusCode, 201);
+  await call(verify, { method: 'POST', body: { token: mail[1].token } });
   assert.equal(x.notifications.filter((m) => m.title === 'Account waiting for approval').length, 1, 'students are approved at signup: no notice');
 }));
 
