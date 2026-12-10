@@ -14,6 +14,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { loginHref, safeNextPath } from '@/lib/login-redirect';
 import { mustFinishOnboarding, onboardingHref } from '@/lib/onboarding-route';
 import { PASSWORD_MIN_CHARS, checkNewPassword } from '@/lib/password-policy';
+import GoogleButton, { AuthDivider, useGoogleEnabled } from '@/components/auth/GoogleButton';
+import { googleOutcome, GoogleOutcomeClass } from '@/lib/google-outcome';
 
 // Helper function to normalize email (trim + lowercase)
 const normalizeEmail = (email: string): string => {
@@ -36,10 +38,12 @@ export default function Signup() {
   const [loading, setLoading] = useState(false);
   /** Set after an instructor signs up: the account waits for Super Admin approval. */
   const [pending, setPending] = useState('');
+  const googleEnabled = useGoogleEnabled();
   // Field-dependent disabled state only after hydration (hooks/useHydrated.ts).
   const hydrated = useHydrated();
   const { signup } = useAuth();
   const router = useRouter();
+  const googleNotice = googleOutcome(router.query.google);
   const nextPath = safeNextPath(router.query.next);
 
   // "Apply to teach" on the landing page opens the form with Instructor chosen (?role=instructor).
@@ -153,6 +157,9 @@ export default function Signup() {
       {error ? (
         <p className="notice mb-5 !border-[color-mix(in_srgb,var(--fo-down)_40%,transparent)] !text-down" role="alert">{error}</p>
       ) : null}
+      {googleNotice && !error ? (
+        <p className={GoogleOutcomeClass(googleNotice.tone)} role={googleNotice.tone === 'error' ? 'alert' : 'status'} data-testid="google-outcome">{googleNotice.text}</p>
+      ) : null}
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
           <label className={authLabelClass} htmlFor="signup-name">Name</label>
@@ -212,6 +219,13 @@ export default function Signup() {
           {loading ? <ButtonLoadingState loading loadingLabel="Creating account" /> : 'Create account'}
         </button>
       </form>
+      {googleEnabled ? (
+        <>
+          <AuthDivider />
+          <GoogleButton mode="signup" role={role} next={nextPath} label="Sign up with Google" onError={setError} />
+          <p className={`${authHelperClass} text-center`} data-testid="google-signup-role">Creates a {role === 'instructor' ? 'instructor account (activated after Super Admin approval)' : 'student account'}, using the role chosen above.</p>
+        </>
+      ) : null}
     </AuthFrame>
   );
 }

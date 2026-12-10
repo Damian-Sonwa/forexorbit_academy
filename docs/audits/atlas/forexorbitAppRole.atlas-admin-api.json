@@ -17,6 +17,11 @@
         {
           "cluster": false,
           "db": "Forex_elearning",
+          "collection": "authIdentities"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
           "collection": "assignments"
         },
         {
@@ -358,6 +363,11 @@
           "cluster": false,
           "db": "Forex_elearning",
           "collection": "assignmentSubmissions"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
+          "collection": "authIdentities"
         },
         {
           "cluster": false,
@@ -707,6 +717,11 @@
         {
           "cluster": false,
           "db": "Forex_elearning",
+          "collection": "authIdentities"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
           "collection": "assignments"
         },
         {
@@ -1033,6 +1048,11 @@
           "cluster": false,
           "db": "Forex_elearning",
           "collection": "assignmentSubmissions"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
+          "collection": "authIdentities"
         },
         {
           "cluster": false,

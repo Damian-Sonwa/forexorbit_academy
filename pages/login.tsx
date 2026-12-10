@@ -13,6 +13,8 @@ import { ButtonLoadingState } from '@/components/loading';
 import { useAuth } from '@/hooks/useAuth';
 import { safeNextPath, signupHref } from '@/lib/login-redirect';
 import { mustFinishOnboarding, onboardingHref } from '@/lib/onboarding-route';
+import GoogleButton, { AuthDivider, useGoogleEnabled } from '@/components/auth/GoogleButton';
+import { googleOutcome, GoogleOutcomeClass } from '@/lib/google-outcome';
 
 // Helper function to normalize email (trim + lowercase)
 const normalizeEmail = (email: string): string => {
@@ -36,6 +38,8 @@ export default function Login() {
   const { login } = useAuth();
   const router = useRouter();
   const nextPath = safeNextPath(router.query.next);
+  const googleEnabled = useGoogleEnabled();
+  const googleNotice = googleOutcome(router.query.google);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,6 +104,9 @@ export default function Login() {
       {error ? (
         <p className="notice mb-5 !border-[color-mix(in_srgb,var(--fo-down)_40%,transparent)] !text-down" role="alert">{error}</p>
       ) : null}
+      {googleNotice && !error ? (
+        <p className={GoogleOutcomeClass(googleNotice.tone)} role={googleNotice.tone === 'error' ? 'alert' : 'status'} data-testid="google-outcome">{googleNotice.text}</p>
+      ) : null}
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
           <label className={authLabelClass} htmlFor="login-email">Email</label>
@@ -138,6 +145,12 @@ export default function Login() {
           {loading ? <ButtonLoadingState loading loadingLabel="Signing in" /> : 'Sign in'}
         </button>
       </form>
+      {googleEnabled ? (
+        <>
+          <AuthDivider />
+          <GoogleButton mode="login" next={nextPath} onError={setError} />
+        </>
+      ) : null}
     </AuthFrame>
   );
 }

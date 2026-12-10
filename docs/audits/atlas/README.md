@@ -16,7 +16,7 @@ node scripts/atlas-role.js --database Forex_elearning --check   # exit 1 if they
 
 ## What the role grants on `Forex_elearning`
 
-- **find, insert, update, remove** on 64 named collections (`READ_WRITE_COLLECTIONS`).
+- **find, insert, update, remove** on 65 named collections (`READ_WRITE_COLLECTIONS`).
 - **find, insert only** on 3 append-only collections: `adminAuditLog`, `tradingLedger`, `marketIncidents`. There is no update, remove, drop, rename or collMod on these collections.
 - **createCollection, createIndex** on `consultationMessages`, `consultationRequests` and `consultationSessions`. These are used by the admin "seed experts" route.
 - **listCollections** on the database.

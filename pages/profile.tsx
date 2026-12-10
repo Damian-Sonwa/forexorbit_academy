@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Check } from 'lucide-react';
 import AccountSecurity from '@/components/AccountSecurity';
+import ConnectedGoogle from '@/components/auth/ConnectedGoogle';
 import ConfirmDialog from '@/components/admin/portal/ConfirmDialog';
 import PhotoField from '@/components/profile/PhotoField';
 import { CertificationsField, ChannelsField, EducationSelect, GenderField, LevelField, TextField, TopicsField, YearsField } from '@/components/profile/ProfileFields';
@@ -215,6 +216,7 @@ export default function Profile() {
       {section === 'security' && (
         <SettingsSection title="Security" lede="Your password and the devices you are signed in on.">
           <AccountSecurity />
+          <ConnectedGoogle />
         </SettingsSection>
       )}
 

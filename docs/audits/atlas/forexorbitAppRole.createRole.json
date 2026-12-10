@@ -28,6 +28,18 @@
     {
       "resource": {
         "db": "Forex_elearning",
+        "collection": "authIdentities"
+      },
+      "actions": [
+        "find",
+        "insert",
+        "update",
+        "remove"
+      ]
+    },
+    {
+      "resource": {
+        "db": "Forex_elearning",
         "collection": "assignments"
       },
       "actions": [
