@@ -43,11 +43,27 @@ export default function TwoWaysIn({ signedIn }: { signedIn: boolean }) {
     <div className="grid gap-6 lg:grid-cols-2">
       {/* ---------------------------------------------------------------- Students */}
       <article className="lx-card lx-reveal flex flex-col p-6 sm:p-8" aria-labelledby="for-students">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--fo-brand-tint)] text-[var(--fo-brand-strong)]"><GraduationCap className="h-5 w-5" aria-hidden /></span>
-          <p className="lx-kicker">For students</p>
+        {/* Top row: kicker on the left, a small compressed illustration (13–24 KB) on the right, so the
+            title and description below always use the full width, phones included. */}
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-center gap-3 pt-1">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--fo-brand-tint)] text-[var(--fo-brand-strong)]"><GraduationCap className="h-5 w-5" aria-hidden /></span>
+            <p className="lx-kicker">For students</p>
+          </div>
+          <img
+            src="/images/landing/young-trader-240.webp"
+            srcSet="/images/landing/young-trader-240.webp 240w, /images/landing/young-trader-360.webp 360w"
+            sizes="(min-width: 640px) 144px, 96px"
+            width={240}
+            height={253}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            decoding="async"
+            className="-mb-10 -mr-1 -mt-3 h-auto w-24 shrink-0 drop-shadow-[0_14px_24px_rgba(0,0,0,0.22)] sm:-mb-14 sm:-mr-2 sm:w-32"
+          />
         </div>
-        <h3 id="for-students" className="lx-serif mt-5 text-[1.75rem] leading-[1.15]">Learn at your own pace</h3>
+        <h3 id="for-students" className="lx-serif mt-5 max-w-[calc(100%-5.5rem)] text-[1.75rem] leading-[1.15] sm:max-w-none">Learn at your own pace</h3>
         <p className="mt-2 text-[var(--fo-text-muted)]">From your first candlestick to a trade plan you can explain, one lesson at a time.</p>
 
         {/* What a student sees: the next lesson and a passed quiz. */}

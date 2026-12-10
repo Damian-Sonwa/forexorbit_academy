@@ -693,7 +693,8 @@ test('role: the sign-up page starts with nothing chosen; both buttons wait for a
   const none = renderToStaticMarkup(React.createElement(mod.exports.default, { value: '', onChange: () => {} }));
   assert.equal((none.match(/type="radio"/g) || []).length, 2);
   assert.equal(/checked=""/.test(none), false, 'nothing preselected');
-  assert.match(none, /Choose your account type/);
+  assert.match(none, /I want to join as/);
+  assert.match(none, /Only the Super Admin can change it later/);
   assert.match(none, /Student[\s\S]*Instructor/);
   assert.match(none, /Super Admin approval/);
   const chosen = renderToStaticMarkup(React.createElement(mod.exports.default, { value: 'instructor', onChange: () => {} }));

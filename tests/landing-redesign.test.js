@@ -232,11 +232,15 @@ test('app: one pair of reading fonts everywhere; monospace only where characters
 test('page: the owner\'s hero and community images, light, recorded, and never passed off as students', () => {
   const dir = path.join(ROOT, 'public', 'images', 'landing');
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.webp'));
-  assert.deepEqual(files.sort(), ['community.webp', 'hero.webp']);
+  assert.deepEqual(files.sort(), ['community.webp', 'hero.webp', 'young-trader-240.webp', 'young-trader-360.webp']);
   for (const f of files) assert.ok(fs.statSync(path.join(dir, f)).size < 150000, `${f} under 150 KB`);
   assert.equal(fs.existsSync(path.join(ROOT, 'public', 'images', 'learn')), false, 'the replaced CC0 photos are gone');
   const credits = read('docs/assets/landing-photo-credits.md');
-  for (const f of files) assert.ok(credits.includes(`| ${f} |`), `${f} is on record`);
+  for (const f of files) assert.ok(credits.includes(`| ${f} |`) || credits.includes(`${f}, `) || credits.includes(`, ${f} |`), `${f} is on record`);
+  for (const f of ['young-trader-240.webp', 'young-trader-360.webp']) assert.ok(fs.statSync(path.join(dir, f)).size < 30000, `${f} is small`);
+  assert.equal(fs.existsSync(path.join(ROOT, 'public', 'images', 'young-trader-forex.webp')), false, 'the full-size auth illustration is gone');
+  assert.match(read('components/landing/TwoWaysIn.tsx'), /young-trader-240\.webp[\s\S]*loading="lazy"/);
+  assert.equal(read('components/auth/AuthFrame.tsx').includes('<img'), false, 'auth pages have no illustration');
   // The hero image loads first; the community image loads lazily; both have real alt text.
   const scene = read('components/landing/HeroScene.tsx');
   const community = read('components/landing/Community.tsx');

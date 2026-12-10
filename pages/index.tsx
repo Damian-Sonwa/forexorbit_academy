@@ -259,7 +259,8 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             {NAV.map(([href, label]) => linkFor(href, label, 'rounded-full px-3.5 py-2 text-[var(--fo-text-muted)] transition-colors hover:bg-[var(--fo-brand-tint)] hover:text-[var(--fo-text)]'))}
           </nav>
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <ThemeToggle className="text-ink-muted hover:bg-surface-2 hover:text-ink" />
+            {/* Phones: the theme switch lives in the menu, so the bar holds the logo, one action and the menu. */}
+            <span className="hidden sm:inline-flex"><ThemeToggle className="text-ink-muted hover:bg-surface-2 hover:text-ink" /></span>
             {!isAuthenticated && <Link href="/login" className="hidden rounded-full px-4 py-2 text-sm font-semibold hover:bg-[var(--fo-brand-tint)] sm:inline-flex">Sign in</Link>}
             <Link href={accountHref} className="lx-btn lx-btn-primary !min-h-[2.5rem] whitespace-nowrap !px-4 !text-sm sm:!px-5">
               {isAuthenticated ? 'Dashboard' : 'Start free'}
@@ -281,6 +282,10 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             <nav aria-label="Main" className="flex flex-col">
               {NAV.map(([href, label]) => linkFor(href, label, 'border-b border-[var(--fo-line)] py-3.5 text-base font-medium', () => setMenuOpen(false)))}
             </nav>
+            <div className="flex items-center justify-between border-b border-[var(--fo-line)] py-2.5 text-base font-medium sm:hidden">
+              <span>Theme</span>
+              <ThemeToggle className="text-ink-muted hover:bg-surface-2 hover:text-ink" />
+            </div>
             <div className="mt-4 flex gap-3">
               {!isAuthenticated && <Link href="/login" className="lx-btn lx-btn-ghost flex-1">Sign in</Link>}
               <Link href={accountHref} className="lx-btn lx-btn-primary flex-1">{isAuthenticated ? 'Dashboard' : 'Start free'}</Link>
@@ -294,25 +299,32 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
         <section className="lx-hero-bg relative overflow-hidden">
           <HeroContours />
           <div aria-hidden className="lx-grid lx-grid-quiet pointer-events-none absolute inset-0" />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20">
+          <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-12 pt-9 sm:gap-12 sm:px-6 sm:pb-16 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20">
             <div>
               <p className="lx-kicker lx-enter">A forex academy for self-learners</p>
-              <h1 className="lx-serif lx-enter mt-6 text-[2.5rem] leading-[1.08] sm:text-5xl xl:text-[3.75rem]" style={{ ['--d' as string]: '0.08s' }}>
+              <h1 className="lx-serif lx-enter mt-4 text-[2.6rem] leading-[1.04] tracking-[-0.02em] sm:mt-6 sm:text-5xl sm:leading-[1.08] xl:text-[3.75rem]" style={{ ['--d' as string]: '0.08s' }}>
                 Learn the market <em className="text-[var(--fo-brand-strong)]">before</em> you trade it.
               </h1>
-              <p className="lx-enter mt-7 max-w-xl text-lg leading-relaxed text-[var(--fo-text-muted)]" style={{ ['--d' as string]: '0.16s' }}>
-                Short lessons that teach you to read a chart and why price moves, a practice desk with virtual funds, and instructors who review your work. Learn at your own pace, and build the judgement before you risk real money.
+              <p className="lx-enter mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-[var(--fo-text-muted)] sm:mt-7 sm:text-lg" style={{ ['--d' as string]: '0.16s' }}>
+                {/* Phones get the short version; the full sentence from sm up. */}
+                <span className="sm:hidden">Short lessons, a practice desk with virtual funds, and instructors who review your work.</span>
+                <span className="hidden sm:inline">Short lessons that teach you to read a chart and why price moves, a practice desk with virtual funds, and instructors who review your work. Learn at your own pace, and build the judgement before you risk real money.</span>
               </p>
-              <div className="lx-enter mt-9 flex flex-col gap-3 sm:flex-row" style={{ ['--d' as string]: '0.24s' }}>
+              <div className="lx-enter mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row" style={{ ['--d' as string]: '0.24s' }}>
                 <Link href={accountHref} className="lx-btn lx-btn-primary !min-h-[3.25rem] !px-7">
                   {accountLabel} <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
-                <a href="#lab" className="lx-btn lx-btn-ghost !min-h-[3.25rem] !px-7">Try the lab first</a>
+                <a href="#lab" className="lx-btn lx-btn-ghost !min-h-[3.25rem] !px-7 max-sm:!hidden">Try the lab first</a>
+                <a href="#lab" className="mx-auto inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-[var(--fo-text-muted)] underline-offset-4 hover:text-[var(--fo-text)] hover:underline sm:hidden">
+                  Or try the chart lab first <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                </a>
               </div>
-              <ul className="lx-enter mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--fo-text-muted)]" style={{ ['--d' as string]: '0.32s' }}>
-                {['No card needed', 'Virtual-funds practice desk', 'Reviewed by instructors'].map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <span aria-hidden className="h-1.5 w-1.5 rotate-45 bg-[var(--fo-brand)]" /> {item}
+              <ul className="lx-enter mt-7 grid grid-cols-3 gap-2 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2" style={{ ['--d' as string]: '0.32s' }}>
+                {[['No card needed', 'No card'], ['Virtual-funds practice desk', 'Virtual funds'], ['Reviewed by instructors', 'Instructor reviews']].map(([item, short]) => (
+                  <li key={item} className="flex flex-col items-center gap-1.5 rounded-2xl border border-[var(--fo-line)] bg-[color-mix(in_srgb,var(--fo-surface-1)_60%,transparent)] px-2 py-3 text-center text-xs font-medium leading-tight text-[var(--fo-text-muted)] backdrop-blur sm:flex-row sm:gap-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-left sm:text-sm sm:font-normal sm:backdrop-blur-none">
+                    <span aria-hidden className="h-1.5 w-1.5 rotate-45 bg-[var(--fo-brand)]" />
+                    <span className="sm:hidden">{short}</span>
+                    <span className="hidden sm:inline">{item}</span>
                   </li>
                 ))}
               </ul>

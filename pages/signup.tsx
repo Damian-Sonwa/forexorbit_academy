@@ -195,11 +195,7 @@ export default function Signup() {
       ) : null}
       <RoleChoice value={role} onChange={(r) => { setRole(r); setError(''); }} disabled={loading} />
 
-      <div className={role ? '' : 'opacity-60'}>
-        <p className="mb-3 text-sm font-semibold text-ink">
-          <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-[11px] font-bold text-white">2</span>
-          {role ? `Create your ${role === 'instructor' ? 'instructor' : 'student'} account` : 'Create your account'}
-        </p>
+      <div className={`transition-opacity ${role ? '' : 'opacity-60'}`}>
         {!role && <p className={`${authHelperClass} mb-3`} data-testid="role-required-hint">Choose Student or Instructor above to continue.</p>}
         {googleEnabled ? (
           <>
