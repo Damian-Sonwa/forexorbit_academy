@@ -295,7 +295,7 @@ test('verification: sign-up creates an unverified account with no session; the e
 }));
 
 test('verification: unverified accounts cannot sign in or use a session anywhere; verifying lets them in, to onboarding', route(async (x) => {
-  await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD } });
+  await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD, role: 'student' } });
   const login = await call(x.r.login, { method: 'POST', body: { email: 'ada@example.test', password: PASSWORD } });
   assert.equal(login.statusCode, 403);
   assert.equal(login.body.code, 'email_verification_required');
@@ -318,7 +318,7 @@ test('verification: unverified accounts cannot sign in or use a session anywhere
 }));
 
 test('verification: links are single use, expire, and cannot be forged, tampered or replayed', route(async (x) => {
-  await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD } });
+  await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD, role: 'student' } });
   const token = x.mail[0].token;
   const [id, secret] = token.split('.');
   for (const bad of [`${id}.${'A'.repeat(43)}`, `${new ObjectId().toHexString()}.${secret}`, 'garbage', '', null, `${id}.${secret}x`]) {
@@ -335,7 +335,7 @@ test('verification: links are single use, expire, and cannot be forged, tampered
 }));
 
 test('verification: resend is generic, rate-limited, replaces the old link and never reveals accounts', route(async (x) => {
-  await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD } });
+  await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD, role: 'student' } });
   const answers = [];
   for (const email of ['ada@example.test', 'nobody@example.test', 'student@example.test']) answers.push((await call(x.r.resend, { method: 'POST', body: { email } })).body);
   assert.equal(new Set(answers.map((a) => JSON.stringify(a))).size, 1, 'same answer for unverified, unknown and verified addresses');
@@ -406,12 +406,12 @@ test('enumeration: signing up with a registered address gets the same answer as 
 }));
 
 test('enumeration: an unverified owner gets a fresh verification link instead of a notice (cool-down respected)', route(async (x) => {
-  await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD } });
+  await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD, role: 'student' } });
   assert.equal(x.mail.length, 1);
-  await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD } });
+  await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD, role: 'student' } });
   assert.equal(x.mail.length, 1, 'within a minute: no second email');
   x.db.rows('users').find((u) => u.email === 'ada@example.test').emailVerification.sentAt = new Date(Date.now() - 120e3);
-  const again = await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD } });
+  const again = await call(x.r.signup, { method: 'POST', body: { name: 'Ada', email: 'ada@example.test', password: PASSWORD, role: 'student' } });
   assert.equal(again.statusCode, 201);
   assert.equal(x.mail.length, 2);
   assert.equal(x.notices.length, 0);

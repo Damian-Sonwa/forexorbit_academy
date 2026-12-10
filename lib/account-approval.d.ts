@@ -8,6 +8,7 @@ export const APPROVABLE_ROLES: readonly string[];
 export const APPROVAL_ACTIONS: readonly string[];
 export const ASSIGNABLE_ROLES: readonly string[];
 export const PRIVILEGED_ROLES: readonly string[];
+export function decideSignupRole(value: unknown): { ok: true; role: 'student' | 'instructor' } | { ok: false; code: 'role_required' | 'invalid_role' };
 export const PUBLIC_SIGNUP_ROLES: readonly string[];
 
 export function decideApprovalRequest(input: {

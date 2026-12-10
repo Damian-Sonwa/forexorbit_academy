@@ -44,13 +44,15 @@ type Props = {
   label?: string;
   onError?: (message: string) => void;
   className?: string;
+  /** Not startable yet (for example, sign-up before an account type is chosen). */
+  disabled?: boolean;
 };
 
-export default function GoogleButton({ mode, role, next, label = 'Continue with Google', onError, className = '' }: Props) {
+export default function GoogleButton({ mode, role, next, label = 'Continue with Google', onError, className = '', disabled = false }: Props) {
   const [busy, setBusy] = useState(false);
 
   async function start() {
-    if (busy) return;
+    if (busy || disabled) return;
     setBusy(true);
     try {
       const { url } = await apiClient.post<{ url: string }>('/auth/google/start', { mode, ...(role ? { role } : {}), ...(next ? { next } : {}) });
@@ -68,7 +70,7 @@ export default function GoogleButton({ mode, role, next, label = 'Continue with 
     <button
       type="button"
       onClick={() => void start()}
-      disabled={busy}
+      disabled={busy || disabled}
       aria-busy={busy}
       data-testid={`google-${mode}`}
       className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-lg border border-[#747775] bg-white px-3 text-sm font-medium text-[#1F1F1F] transition-colors hover:bg-[#F8F9FA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4285F4] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70 dark:border-[#8E918F] dark:bg-[#131314] dark:text-[#E3E3E3] dark:hover:bg-[#1f1f20] ${className}`}

@@ -313,11 +313,11 @@ test('signup: admin and super admin cannot be requested; duplicates and invalid 
       const res = await call(signup, { body: { email: `${role || 'x'}@example.com`, password: 'a-good-password', name: 'X', role } });
       assert.equal(res.statusCode, 400, role);
     }
-    assert.equal((await call(signup, { body: { email: 'bad', password: 'a-good-password', name: 'X' } })).statusCode, 400);
+    assert.equal((await call(signup, { body: { email: 'bad', password: 'a-good-password', name: 'X', role: 'student' } })).statusCode, 400);
     assert.equal((await call(signup, { body: { email: 'a@example.com', password: 'short', name: 'X' } })).statusCode, 400);
     assert.equal(db.data.users.length, 0);
-    assert.equal((await call(signup, { body: { email: 'dup@example.com', password: 'a-good-password', name: 'X' } })).statusCode, 201);
-    const again = await call(signup, { body: { email: 'dup@example.com', password: 'a-good-password', name: 'Y' }, ip: '203.0.113.21' });
+    assert.equal((await call(signup, { body: { email: 'dup@example.com', password: 'a-good-password', name: 'X', role: 'student' } })).statusCode, 201);
+    const again = await call(signup, { body: { email: 'dup@example.com', password: 'a-good-password', name: 'Y', role: 'student' }, ip: '203.0.113.21' });
     assert.equal(again.statusCode, 201, 'same answer as a new address: no enumeration');
     assert.equal(again.body.verificationRequired, true);
     assert.equal(db.data.users.length, 1);
@@ -399,7 +399,7 @@ test('signing out and in again, or a stale session, does not skip onboarding', a
   await withEnv(ENV, async () => {
     const db = memoryDb();
     const { signup, login, me } = routes(db);
-    await call(signup, { body: { email: 'again@example.com', password: 'a-good-password', name: 'Again' } });
+    await call(signup, { body: { email: 'again@example.com', password: 'a-good-password', name: 'Again', role: 'student' } });
     db.data.users[0].emailVerified = true; // the emailed link was opened
     const first = await call(login, { body: { email: 'again@example.com', password: 'a-good-password' } });
     const stale = first.session;

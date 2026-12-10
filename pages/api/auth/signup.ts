@@ -66,10 +66,15 @@ export default async function handler(
 
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    const { email, password, name, role = 'student' } = body;
+    // No default role: the person must choose Student or Instructor (lib/account-approval.js decideSignupRole).
+    const { email, password, name, role } = body;
 
     if (!email || !password || !name) {
       return res.status(400).json({ error: 'Name, email, and password are required' });
+    }
+
+    if (role === undefined || role === null || role === '') {
+      return res.status(400).json({ error: 'Choose Student or Instructor.', code: 'role_required' });
     }
 
     // Public signup creates students and instructors only. Admin accounts are provisioned by the

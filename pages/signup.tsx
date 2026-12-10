@@ -1,6 +1,9 @@
 /**
  * Signup Page
- * User registration
+ * Step 1: choose the account type (Student or Instructor). Nothing is preselected, except
+ * Instructor when the person arrived from "Apply to teach" (?role=instructor). Until a type is
+ * chosen, neither "Sign up with Google" nor "Create account" can start, and the server refuses a
+ * missing role on both paths. Step 2: Google, or name, email and password.
  */
 
 import { useEffect, useState } from 'react';
@@ -17,6 +20,7 @@ import { PASSWORD_MIN_CHARS, checkNewPassword } from '@/lib/password-policy';
 import GoogleButton, { AuthDivider, useGoogleEnabled } from '@/components/auth/GoogleButton';
 import { googleOutcome, GoogleOutcomeClass } from '@/lib/google-outcome';
 import ResendVerification from '@/components/auth/ResendVerification';
+import RoleChoice, { type SignupRole } from '@/components/auth/RoleChoice';
 
 // Helper function to normalize email (trim + lowercase)
 const normalizeEmail = (email: string): string => {
@@ -34,7 +38,7 @@ export default function Signup() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('student');
+  const [role, setRole] = useState<SignupRole | ''>('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   /** Set after an instructor signs up: the account waits for Super Admin approval. */
@@ -58,6 +62,11 @@ export default function Signup() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    if (!role) {
+      setError('Choose Student or Instructor first.');
+      return;
+    }
     
     // Client-side validation
     const normalizedEmail = normalizeEmail(email);
@@ -168,7 +177,7 @@ export default function Signup() {
   return (
     <AuthFrame
       title="Create your account"
-      lead="Students and instructors use this form. Students set up their profile next; instructor accounts are activated after Super Admin approval."
+      lead="Choose how you will use ForexOrbit, then sign up with Google or your email."
       switcher={
         <>
           Already have an account?{' '}
@@ -184,6 +193,20 @@ export default function Signup() {
       {googleNotice && !error ? (
         <p className={GoogleOutcomeClass(googleNotice.tone)} role={googleNotice.tone === 'error' ? 'alert' : 'status'} data-testid="google-outcome">{googleNotice.text}</p>
       ) : null}
+      <RoleChoice value={role} onChange={(r) => { setRole(r); setError(''); }} disabled={loading} />
+
+      <div className={role ? '' : 'opacity-60'}>
+        <p className="mb-3 text-sm font-semibold text-ink">
+          <span className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-[11px] font-bold text-white">2</span>
+          {role ? `Create your ${role === 'instructor' ? 'instructor' : 'student'} account` : 'Create your account'}
+        </p>
+        {!role && <p className={`${authHelperClass} mb-3`} data-testid="role-required-hint">Choose Student or Instructor above to continue.</p>}
+        {googleEnabled ? (
+          <>
+            <GoogleButton mode="signup" role={role || undefined} next={nextPath} label="Sign up with Google" onError={setError} disabled={!role} />
+            <AuthDivider />
+          </>
+        ) : null}
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
           <label className={authLabelClass} htmlFor="signup-name">Name</label>
@@ -223,33 +246,15 @@ export default function Signup() {
           />
           <p className={authHelperClass}>At least {PASSWORD_MIN_CHARS} characters.</p>
         </div>
-        <div>
-          <label className={authLabelClass} htmlFor="signup-role">Role</label>
-          <select
-            id="signup-role"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            className={authFieldClass}
-          >
-            <option value="student">Student</option>
-            <option value="instructor">Instructor</option>
-          </select>
-        </div>
         <button
           type="submit"
-          disabled={loading || (hydrated && (!email.trim() || !password.trim() || !name.trim()))}
+          disabled={loading || !role || (hydrated && (!email.trim() || !password.trim() || !name.trim()))}
           className={authButtonClass}
         >
           {loading ? <ButtonLoadingState loading loadingLabel="Creating account" /> : 'Create account'}
         </button>
       </form>
-      {googleEnabled ? (
-        <>
-          <AuthDivider />
-          <GoogleButton mode="signup" role={role} next={nextPath} label="Sign up with Google" onError={setError} />
-          <p className={`${authHelperClass} text-center`} data-testid="google-signup-role">Creates a {role === 'instructor' ? 'instructor account (activated after Super Admin approval)' : 'student account'}, using the role chosen above.</p>
-        </>
-      ) : null}
+      </div>
     </AuthFrame>
   );
 }

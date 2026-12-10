@@ -100,7 +100,7 @@ interface AuthContextType {
   loading: boolean;
   /** Resolves to the signed-in profile (including its onboarding state). */
   login: (email: string, password: string) => Promise<User>;
-  signup: (email: string, password: string, name: string, role?: string) => Promise<SignupResult>;
+  signup: (email: string, password: string, name: string, role: string) => Promise<SignupResult>;
   /** Ends this browser's session on the server and in every open tab. */
   logout: () => Promise<void>;
   /** Re-reads /auth/me into the shared user (after a profile or photo change). */
@@ -250,7 +250,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signup = async (email: string, password: string, name: string, role = 'student') => {
+  // The role is the person's explicit choice: there is no default (the server refuses a missing one).
+  const signup = async (email: string, password: string, name: string, role: string) => {
     // Normalize email (trim + lowercase)
     const normalizedEmail = email.trim().toLowerCase();
 

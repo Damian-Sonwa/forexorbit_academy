@@ -345,15 +345,15 @@ test('login: an unknown Google identity with no account is sent to sign up; noth
 }));
 
 test('signup: missing profile name falls back safely; an unusable one is refused; unverified email is refused', route(async (x) => {
-  let r = await googleLogin(x, { mode: 'signup', claims: { sub: 'g-noname', email: 'noname@gmail.test', name: undefined, given_name: undefined } });
+  let r = await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-noname', email: 'noname@gmail.test', name: undefined, given_name: undefined } });
   assert.equal(userBy(x, { email: 'noname@gmail.test' }).name, 'noname');
-  r = await googleLogin(x, { mode: 'signup', claims: { sub: 'g-unverified', email: 'u@gmail.test', email_verified: false } });
+  r = await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-unverified', email: 'u@gmail.test', email_verified: false } });
   assert.equal(r.location, '/signup?google=unverified');
   assert.equal(userBy(x, { email: 'u@gmail.test' }), undefined);
 }));
 
 test('signup: a repeated Google identity signs into the same account, never a duplicate', route(async (x) => {
-  await googleLogin(x, { mode: 'signup', claims: { sub: 'g-dupe', email: 'dupe@gmail.test' } });
+  await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-dupe', email: 'dupe@gmail.test' } });
   const second = await googleLogin(x, { mode: 'signup', roleName: 'instructor', claims: { sub: 'g-dupe', email: 'dupe@gmail.test' } });
   assert.equal(sessionSet(second.res), true);
   assert.equal(x.db.rows('users').filter((u) => u.email === 'dupe@gmail.test').length, 1);
@@ -479,7 +479,7 @@ test('secrets: no client secret, Google token or subject reaches the browser or 
   console.log = console.warn = console.error = (...a) => logs.push(a.join(' '));
   let r;
   try {
-    r = await googleLogin(x, { mode: 'signup', claims: { sub: 'g-secret-sub', email: 'secret@gmail.test' } });
+    r = await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-secret-sub', email: 'secret@gmail.test' } });
   } finally {
     [console.log, console.warn, console.error] = saved;
   }
@@ -533,7 +533,7 @@ test('unlink: allowed with a password, refused for a Google-only account, staff-
   assert.equal(x.db.rows('users').find((u) => String(u._id) === x.w.instructor).authProviders.google, undefined);
   assert.equal(x.db.rows('authIdentities').length, 0);
   // Google-only account (created through Google, no password): refused, stays linked.
-  await googleLogin(x, { mode: 'signup', claims: { sub: 'g-only', email: 'only@gmail.test' } });
+  await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-only', email: 'only@gmail.test' } });
   const only = userBy(x, { email: 'only@gmail.test' });
   const t2 = seedSession(x.db.rows('sessions'), { userId: String(only._id), generation: 0, now: new Date() });
   const refused = await call(x.r.link, { method: 'DELETE', headers: requestHeaders(t2) });
@@ -556,12 +556,13 @@ test('frontend: Google button on sign-in and sign-up, branded, guarded against r
   assert.match(button, /Continue with Google/);
   assert.match(button, /#747775/);
   assert.match(button, /#1F1F1F/);
-  assert.match(button, /if \(busy\) return;/);
-  assert.match(button, /disabled=\{busy\}/);
+  assert.match(button, /if \(busy \|\| disabled\) return;/);
+  assert.match(button, /disabled=\{busy \|\| disabled\}/);
   assert.match(button, /url\.startsWith\('https:\/\/accounts\.google\.com\/'\)/);
   assert.equal(/GOOGLE_CLIENT_SECRET|NEXT_PUBLIC_GOOGLE/.test(button + read('pages/login.tsx') + read('pages/signup.tsx')), false);
   assert.match(read('pages/login.tsx'), /<GoogleButton mode="login" next=\{nextPath\}/);
-  assert.match(read('pages/signup.tsx'), /<GoogleButton mode="signup" role=\{role\}/);
+  // Sign-up: Google cannot start until an account type is chosen.
+  assert.match(read('pages/signup.tsx'), /<GoogleButton mode="signup" role=\{role \|\| undefined\}[^>]*disabled=\{!role\}/);
   assert.match(read('pages/profile.tsx'), /<ConnectedGoogle \/>/);
   const { googleOutcome } = require('./helpers/ts-loader').loadModule('lib/google-outcome.ts');
   assert.equal(googleOutcome('cancelled').tone, 'info');
@@ -582,4 +583,121 @@ test('frontend: the button renders the label and Google mark with no secrets', (
   assert.match(html, /Sign up with Google/);
   assert.match(html, /#4285F4/);
   assert.match(html, /min-h-\[44px\] w-full/, 'full width, 44px touch target on phones');
+});
+
+// =============================================================================================
+// Mandatory role selection (sign-up)
+// =============================================================================================
+
+test('role: Google sign-up cannot start without a chosen role; invalid or privileged roles are refused; nothing is created', route(async (x) => {
+  for (const [roleName, code] of [[undefined, 'role_required'], ['', 'role_required'], [null, 'role_required'], ['admin', 'invalid_role'], ['superadmin', 'invalid_role'], ['Student', 'invalid_role'], [' student', 'invalid_role'], [['student'], 'invalid_role'], [{ role: 'student' }, 'invalid_role']]) {
+    const res = await call(x.r.start, { method: 'POST', headers: requestHeaders(), body: { mode: 'signup', ...(roleName !== undefined ? { role: roleName } : {}) } });
+    assert.equal(res.statusCode, 400, JSON.stringify(roleName));
+    assert.equal(res.body.code, code, JSON.stringify(roleName));
+    assert.equal(sealedFrom(res), '', 'no state cookie: the flow never starts');
+  }
+  assert.equal(x.google.tokenCalls.length, 0);
+  assert.equal(x.db.rows('users').length, 4);
+  assert.equal(x.db.rows('authIdentities').length, 0);
+  // Sign-in (not sign-up) needs no role.
+  assert.equal((await call(x.r.start, { method: 'POST', headers: requestHeaders(), body: { mode: 'login' } })).statusCode, 200);
+}));
+
+test('role: the chosen role is sealed in the encrypted state and used as chosen (Student; Instructor pending)', route(async (x) => {
+  const s = await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-role-s', email: 'role-s@gmail.test' } });
+  assert.equal(new URL(s.started.body.url).searchParams.get('role'), null, 'the role is not in the Google URL');
+  assert.equal(G.unseal(sealedFrom(s.started), CLIENT_SECRET).r, 'student');
+  assert.deepEqual([userBy(x, { email: 'role-s@gmail.test' }).role, userBy(x, { email: 'role-s@gmail.test' }).status], ['student', 'approved']);
+  const i = await googleLogin(x, { mode: 'signup', roleName: 'instructor', claims: { sub: 'g-role-i', email: 'role-i@gmail.test' } });
+  assert.equal(i.location, '/signup?google=pending_approval');
+  assert.deepEqual([userBy(x, { email: 'role-i@gmail.test' }).role, userBy(x, { email: 'role-i@gmail.test' }).status], ['instructor', 'pending']);
+  assert.equal(sessionSet(i.res), false, 'no approval bypass: no session');
+}));
+
+test('role: tampered or forged state cannot change the role; a state without a role creates nothing', route(async (x) => {
+  // Tampered ciphertext: refused (AES-GCM authenticates the whole state).
+  let r = await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-t1', email: 't1@gmail.test' }, alterCallback: ({ query, sealed }) => ({ query, cookie: `${G.STATE_COOKIE}=${sealed.slice(0, 30)}${sealed[30] === 'A' ? 'B' : 'A'}${sealed.slice(31)}` }) });
+  assert.match(r.location, /google=expired$/);
+  // A state forged with another key, claiming "admin": refused.
+  r = await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-t2', email: 't2@gmail.test' }, alterCallback: ({ query, sealed }) => {
+    const flow = G.unseal(sealed, CLIENT_SECRET);
+    return { query, cookie: `${G.STATE_COOKIE}=${G.seal({ ...flow, r: 'admin' }, 'GOCSPX-attacker-key-000000000000')}` };
+  } });
+  assert.match(r.location, /google=expired$/);
+  // A validly sealed state with no role (for example an older flow): refused, nothing created.
+  r = await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-t3', email: 't3@gmail.test' }, alterCallback: ({ query, sealed }) => {
+    const flow = G.unseal(sealed, CLIENT_SECRET);
+    return { query, cookie: `${G.STATE_COOKIE}=${G.seal({ ...flow, r: null }, CLIENT_SECRET)}` };
+  } });
+  assert.equal(r.location, '/signup?google=role_required');
+  assert.equal(sessionSet(r.res), false);
+  for (const email of ['t1@gmail.test', 't2@gmail.test', 't3@gmail.test']) assert.equal(userBy(x, { email }), undefined, email);
+  assert.equal(x.db.rows('authIdentities').length, 0);
+  assert.deepEqual(await G.resolveGoogleAccount(x.db, { flow: { mode: 'signup', role: 'admin' }, claims: { sub: 'g-t4', email: 't4@gmail.test', emailVerified: true, name: 'T', givenName: null } }), { action: 'refused', code: 'role_required' });
+}));
+
+test('role: an existing linked account keeps its role whatever role is chosen at sign-up; email matches still need linking', route(async (x) => {
+  await linkFor(x, 'instructor', 'g-keep');
+  const r = await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-keep' } });
+  assert.equal(sessionSet(r.res), true);
+  const u = x.db.rows('users').find((row) => String(row._id) === x.w.instructor);
+  assert.deepEqual([u.role, u.status], ['instructor', 'approved']);
+  const token = cookiesOf(r.res).find((c) => c.startsWith('__Host-fo_session=')).split(';')[0].split('=')[1];
+  assert.equal((await call(x.r.me, { headers: requestHeaders(token) })).body.role, 'instructor');
+  // Existing password account with the same email: never created or changed, linking required.
+  const before = JSON.stringify(userBy(x, { email: 'admin@example.test' }));
+  const l = await googleLogin(x, { mode: 'signup', roleName: 'student', claims: { sub: 'g-new-x', email: 'admin@example.test' } });
+  assert.equal(l.location, '/login?google=link_required');
+  assert.equal(JSON.stringify(userBy(x, { email: 'admin@example.test' })), before);
+}));
+
+test('role: email/password sign-up needs the same explicit role; admin roles never; instructors stay pending', () => withEnv(ROUTE_ENV, async () => {
+  const x = world();
+  const signup = loadModule('pages/api/auth/signup.ts', { 'lib/mongodb': { getDb: async () => x.db }, 'lib/socket-server': { getSocketServer: () => null }, 'lib/email': { sendEmailVerificationEmail: async () => ({ ok: true }), sendExistingAccountNotice: async () => ({ ok: true }) } }).default;
+  const body = (email, extra) => ({ name: 'New Person', email, password: 'Correct-horse-1', ...extra });
+  for (const extra of [{}, { role: '' }, { role: null }]) {
+    const res = await call(signup, { method: 'POST', headers: requestHeaders(), body: body('none@example.test', extra) });
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.code, 'role_required');
+  }
+  for (const role of ['admin', 'superadmin', 'Student', ['student']]) {
+    assert.equal((await call(signup, { method: 'POST', headers: requestHeaders(), body: body('bad@example.test', { role }) })).statusCode, 400, JSON.stringify(role));
+  }
+  assert.equal(x.db.rows('users').length, 4, 'nothing created');
+  assert.equal((await call(signup, { method: 'POST', headers: requestHeaders(), body: body('s@example.test', { role: 'student' }) })).statusCode, 201);
+  assert.equal((await call(signup, { method: 'POST', headers: requestHeaders(), body: body('i@example.test', { role: 'instructor' }) })).statusCode, 201);
+  assert.deepEqual([userBy(x, { email: 's@example.test' }).role, userBy(x, { email: 's@example.test' }).status], ['student', 'approved']);
+  assert.deepEqual([userBy(x, { email: 'i@example.test' }).role, userBy(x, { email: 'i@example.test' }).status], ['instructor', 'pending']);
+  assert.equal(decideApprovalRequest({ actor: { role: 'admin', userId: x.w.admin }, userId: String(userBy(x, { email: 'i@example.test' })._id), action: 'approve' }).ok, false, 'only the Super Admin approves');
+  const { decideSignupRole } = require('../lib/account-approval');
+  assert.equal(decideSignupRole('instructor').ok, true);
+  assert.equal(decideSignupRole(undefined).code, 'role_required');
+  assert.equal(decideSignupRole('admin').code, 'invalid_role');
+}));
+
+test('role: the sign-up page starts with nothing chosen; both buttons wait for a choice; the cards are real radio inputs', () => {
+  const page = read('pages/signup.tsx');
+  assert.match(page, /useState<SignupRole \| ''>\(''\)/, 'no default role');
+  assert.match(page, /disabled=\{loading \|\| !role \|\|/);
+  assert.match(page, /disabled=\{!role\}/);
+  assert.match(page, /if \(!role\) \{\s*setError\('Choose Student or Instructor first\.'\);/);
+  assert.match(page, /router\.query\.role === 'instructor'\) setRole\('instructor'\)/, 'Apply to teach still preselects Instructor');
+  assert.equal(page.includes('<select'), false, 'the old dropdown is gone');
+  assert.match(read('hooks/useAuth.tsx'), /signup = async \(email: string, password: string, name: string, role: string\)/);
+  const tsc = require('typescript');
+  const React = require('react');
+  const { renderToStaticMarkup } = require('react-dom/server');
+  const src = tsc.transpileModule(read('components/auth/RoleChoice.tsx'), { compilerOptions: { module: tsc.ModuleKind.CommonJS, target: tsc.ScriptTarget.ES2020, jsx: tsc.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+  const mod = { exports: {} };
+  new Function('exports', 'require', 'module', src)(mod.exports, require, mod);
+  const none = renderToStaticMarkup(React.createElement(mod.exports.default, { value: '', onChange: () => {} }));
+  assert.equal((none.match(/type="radio"/g) || []).length, 2);
+  assert.equal(/checked=""/.test(none), false, 'nothing preselected');
+  assert.match(none, /Choose your account type/);
+  assert.match(none, /Student[\s\S]*Instructor/);
+  assert.match(none, /Super Admin approval/);
+  const chosen = renderToStaticMarkup(React.createElement(mod.exports.default, { value: 'instructor', onChange: () => {} }));
+  assert.equal((chosen.match(/checked=""/g) || []).length, 1);
+  assert.match(chosen, /border-primary-500[^"]*"[^>]*data-testid="role-instructor"/);
+  assert.match(read('lib/google-outcome.ts'), /role_required: \{ tone: 'error'/);
 });
