@@ -24,6 +24,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: '/admin/payments', label: 'Payments', superOnly: true, match: (p) => p === '/admin/payments' || p === '/admin/purchases' },
   { href: '/admin/refunds', label: 'Refunds', superOnly: true, match: (p) => p === '/admin/refunds' },
   { href: '/admin/reconciliation', label: 'Reconciliation', superOnly: true, match: (p) => p === '/admin/reconciliation' },
+  { href: '/admin/inbox', label: 'Communication Centre', match: (p) => p === '/admin/inbox' },
   { href: '/admin/reports', label: 'Reports', match: (p) => p === '/admin/reports' },
   { href: '/admin/audit', label: 'Audit log', superOnly: true, match: (p) => p === '/admin/audit' },
   { href: '/admin/settings', label: 'Settings', match: (p) => p === '/admin/settings' },

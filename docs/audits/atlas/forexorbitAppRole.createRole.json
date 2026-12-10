@@ -316,6 +316,30 @@
     {
       "resource": {
         "db": "Forex_elearning",
+        "collection": "inboxConversations"
+      },
+      "actions": [
+        "find",
+        "insert",
+        "update",
+        "remove"
+      ]
+    },
+    {
+      "resource": {
+        "db": "Forex_elearning",
+        "collection": "inboxMessages"
+      },
+      "actions": [
+        "find",
+        "insert",
+        "update",
+        "remove"
+      ]
+    },
+    {
+      "resource": {
+        "db": "Forex_elearning",
         "collection": "instructors"
       },
       "actions": [

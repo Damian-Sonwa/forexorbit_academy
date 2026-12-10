@@ -10,7 +10,7 @@ import { usePortalResource } from '@/hooks/usePortalResource';
 import type { AuditPage } from '@/lib/admin-portal';
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' ? v : '');
-const TYPES: Array<[string, string]> = [['', 'All'], ['account', 'Accounts'], ['course', 'Courses'], ['grade', 'Grades'], ['course_access', 'Course access'], ['purchase', 'Purchases'], ['payment_exception', 'Payment exceptions'], ['reconciliation', 'Reconciliation'], ['export', 'Exports']];
+const TYPES: Array<[string, string]> = [['', 'All'], ['account', 'Accounts'], ['course', 'Courses'], ['grade', 'Grades'], ['course_access', 'Course access'], ['purchase', 'Purchases'], ['payment_exception', 'Payment exceptions'], ['reconciliation', 'Reconciliation'], ['export', 'Exports'], ['communication', 'Communication Centre']];
 
 export default function AdminAuditPage() {
   const router = useRouter();

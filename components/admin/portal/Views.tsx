@@ -135,6 +135,14 @@ const AUDIT_LABEL: Record<string, string> = {
   assignment_regraded: 'Changed a grade',
   data_exported: 'Exported data',
   reconciliation_run: 'Ran payment reconciliation',
+  inbox_reply_sent: 'Replied to a customer email',
+  inbox_reply_failed: 'Reply to a customer email failed',
+  inbox_note_added: 'Added an internal note',
+  inbox_conversation_assigned: 'Assigned a conversation',
+  inbox_conversation_pending: 'Marked a conversation pending',
+  inbox_conversation_resolved: 'Resolved a conversation',
+  inbox_conversation_reopened: 'Reopened a conversation',
+  inbox_conversation_open: 'Reopened a conversation',
 };
 export const auditLabel = (action: string) => AUDIT_LABEL[action] || action.replace(/_/g, ' ');
 

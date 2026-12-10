@@ -137,6 +137,16 @@
         {
           "cluster": false,
           "db": "Forex_elearning",
+          "collection": "inboxConversations"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
+          "collection": "inboxMessages"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
           "collection": "instructors"
         },
         {
@@ -468,6 +478,16 @@
           "cluster": false,
           "db": "Forex_elearning",
           "collection": "forumPosts"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
+          "collection": "inboxConversations"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
+          "collection": "inboxMessages"
         },
         {
           "cluster": false,
@@ -807,6 +827,16 @@
         {
           "cluster": false,
           "db": "Forex_elearning",
+          "collection": "inboxConversations"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
+          "collection": "inboxMessages"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
           "collection": "instructors"
         },
         {
@@ -1123,6 +1153,16 @@
           "cluster": false,
           "db": "Forex_elearning",
           "collection": "forumPosts"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
+          "collection": "inboxConversations"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
+          "collection": "inboxMessages"
         },
         {
           "cluster": false,

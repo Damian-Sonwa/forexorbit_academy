@@ -11,6 +11,8 @@ export const authoringLimiter: Limiter;
 export const uploadLimiter: Limiter;
 export const ACTIVITY_RULES: readonly AuthRule[];
 export const activityLimiter: Limiter;
+export const inboxReplyLimiter: Limiter;
+export const INBOX_REPLY_RULES: readonly AuthRule[];
 export const CHAT_RULES: readonly AuthRule[];
 export const chatLimiter: Limiter;
 export const ASSESSMENT_RULES: readonly AuthRule[];
