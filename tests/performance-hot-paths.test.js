@@ -59,7 +59,8 @@ test('landing and catalog images are served as WebP under a size budget', () => 
   assert.match(hero, /<svg/);
   assert.doesNotMatch(hero, /<img|\.webp|\.png|\.jpg/, 'the hero loads no raster image');
   assert.equal(page.includes('.jpg'), false);
-  assert.equal(page.includes('loading="lazy"'), true, 'images below the fold load lazily');
+  // Below-the-fold images (the student and instructor illustrations) load lazily.
+  assert.equal(read('components/landing/TwoWaysIn.tsx').match(/loading="lazy"/g).length, 2, 'images below the fold load lazily');
   const budgets = {
     'smd.webp': 200000,
     'financial-learning-dashboard-devices.webp': 250000,

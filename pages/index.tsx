@@ -140,16 +140,28 @@ function CatalogEntry({
           )}
           {free && !course.enrolled ? (
             <p className="mt-3 text-xs text-[var(--fo-text-subtle)]">Every lesson free with an account. No payment, ever.</p>
-          ) : previewLesson && !course.enrolled && (
-            <p className="mt-3 text-xs text-[var(--fo-text-subtle)]">
-              Free preview: {isAuthenticated ? <Link href={previewHref} className="font-semibold text-[var(--fo-brand-strong)] hover:underline">{previewLesson}</Link> : <span className="font-medium text-[var(--fo-text-muted)]">{previewLesson}</span>}
-            </p>
-          )}
+          ) : null}
           {enrollError ? <p role="alert" className="mt-2 text-sm text-[var(--fo-down)]">{enrollError}</p> : null}
         </div>
       </div>
     </article>
   );
+}
+
+/**
+ * Where card `i` of `n` starts, so a short last row is centred (the grid has half-card columns:
+ * 4 on tablets, 6 on wide screens; every card spans two). Tablets, 2 a row: an odd last card starts
+ * at column 2. Wide screens, 3 a row: one card left over starts at column 3; two start at column 2.
+ */
+function galleryPlacement(i: number, n: number): string {
+  const classes: string[] = [];
+  const centredOnTablet = n % 2 === 1 && i === n - 1;
+  if (centredOnTablet) classes.push('md:col-start-2');
+  const left = n % 3;
+  if (left === 1 && i === n - 1) classes.push('xl:col-start-3');
+  else if (left === 2 && i === n - 2) classes.push('xl:col-start-2');
+  else if (centredOnTablet) classes.push('xl:col-start-auto');
+  return classes.join(' ');
 }
 
 const METHOD = [
@@ -271,22 +283,10 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
   const [filters, setFilters] = useState({ category: '', difficulty: '', search: '' });
   const { courses, loading, enroll } = useCourses(filters, { initialCourses });
   const [menuOpen, setMenuOpen] = useState(false);
-  const [instructors, setInstructors] = useState<Array<{ _id?: string; id?: string; name?: string; title?: string; description?: string; imageUrl?: string }>>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    apiClient
-      .get<typeof instructors>('/instructors')
-      .then((data) => {
-        if (!cancelled && Array.isArray(data)) setInstructors(data);
-      })
-      .catch(() => {
-        if (!cancelled) setInstructors([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  // Every course is shown. A short last row is centred under the row above (no card left alone at
+  // the left edge): the grid uses half-card columns (4 on tablets, 6 on wide screens), each card
+  // spans two, and the last row's first card starts one half-card in (galleryPlacement).
+  const gallery = freeFirst(courses);
 
   // Real counts from the published catalogue (the unfiltered pre-rendered list).
   const levels = useMemo(() => {
@@ -352,7 +352,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
 
       <main>
         {/* ---------------------------------------------------------------- Hero */}
-        <section className="lx-hero-bg relative overflow-hidden">
+        <section className="lx-hero-bg lx-home-hero relative overflow-hidden">
           <HeroContours />
           <div aria-hidden className="lx-grid lx-grid-quiet pointer-events-none absolute inset-0" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-12 pt-9 sm:gap-12 sm:px-6 sm:pb-16 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20">
@@ -586,49 +586,18 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
                 )}
               </div>
             ) : (
-              <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                {freeFirst(courses).map((course) => (
-                  <CatalogEntry key={course._id || course.id} course={course} isAuthenticated={isAuthenticated} onEnroll={enroll} previewLesson={previews[String(course._id || course.id)] || null} />
-                ))}
-              </div>
+              <>
+                <div className="mt-8 grid gap-6 md:grid-cols-4 xl:grid-cols-6" data-testid="landing-course-grid">
+                  {gallery.map((course, i) => (
+                    <div key={course._id || course.id} className={`h-full md:col-span-2 ${galleryPlacement(i, gallery.length)}`}>
+                      <CatalogEntry course={course} isAuthenticated={isAuthenticated} onEnroll={enroll} previewLesson={previews[String(course._id || course.id)] || null} />
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </section>
-
-        {/* ---------------------------------------------------------------- Instructors (real, when listed) */}
-        {instructors.length > 0 && (
-          <section className="py-24">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6">
-              <p className="lx-kicker">Instructors</p>
-              <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">People who teach the chart.</h2>
-              <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {instructors.map((instructor) => (
-                  <article key={instructor._id || instructor.id || instructor.name} className="lx-card lx-reveal flex gap-5 p-6">
-                    <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--fo-brand-tint)] text-xl font-semibold text-[var(--fo-brand-strong)]">
-                      <span aria-hidden>{(instructor.name || 'F').charAt(0)}</span>
-                      {instructor.imageUrl ? (
-                        <img
-                          src={instructor.imageUrl}
-                          alt=""
-                          loading="lazy"
-                          className="absolute inset-0 h-full w-full object-cover"
-                          onError={(event) => {
-                            event.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      ) : null}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="font-semibold">{instructor.name}</h3>
-                      {instructor.title ? <p className="text-sm text-[var(--fo-brand-strong)]">{instructor.title}</p> : null}
-                      {instructor.description ? <p className="mt-2 line-clamp-4 text-sm leading-relaxed text-[var(--fo-text-muted)]">{instructor.description}</p> : null}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* ---------------------------------------------------------------- Anywhere + free */}
         <section className="border-t border-[var(--fo-line)] py-24 lg:py-28">

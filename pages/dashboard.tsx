@@ -257,7 +257,7 @@ export default function Dashboard() {
 
             <aside className="space-y-4" aria-label="Tasks and reminders">
               <PracticalTasksCard earlyFor={user.id} />
-              <Disclosure title={extras ? 'Reminders and consultations' : 'Reminders'} hint={extras ? `${consultations.length} upcoming` : undefined} testId="reminders-disclosure">
+              <Disclosure title={extras ? 'Reminders and consultations' : 'Reminders'} hint={extras ? `${consultations.length} upcoming` : undefined} defaultOpen testId="reminders-disclosure">
                 {extras && (
                   <ul className="mb-4 divide-y divide-[var(--fo-line)]">
                     {consultations.map((booking) => (

@@ -62,3 +62,30 @@ test('catalogue: the API, the landing page and the library mark free courses', (
   assert.match(read('pages/pricing.tsx'), /title: 'Offline reading'/);
   assert.match(read('pages/how-it-works.tsx'), /Start with How to Spot Forex Scams/);
 });
+
+test('landing gallery: every course shown, a short last row centred; no preview-lesson line, no instructors list', () => {
+  const landing = read('pages/index.tsx');
+  assert.match(landing, /<div className="mt-8 grid gap-6 md:grid-cols-4 xl:grid-cols-6" data-testid="landing-course-grid">\s*\{gallery\.map\(\(course, i\) => \(/);
+  assert.match(landing, /className=\{`h-full md:col-span-2 \$\{galleryPlacement\(i, gallery\.length\)\}`\}/);
+  assert.ok(!landing.includes('landing-all-courses') && !landing.includes('md:hidden'), 'nothing is held back behind "See all"');
+  assert.ok(!landing.includes('Free preview: '), 'the "Free preview: <lesson>" line is gone');
+  assert.ok(!landing.includes('People who teach the chart') && !landing.includes("'/instructors'"), 'the instructors section and its request are gone');
+  // galleryPlacement for 1..10 courses: the last row's cards sit in the middle of the row.
+  const src = landing.slice(landing.indexOf('function galleryPlacement'), landing.indexOf('const METHOD'));
+  const ts = require('typescript');
+  const galleryPlacement = new Function(`${ts.transpile(src)}; return galleryPlacement;`)();
+  for (let n = 1; n <= 10; n += 1) {
+    for (const [perRow, prefix, half] of [[2, 'md', 4], [3, 'xl', 6]]) {
+      const lastRow = n % perRow || perRow;
+      const first = n - lastRow;
+      const start = (galleryPlacement(first, n).match(new RegExp(`${prefix}:col-start-(\\d)`)) || [])[1];
+      // Empty half-columns either side of the last row are equal.
+      const begin = start ? Number(start) : 1;
+      const used = lastRow * 2;
+      assert.equal((begin - 1) * 2 + used, half, `${n} courses, ${perRow} a row: centred`);
+    }
+  }
+  assert.match(read('styles/landing.css'), /\.lx-home-hero \.lx-contours \{/, 'phones: the homepage lines reach the copy');
+  assert.match(landing, /<section className="lx-hero-bg lx-home-hero relative overflow-hidden">/);
+  assert.match(read('pages/dashboard.tsx'), /<Disclosure title=\{extras \? 'Reminders and consultations' : 'Reminders'\}[^>]*defaultOpen testId="reminders-disclosure">/, 'reminders open by default, closable');
+});
