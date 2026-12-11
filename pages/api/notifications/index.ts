@@ -49,15 +49,18 @@ export interface Notification {
 }
 
 async function viewerScope(db: Awaited<ReturnType<typeof getDb>>, userId: string) {
-  const user = await db.collection('users').findOne(
-    { _id: new ObjectId(userId) },
-    { projection: { role: 1, learningLevel: 1, studentDetails: 1 } }
-  );
+  // The account and the rooms are independent reads, so they run together (they were sequential).
+  const [user, rooms] = await Promise.all([
+    db.collection('users').findOne(
+      { _id: new ObjectId(userId) },
+      { projection: { role: 1, learningLevel: 1, studentDetails: 1 } }
+    ),
+    db.collection('communityRooms')
+      .find({}, { projection: { name: 1, type: 1, participants: 1 } })
+      .toArray(),
+  ]);
   if (!user) return null;
   const member = communityMember(userId, user);
-  const rooms = await db.collection('communityRooms')
-    .find({}, { projection: { name: 1, type: 1, participants: 1 } })
-    .toArray();
   return {
     member,
     roomIds: authorizedCommunityRoomIds(member, rooms),
@@ -92,15 +95,18 @@ async function getNotifications(req: AuthRequest, res: NextApiResponse) {
     const before = cursorDate(req.query.before);
     const after = cursorDate(req.query.after);
     const collection = db.collection('notifications');
-    const notificationDocs = await collection
-      .find(ownedFilter(req.user!.userId, scope.roomIds, unreadOnly, { category, before, after }))
-      .sort({ createdAt: after ? 1 : -1 })
-      .limit(limit + 1)
-      .toArray();
+    // The page and the unread count are independent, so they are read together.
+    const [notificationDocs, unreadCount] = await Promise.all([
+      collection
+        .find(ownedFilter(req.user!.userId, scope.roomIds, unreadOnly, { category, before, after }))
+        .sort({ createdAt: after ? 1 : -1 })
+        .limit(limit + 1)
+        .toArray(),
+      collection.countDocuments(ownedFilter(req.user!.userId, scope.roomIds, true)),
+    ]);
     const hasMore = notificationDocs.length > limit;
     const page = notificationDocs.slice(0, limit);
     const result = (after ? page.reverse() : page).map((doc) => presentNotification(doc));
-    const unreadCount = await collection.countDocuments(ownedFilter(req.user!.userId, scope.roomIds, true));
     const last = page[after ? 0 : page.length - 1];
 
     return res.json({

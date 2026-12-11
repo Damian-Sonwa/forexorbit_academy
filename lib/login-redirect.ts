@@ -8,6 +8,18 @@ export function safeNextPath(value: unknown): string | null {
   return path;
 }
 
+/**
+ * Where a signed-in account lands when no `next` was asked for: its own dashboard, directly.
+ * /dashboard still forwards instructors and admins (for bookmarks), but going there first cost a
+ * page load and a role check before the right dashboard even started loading. Navigation only:
+ * every page and API checks the role on the server.
+ */
+export function roleHome(role: unknown): string {
+  if (role === 'instructor') return '/instructor/dashboard';
+  if (role === 'admin' || role === 'superadmin') return '/admin';
+  return '/dashboard';
+}
+
 export function loginHref(next?: string): string {
   const safe = safeNextPath(next);
   return safe ? `/login?next=${encodeURIComponent(safe)}` : '/login';

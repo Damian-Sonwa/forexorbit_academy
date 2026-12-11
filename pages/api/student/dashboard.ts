@@ -9,7 +9,9 @@ import { queryText, studentAnalyticsRoute } from '@/lib/student-analytics-route'
 import { parseRange, studentDashboard } from '@/lib/student-analytics';
 
 export default studentAnalyticsRoute('studentDashboard', async (req, res, db, userId) => {
-  const user = ObjectId.isValid(userId) ? await db.collection('users').findOne({ _id: new ObjectId(userId) }, { projection: { name: 1 } }) : null;
-  const name = user && typeof user.name === 'string' ? user.name : null;
+  // The first name is read alongside the dashboard (it used to be read first, on its own).
+  const name = ObjectId.isValid(userId)
+    ? db.collection('users').findOne({ _id: new ObjectId(userId) }, { projection: { name: 1 } }).then((user) => (user && typeof user.name === 'string' ? user.name : null))
+    : null;
   return res.json(await studentDashboard(db, { userId, name, range: parseRange(queryText(req.query.range)) }));
 });

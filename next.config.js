@@ -57,6 +57,8 @@ const SECURITY_HEADERS = [
 
 const { noindexHeaderRules } = require('./lib/seo');
 
+const PAGE_CACHE_CONTROL = 'private, no-cache, no-store, must-revalidate';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -95,6 +97,12 @@ const nextConfig = {
       },
       // Phase 15: private areas are never indexed, even when a link to them leaks (lib/seo.js).
       ...noindexHeaderRules(),
+      // Pages are not stored by browsers or CDNs (so a deploy never serves HTML that points at
+      // removed chunks). This used to be set by middleware.ts for every page, which made the
+      // browser fetch /_next/data for each link and navigation; headers here cost nothing on the
+      // client. Assets (/_next, files with an extension) and the API are excluded: the API gets
+      // the same header from middleware.ts.
+      ...['/', '/:path((?!_next/|api/)[^.]*)'].map((source) => ({ source, headers: [{ key: 'Cache-Control', value: PAGE_CACHE_CONTROL }, { key: 'Vercel-CDN-Cache-Control', value: PAGE_CACHE_CONTROL }] })),
       {
         source: '/service-worker.js',
         headers: [

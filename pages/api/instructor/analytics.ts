@@ -22,13 +22,14 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
 
     const instructorId = req.user!.userId;
 
-    // Get instructor's courses - handle both ObjectId and string instructorId
-    const myCourses = await courses.find({
-      $or: [
-        { instructorId: instructorId },
-        { instructorId: new ObjectId(instructorId) },
-      ],
-    }).toArray();
+    // The instructor's courses and practice tasks (ids only; both kinds of stored instructorId),
+    // read together. These and the counts below used to be read one after another, with whole
+    // course, progress and task documents, though only ids and a few fields are used.
+    const owned = { $or: [{ instructorId: instructorId }, { instructorId: new ObjectId(instructorId) }] };
+    const [myCourses, instructorTasks] = await Promise.all([
+      courses.find(owned, { projection: { _id: 1 } }).toArray(),
+      tasks.find(owned, { projection: { _id: 1 } }).toArray(),
+    ]);
 
     if (myCourses.length === 0) {
       // Return zeros if no courses found
@@ -45,15 +46,15 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
 
     const courseIds = myCourses.map((c) => c._id.toString());
 
-    // Count lessons
-    const totalLessons = await lessons.countDocuments({
-      courseId: { $in: courseIds },
-    });
-
-    // Get all enrollments for instructor's courses
-    const enrollments = (await progress.find({
-      courseId: { $in: courseIds },
-    }).toArray()).filter((row) => isActiveEnrollment(row));
+    const taskIds = instructorTasks.map((t) => t._id.toString());
+    const [totalLessons, enrollmentRows, completedTasks] = await Promise.all([
+      lessons.countDocuments({ courseId: { $in: courseIds } }),
+      // Enrollments in the instructor's courses: only the fields used below.
+      progress.find({ courseId: { $in: courseIds } }, { projection: { userId: 1, progress: 1, active: 1, withdrawnAt: 1 } }).toArray(),
+      // Completed tasks: submissions with a grade or a review.
+      submissions.countDocuments({ taskId: { $in: taskIds }, $or: [{ grade: { $ne: null } }, { reviewedAt: { $ne: null } }] }),
+    ]);
+    const enrollments = enrollmentRows.filter((row) => isActiveEnrollment(row));
 
     // Get unique students enrolled
     const uniqueStudentIds = Array.from(new Set(enrollments.map((e) => e.userId)));
@@ -64,25 +65,6 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
     const coursesInProgress = enrollments.filter(
       (e) => e.progress && e.progress > 0 && e.progress < 100
     ).length;
-
-    // Get instructor's tasks
-    const instructorTasks = await tasks.find({
-      $or: [
-        { instructorId: instructorId },
-        { instructorId: new ObjectId(instructorId) },
-      ],
-    }).toArray();
-
-    const taskIds = instructorTasks.map((t) => t._id.toString());
-
-    // Count completed tasks (submissions with grade or reviewedAt)
-    const completedTasks = await submissions.countDocuments({
-      taskId: { $in: taskIds },
-      $or: [
-        { grade: { $ne: null } },
-        { reviewedAt: { $ne: null } },
-      ],
-    });
 
     res.json({
       totalCourses: myCourses.length,

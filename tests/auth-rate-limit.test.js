@@ -262,7 +262,10 @@ test('login: a successful sign-in returns the profile only and sets an HttpOnly 
     const ok = await post(h.login[1], { body: loginBody(' Learner@example.com', PASSWORD) });
     assert.equal(ok.statusCode, 200);
     assert.deepEqual(Object.keys(ok.body).sort(), ['user'], 'no credential in the body');
-    assert.deepEqual(Object.keys(ok.body.user).sort(), ['email', 'id', 'name', 'role', 'status']);
+    // The same profile GET /api/auth/me returns (lib/account-profile.ts), so the browser skips that
+    // round trip; never the password hash, stored photo data or the session generation.
+    assert.deepEqual(Object.keys(ok.body.user).sort(), ['email', 'id', 'learningLevel', 'name', 'onboardingCompleted', 'onboardingPending', 'onboardingRequired', 'points', 'profilePhoto', 'role', 'status', 'studentDetails']);
+    for (const secret of ['password', 'profilePhotoData', 'sessionGeneration']) assert.equal(ok.body.user[secret], undefined, secret);
     assert.equal(ok.body.user.email, STUDENT_EMAIL);
     const [cookie] = setCookies(ok);
     assert.match(cookie, /^__Host-fo_session=[A-Za-z0-9_-]{43}; Path=\/; HttpOnly; Secure; SameSite=Lax; Max-Age=43200$/);
@@ -525,7 +528,7 @@ test('policies and route wiring', () => {
   assert.equal(WINDOW, 10 * 60 * 1000);
   const login = fs.readFileSync(path.join(ROOT, 'pages/api/auth/login.ts'), 'utf8');
   const signup = fs.readFileSync(path.join(ROOT, 'pages/api/auth/signup.ts'), 'utf8');
-  assert.ok(login.indexOf('loginLimiter.consume') < login.indexOf("users.findOne({ email: emailNorm })"));
+  assert.ok(login.indexOf('loginLimiter.consume') < login.indexOf("users.findOne({ email: emailNorm }"));
   assert.ok(login.indexOf('loginLimiter.consume') < login.indexOf('bcrypt.compare'));
   assert.ok(signup.indexOf('signupLimiter.consume') < signup.indexOf('users.findOne({ email: emailNorm })'));
   assert.ok(signup.indexOf('signupLimiter.consume') < signup.indexOf('bcrypt.hash'));

@@ -8,7 +8,7 @@ import type { NextApiResponse } from 'next';
 import { withAuth, AuthRequest } from '@/lib/auth-middleware';
 import { getDb } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
-import { onboardingPending } from '@/lib/onboarding-gate';
+import { accountProfile } from '@/lib/account-profile';
 
 async function handler(req: AuthRequest, res: NextApiResponse) {
   res.setHeader('Cache-Control', 'no-store');
@@ -28,36 +28,8 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    const role = user.role;
-
-    // Determine learning level
-    // CRITICAL: For students, use tradingLevel from onboarding if learningLevel is not set
-    let learningLevel = user.learningLevel;
-    if (role === 'student') {
-      // Use learningLevel if set, otherwise fall back to tradingLevel from onboarding
-      learningLevel = user.learningLevel || 
-                     (user.studentDetails?.tradingLevel as 'beginner' | 'intermediate' | 'advanced') || 
-                     'beginner';
-    } else if (role !== 'student') {
-      // Instructors, admins, and super admins have access to all levels
-      learningLevel = 'advanced';
-    }
-
-    res.json({
-      id: user._id.toString(),
-      email: user.email,
-      name: user.name,
-      role,
-      status: user.status || 'approved', // Include status field
-      points: user.points || 0, // Include points for gamification
-      studentDetails: user.studentDetails || null, // Include student onboarding data
-      onboardingCompleted: user.onboardingCompleted || false, // Include onboarding completion status
-      // Required onboarding (lib/onboarding-gate.js): set at signup for new students only.
-      onboardingRequired: role === 'student' && user.onboardingRequired === true,
-      onboardingPending: onboardingPending(user),
-      profilePhoto: user.profilePhoto || null, // Include profile photo
-      learningLevel, // Include learning level for access control
-    });
+    // Students: learningLevel, else onboarding tradingLevel, else beginner; staff see every level.
+    res.json(accountProfile(user));
   } catch (error: any) {
     console.error('Get user error:');
     res.status(500).json(unexpectedBody('api', error));

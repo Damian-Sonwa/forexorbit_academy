@@ -3,7 +3,7 @@
  * Course, lesson, and quiz management
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Header from '@/components/Header';
@@ -19,6 +19,7 @@ import { FEATURES } from '@/lib/config/features';
 import { isAbortedRequest } from '@/lib/request-status';
 import { apiClient } from '@/lib/api-client';
 import { useCourses } from '@/hooks/useCourses';
+import { CourseCardSkeleton } from '@/components/loading';
 import { formatDistanceToNow } from 'date-fns';
 import dynamic from 'next/dynamic';
 
@@ -85,11 +86,12 @@ interface ApiResponse {
 export default function AdminPanel() {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const router = useRouter();
-  const { courses, refetch } = useCourses();
+  const { courses, loading: coursesLoading, refetch } = useCourses();
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [users, setUsers] = useState<User[]>([]);
   // Phase 12: the course being reassigned (audited handover dialog) and the last result message.
   const [reassigning, setReassigning] = useState<{ id: string; title: string } | null>(null);
+  const [usersLoaded, setUsersLoaded] = useState(false);
   const [reassignNotice, setReassignNotice] = useState<string | null>(null);
   const [instructors, setInstructors] = useState<User[]>([]);
   const [pendingUsers, setPendingUsers] = useState<User[]>([]);
@@ -180,22 +182,36 @@ export default function AdminPanel() {
 
   // Consultation requests state for admin
   const [consultationRequests, setConsultationRequests] = useState<any[]>([]);
-  const [consultationSessions, setConsultationSessions] = useState<any[]>([]);
   const [loadingConsultations, setLoadingConsultations] = useState(false);
 
+  // What the page needs at once: for the Super Admin, the pending approvals banner.
   useEffect(() => {
     if (user?.role === 'admin' || user?.role === 'superadmin') {
-      loadAnalytics();
-      loadUsers();
-      loadInstructors();
-      loadNews();
-      loadUpcomingClasses();
       // Approvals are reserved for the Super Admin; ordinary admins neither see nor decide them.
       if (user.role === 'superadmin') loadPendingUsers();
-      loadConsultationRequests();
-      loadConsultationSessions();
     }
-  }, [user]);
+  }, [user?.id, user?.role]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Everything else belongs to one tab (or the news dialog) and loads the first time it is opened.
+  // All of it used to load with the page, including platform analytics (the slowest admin query)
+  // for a tab most visits never open. Actions on a tab still reload its data as before.
+  const openedTabs = useRef(new Set<string>());
+  useEffect(() => {
+    if (user?.role !== 'admin' && user?.role !== 'superadmin') return;
+    const first = (key: string, load: () => void) => {
+      if (openedTabs.current.has(key)) return;
+      openedTabs.current.add(key);
+      load();
+    };
+    // The full user list (every account) is needed by the Users tab, the new-course form's
+    // instructor picker and the reassign dialog only.
+    if (activeTab === 'users' || showCourseForm || reassigning) first('users', loadUsers);
+    if (activeTab === 'analytics') first('analytics', loadAnalytics);
+    if (activeTab === 'instructors') first('instructors', loadInstructors);
+    if (activeTab === 'classes') first('classes', loadUpcomingClasses);
+    if (activeTab === 'consultations') first('consultations', loadConsultationRequests);
+    if (showNewsModal) first('news', loadNews);
+  }, [user?.role, activeTab, showNewsModal, showCourseForm, Boolean(reassigning)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load all consultation requests for admin
   const loadConsultationRequests = async () => {
@@ -211,17 +227,6 @@ export default function AdminPanel() {
     }
   };
 
-  // Load all active consultation sessions for admin monitoring
-  const loadConsultationSessions = async () => {
-    try {
-      // Get all sessions by fetching from API (admin can see all)
-      const data = await apiClient.get<any[]>('/consultations/sessions');
-      setConsultationSessions(data || []);
-    } catch (error) {
-      console.error('Failed to load consultation sessions');
-      setConsultationSessions([]);
-    }
-  };
 
   // Handle accept/cancel consultation request (admin can manage any request)
   const handleConsultationAction = async (requestId: string, action: 'accept' | 'cancel') => {
@@ -296,6 +301,8 @@ export default function AdminPanel() {
       console.error('Failed to load users');
       // Set empty array on error to prevent undefined issues
       setUsers([]);
+    } finally {
+      setUsersLoaded(true);
     }
   };
 
@@ -918,10 +925,14 @@ export default function AdminPanel() {
                 onDone={(message) => { setReassigning(null); setReassignNotice(message); void refetch(); }}
               />
             )}
+            {/* Card-shaped placeholders while the list loads: on phones the empty grid let the footer
+                into view, and the arriving cards pushed it away (layout shift 0.55 on admin pages). */}
+            {coursesLoading && courses.length === 0 && <CourseCardSkeleton count={3} />}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {courses.map((course) => (
+              {courses.map((course, index) => (
                 <div key={course._id || course.id} className="card flex flex-col overflow-hidden rounded-2xl transition-shadow hover:shadow-raised">
-                  <CourseCover course={course} aspect="aspect-[16/7]" />
+                  {/* The first covers are on screen at once (the page's largest paint): not lazy. */}
+                  <CourseCover course={course} aspect="aspect-[16/7]" priority={index < 2} />
                   <div className="flex flex-1 flex-col p-5">
                   <h3 className="mb-1.5 font-display text-lg font-semibold text-ink">{course.title}</h3>
                   <p className="mb-4 line-clamp-2 flex-1 text-sm text-ink-muted">{previewText(course.description)}</p>
@@ -1158,8 +1169,8 @@ export default function AdminPanel() {
                   <tbody className="">
                     {users.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-6 py-8 text-center text-ink-muted">
-                          No users found
+                        <td colSpan={5} className="px-6 py-8 text-center text-ink-muted" role="status">
+                          {usersLoaded ? 'No users found' : 'Loading users…'}
                         </td>
                       </tr>
                     ) : (

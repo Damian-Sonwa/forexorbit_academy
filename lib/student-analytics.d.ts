@@ -192,7 +192,7 @@ export type ActivityPage = { events: ActivityEvent[]; page: number; limit: numbe
 export const ACTIVITY_WINDOW: number;
 export const RANGES: Readonly<Record<Range, number | null>>;
 export function parseRange(value: unknown): Range;
-export function studentDashboard(db: Db, input: { userId: string; name?: string | null; now?: Date; env?: Record<string, string | undefined>; range?: Range }): Promise<StudentDashboard>;
+export function studentDashboard(db: Db, input: { userId: string; name?: string | null | Promise<string | null>; now?: Date; env?: Record<string, string | undefined>; range?: Range }): Promise<StudentDashboard>;
 export function studentLearningSeries(db: Db, input: { userId: string; range?: Range; now?: Date }): Promise<LearningSeries>;
 export function studentActivity(db: Db, input: { userId: string; page?: number; limit?: number; now?: Date }): Promise<ActivityPage>;
 export function studentTrading(db: Db, input: { userId: string; now?: Date; env?: Record<string, string | undefined> }): Promise<TradingSection & { accounts: number; firstClosedAt: string | null }>;

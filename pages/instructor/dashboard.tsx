@@ -158,15 +158,21 @@ export default function InstructorDashboard() {
   // Consultation removed from dashboard - now only in sidebar page
   // Consultation state and functions removed to avoid duplication
 
+  // The course list comes from useCourses; copying it needs no request.
+  useEffect(() => {
+    if (user?.role === 'instructor') loadAllCourses();
+  }, [user?.role, courses]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Network loads run once per signed-in instructor. They used to depend on `courses` too, so the
+  // arrival of the course list fetched analytics, news, classes and submissions a second time.
   useEffect(() => {
     if (user?.role === 'instructor') {
-      loadAllCourses();
       loadAnalytics();
       loadNews();
       loadUpcomingClasses();
       loadDemoSubmissions();
     }
-  }, [user, courses]);
+  }, [user?.id, user?.role]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Consultation functions removed - now only in sidebar page (/consultations/expert)
 

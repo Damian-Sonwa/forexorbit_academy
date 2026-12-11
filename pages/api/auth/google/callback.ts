@@ -16,7 +16,7 @@ import { getDb } from '@/lib/mongodb';
 import { appendSetCookie, authenticateRequest, endCurrentSession, startSession } from '@/lib/session-auth';
 import { checkCallbackState, clearedStateCookie, exchangeCode, identityId, readStateCookie, resolveGoogleAccount, verifyIdToken } from '@/lib/google-oauth';
 import type { GoogleMode, GoogleUser } from '@/lib/google-oauth';
-import { safeNextPath } from '@/lib/login-redirect';
+import { roleHome, safeNextPath } from '@/lib/login-redirect';
 import { mustFinishOnboarding, onboardingHref } from '@/lib/onboarding-route';
 import { notifySuperAdminOfPendingAccount } from '@/lib/pending-account-notice';
 import { createAuthLimiter } from '@/lib/auth-rate-limit';
@@ -41,7 +41,7 @@ function redirect(res: NextApiResponse, location: string, outcome: string) {
 
 function destinationFor(user: GoogleUser, next: string | null) {
   const safe = safeNextPath(next);
-  return mustFinishOnboarding({ role: user.role, onboardingRequired: user.onboardingRequired, onboardingCompleted: user.onboardingCompleted }) ? onboardingHref(safe) : safe ?? '/dashboard';
+  return mustFinishOnboarding({ role: user.role, onboardingRequired: user.onboardingRequired, onboardingCompleted: user.onboardingCompleted }) ? onboardingHref(safe) : safe ?? roleHome(user.role);
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {

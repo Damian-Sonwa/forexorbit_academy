@@ -384,7 +384,8 @@ async function linkFor(x, key, sub) {
 }
 
 test('login: linked accounts sign in with their own role; roles, status and passwords never change', route(async (x) => {
-  const expectations = { student: '/dashboard', instructor: '/dashboard', admin: '/dashboard', superadmin: '/dashboard' };
+  // Each role lands on its own dashboard directly (lib/login-redirect.ts roleHome; deep performance audit).
+  const expectations = { student: '/dashboard', instructor: '/instructor/dashboard', admin: '/admin', superadmin: '/admin' };
   for (const key of Object.keys(expectations)) {
     const u = await linkFor(x, key, `g-${key}`);
     const before = { role: u.role, status: u.status, password: u.password };

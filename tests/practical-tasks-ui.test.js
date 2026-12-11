@@ -54,7 +54,8 @@ test('the student workspace uses the task APIs, freezes nothing on the client, a
   assert.match(dash, /<StudentPracticalTasks \/>/);
   assert.match(dash, /initialInstrument=\{deskInstrument\}/);
   assert.match(dash, /Prices are simulated, not live/);
-  assert.match(read('pages/dashboard.tsx'), /<PracticalTasksCard \/>/);
+  // earlyFor: the dashboard starts the card's request alongside its own (lib/early-requests.ts).
+  assert.match(read('pages/dashboard.tsx'), /<PracticalTasksCard( earlyFor=\{user\.id\})? \/>/);
   assert.match(read('components/TradingInterface.tsx'), /initialInstrument/);
 });
 

@@ -82,6 +82,15 @@ export function middleware(request: NextRequest) {
   return res;
 }
 
+/**
+ * Runs for the API and for the pages of switched-off features only (lib/feature-access.js; today
+ * certificates). It used to run for every page. While middleware matches a page, the browser must
+ * fetch /_next/data/<build>/<page>.json before every client-side navigation to it, and prefetches
+ * one for every visible link: about 25 extra requests per dashboard and a full round trip before
+ * each in-app navigation. Pages get their no-store Cache-Control from next.config.js instead.
+ * When a feature flag is switched off, add its page paths here (tests/performance-deep.test.js
+ * checks that every disabled feature's paths are covered).
+ */
 export const config = {
-  matcher: ['/((?!_next/static|_next/image).*)'],
+  matcher: ['/api/:path*', '/certificates', '/certificates/:path*'],
 };

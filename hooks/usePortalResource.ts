@@ -6,8 +6,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiClient, isUnauthorizedError } from '@/lib/api-client';
+import { takeEarly } from '@/lib/early-requests';
 
-export function usePortalResource<T>(url: string | null) {
+/**
+ * `earlyFor`: the signed-in user's id when the page may already have started this request
+ * (lib/early-requests.ts); the first load then uses that request instead of starting another.
+ */
+export function usePortalResource<T>(url: string | null, { earlyFor = null }: { earlyFor?: string | null } = {}) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(Boolean(url));
@@ -18,7 +23,7 @@ export function usePortalResource<T>(url: string | null) {
     const id = ++latest.current;
     setLoading(true);
     try {
-      const next = await apiClient.get<T>(url);
+      const next = await (takeEarly<T>(url, earlyFor) ?? apiClient.get<T>(url));
       if (id !== latest.current) return;
       setData(next);
       setError(null);
@@ -29,7 +34,7 @@ export function usePortalResource<T>(url: string | null) {
     } finally {
       if (id === latest.current) setLoading(false);
     }
-  }, [url]);
+  }, [url, earlyFor]);
 
   useEffect(() => { void load(); }, [load]);
 

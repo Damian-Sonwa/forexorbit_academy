@@ -5,8 +5,10 @@
 
 import Image from 'next/image';
 
-const LOGO_WIDTH = 996;
-const LOGO_HEIGHT = 218;
+// The wordmark is shown at most 40 px tall (h-10). Declaring that size (same 996:218 ratio) makes
+// next/image offer 256 and 384 px files instead of 1080 and 2048 px ones for a ~180 px logo.
+const LOGO_WIDTH = 183;
+const LOGO_HEIGHT = 40;
 
 type Variant = 'auto' | 'dark' | 'light';
 

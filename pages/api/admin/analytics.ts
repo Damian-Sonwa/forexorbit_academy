@@ -21,75 +21,63 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
     const progress = db.collection('progress');
     const messages = db.collection('messages');
 
-    // Get statistics
-    const [
-      totalUsers,
-      totalCourses,
-      totalEnrollments,
-      recentMessages,
-    ] = await Promise.all([
-      users.countDocuments(),
-      courses.countDocuments(),
-      progress.countDocuments(activeEnrollmentFilter()),
-      messages.countDocuments({ createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } }),
-    ]);
-
-    // Get active users (users with progress in last 7 days)
+    // Every figure below is independent, so they are read concurrently. They used to be awaited
+    // one by one: about 20 database round trips in a row (3.7 s with the database ~150 ms away).
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const activeUsers = await progress.distinct('userId', {
-      updatedAt: { $gte: sevenDaysAgo },
-      ...activeEnrollmentFilter(),
-    });
-
-    // Get users by role
-    const usersByRole = {
-      student: await users.countDocuments({ role: 'student' }),
-      instructor: await users.countDocuments({ role: 'instructor' }),
-      admin: await users.countDocuments({ role: 'admin' }),
-    };
-
-    // Get courses by difficulty
-    const coursesByDifficulty = {
-      beginner: await courses.countDocuments({ difficulty: 'beginner' }),
-      intermediate: await courses.countDocuments({ difficulty: 'intermediate' }),
-      advanced: await courses.countDocuments({ difficulty: 'advanced' }),
-    };
-
-    // Get enrollment trends (last 7 days)
-    const enrollmentTrends = [];
     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    for (let i = 6; i >= 0; i--) {
+    const trendDays = [6, 5, 4, 3, 2, 1, 0].map((i) => {
       const date = new Date();
       date.setDate(date.getDate() - i);
       date.setHours(0, 0, 0, 0);
       const nextDate = new Date(date);
       nextDate.setDate(nextDate.getDate() + 1);
-      
-      const count = await progress.countDocuments({
-        createdAt: { $gte: date, $lt: nextDate },
-      });
-      
-      enrollmentTrends.push({
-        day: days[date.getDay()],
-        enrollments: count,
-      });
-    }
+      return { date, nextDate };
+    });
+    const [
+      totalUsers,
+      totalCourses,
+      totalEnrollments,
+      recentMessages,
+      // Active users: users with progress in the last 7 days.
+      activeUsers,
+      students,
+      instructors,
+      admins,
+      beginner,
+      intermediate,
+      advanced,
+      trendCounts,
+      // Phase 13: five courses, titles only (it read every full course document before).
+      allCoursesList,
+    ] = await Promise.all([
+      users.countDocuments(),
+      courses.countDocuments(),
+      progress.countDocuments(activeEnrollmentFilter()),
+      messages.countDocuments({ createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } }),
+      progress.distinct('userId', { updatedAt: { $gte: sevenDaysAgo }, ...activeEnrollmentFilter() }),
+      users.countDocuments({ role: 'student' }),
+      users.countDocuments({ role: 'instructor' }),
+      users.countDocuments({ role: 'admin' }),
+      courses.countDocuments({ difficulty: 'beginner' }),
+      courses.countDocuments({ difficulty: 'intermediate' }),
+      courses.countDocuments({ difficulty: 'advanced' }),
+      Promise.all(trendDays.map(({ date, nextDate }) => progress.countDocuments({ createdAt: { $gte: date, $lt: nextDate } }))),
+      courses.find({}, { projection: { title: 1 } }).limit(5).toArray(),
+    ]);
 
-    // Get course completion rates
-    // Phase 13: five courses, titles only (it read every full course document before).
-    const allCoursesList = await courses.find({}, { projection: { title: 1 } }).limit(5).toArray();
+    const usersByRole = { student: students, instructor: instructors, admin: admins };
+    const coursesByDifficulty = { beginner, intermediate, advanced };
+    // Enrollment trends (last 7 days, oldest first).
+    const enrollmentTrends = trendDays.map(({ date }, i) => ({ day: days[date.getDay()], enrollments: trendCounts[i] }));
+
+    // Course completion rates
     const courseCompletion = await Promise.all(
       allCoursesList.map(async (course) => {
         const courseId = course._id.toString();
-        const enrolled = await progress.countDocuments({
-          courseId,
-          ...activeEnrollmentFilter(),
-        });
-        const completed = await progress.countDocuments({
-          courseId,
-          progress: { $gte: 100 },
-          ...activeEnrollmentFilter(),
-        });
+        const [enrolled, completed] = await Promise.all([
+          progress.countDocuments({ courseId, ...activeEnrollmentFilter() }),
+          progress.countDocuments({ courseId, progress: { $gte: 100 }, ...activeEnrollmentFilter() }),
+        ]);
         return {
           course: String(course.title || 'Course').length > 15 ? String(course.title || 'Course').substring(0, 15) + '...' : String(course.title || 'Course'),
           enrolled,

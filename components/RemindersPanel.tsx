@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { apiClient } from '@/lib/api-client';
+import { takeEarly } from '@/lib/early-requests';
 import { useSocket } from '@/hooks/useSocket';
 import { BookOpen, Clock, FileText, MessageSquare } from 'lucide-react';
 
@@ -19,7 +20,8 @@ interface Reminder {
   createdAt: Date | string;
 }
 
-export default function RemindersPanel({ hideWhenEmpty = false }: { hideWhenEmpty?: boolean }) {
+/** `earlyFor`: the user's id when the page already started the first request (lib/early-requests.ts). */
+export default function RemindersPanel({ hideWhenEmpty = false, earlyFor = null }: { hideWhenEmpty?: boolean; earlyFor?: string | null }) {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [loading, setLoading] = useState(true);
   const { socket, connected } = useSocket();
@@ -45,7 +47,8 @@ export default function RemindersPanel({ hideWhenEmpty = false }: { hideWhenEmpt
   const fetchReminders = async () => {
     try {
       setLoading(true);
-      const response = await apiClient.get<{ reminders: Reminder[] }>('/reminders?upcoming=true');
+      const url = '/reminders?upcoming=true';
+      const response = await (takeEarly<{ reminders: Reminder[] }>(url, earlyFor) ?? apiClient.get<{ reminders: Reminder[] }>(url));
       setReminders(response.reminders || []);
     } catch (error) {
       console.error('Failed to fetch reminders:');

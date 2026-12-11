@@ -10,8 +10,9 @@ import { usePortalResource } from '@/hooks/usePortalResource';
 import { Deadline } from './Common';
 import type { StudentTaskList } from '@/lib/practical-tasks';
 
-export default function PracticalTasksCard() {
-  const { data } = usePortalResource<StudentTaskList>('/practical-tasks?group=todo');
+/** `earlyFor`: the student's id when the dashboard already started this request (lib/early-requests.ts). */
+export default function PracticalTasksCard({ earlyFor = null }: { earlyFor?: string | null } = {}) {
+  const { data } = usePortalResource<StudentTaskList>('/practical-tasks?group=todo', { earlyFor });
   if (!data) return null;
   const total = Object.values(data.counts).reduce((s, n) => s + n, 0);
   if (!total) return null;

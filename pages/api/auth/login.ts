@@ -13,6 +13,7 @@ import { decideAccountAccess } from '@/lib/account-access';
 import { unexpectedBody } from '@/lib/public-error';
 import { LOGIN_RULES, createAuthLimiter, sendRefusal } from '@/lib/auth-rate-limit';
 import { clientAddress } from '@/lib/client-ip';
+import { accountProfile } from '@/lib/account-profile';
 
 const loginLimiter = createAuthLimiter(LOGIN_RULES);
 
@@ -63,7 +64,8 @@ export default async function handler(
 
     const db = await getDb();
     const users = db.collection('users');
-    const user = await users.findOne({ email: emailNorm });
+    // Everything except stored photo data, which sign-in never uses (it can be large).
+    const user = await users.findOne({ email: emailNorm }, { projection: { profilePhotoData: 0 } });
     const hasPassword = Boolean(user && typeof user.password === 'string' && user.password);
     // Always one bcrypt comparison, so the response time does not reveal whether the account exists.
     const isValid = await bcrypt.compare(password, hasPassword ? user!.password : unknownAccountHash());
@@ -102,11 +104,12 @@ export default async function handler(
     await startSession(res, db, { userId: decision.user.userId, sessionGeneration: user.sessionGeneration });
 
     res.setHeader('Cache-Control', 'no-store');
+    // The same profile GET /api/auth/me returns, so the browser can route without asking again.
     res.status(200).json({
       user: {
+        ...accountProfile(user),
         id: decision.user.userId,
         email: decision.user.email,
-        name: user.name,
         role: decision.user.role,
         status: decision.user.status,
       },

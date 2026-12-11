@@ -12,6 +12,7 @@
 import { useState, useEffect, useCallback, useRef, createContext, useContext, ReactNode } from 'react';
 import { apiClient, isUnauthorizedError } from '@/lib/api-client';
 import { sessionChangeSettled } from '@/lib/session-change';
+import { clearEarly } from '@/lib/early-requests';
 
 interface User {
   id: string;
@@ -163,6 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     setUser(null);
+    clearEarly();
     try {
       await apiClient.post('/auth/logout');
     } catch {
@@ -226,9 +228,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: normalizedEmail,
         password,
       });
-      // Fetch full user data including onboarding status
-      const userData = await apiClient.get<User>('/auth/me');
-      const signedIn = { ...response.user, ...userData };
+      // The sign-in answer carries the full /auth/me profile (lib/account-profile.ts), so no second
+      // round trip; an answer without it (an older server) is completed from /auth/me as before.
+      const complete = typeof (response.user as { onboardingPending?: unknown } | undefined)?.onboardingPending === 'boolean';
+      const signedIn: User = complete ? response.user : { ...response.user, ...(await apiClient.get<User>('/auth/me')) };
       setUser(signedIn);
       lastProfileReadAt.current = Date.now();
       announce('signed-in');

@@ -30,6 +30,7 @@ import RemindersPanel from '@/components/RemindersPanel';
 import { useAuth } from '@/hooks/useAuth';
 import { useStudentDashboard } from '@/hooks/useStudentDashboard';
 import { apiClient } from '@/lib/api-client';
+import { startEarly } from '@/lib/early-requests';
 import {
   ActivityList,
   AssessmentSummary,
@@ -121,6 +122,14 @@ export default function Dashboard() {
       }
     }
   }, [isAuthenticated, authLoading, user, router]);
+
+  // The overview's tasks card and reminders render only once the dashboard data is in, so their
+  // requests started a full round trip late. Start them now, alongside the dashboard's own load.
+  useEffect(() => {
+    if (!isStudent || tab !== 'overview') return;
+    startEarly('/practical-tasks?group=todo', user?.id);
+    startEarly('/reminders?upcoming=true', user?.id);
+  }, [isStudent, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!isStudent) return;
@@ -251,7 +260,7 @@ export default function Dashboard() {
             </div>
 
             <aside className="space-y-4" aria-label="Practice, market and reminders">
-              <PracticalTasksCard />
+              <PracticalTasksCard earlyFor={user.id} />
               <PracticeSnapshot trading={t} onOpen={() => openTab('practice')} />
               <MarketNow />
               <Disclosure title={extras ? 'Reminders and consultations' : 'Reminders'} hint={extras ? `${consultations.length} upcoming` : undefined} testId="reminders-disclosure">
@@ -268,7 +277,7 @@ export default function Dashboard() {
                     ))}
                   </ul>
                 )}
-                <RemindersPanel />
+                <RemindersPanel earlyFor={user.id} />
               </Disclosure>
             </aside>
           </div>

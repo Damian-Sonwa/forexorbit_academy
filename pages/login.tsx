@@ -11,7 +11,7 @@ import { AuthFrame, authButtonClass, authFieldClass, authLabelClass } from '@/co
 import { PasswordField } from '@/components/auth/PasswordField';
 import { ButtonLoadingState } from '@/components/loading';
 import { useAuth } from '@/hooks/useAuth';
-import { safeNextPath, signupHref } from '@/lib/login-redirect';
+import { roleHome, safeNextPath, signupHref } from '@/lib/login-redirect';
 import { mustFinishOnboarding, onboardingHref } from '@/lib/onboarding-route';
 import GoogleButton, { AuthDivider, useGoogleEnabled } from '@/components/auth/GoogleButton';
 import { googleOutcome, GoogleOutcomeClass } from '@/lib/google-outcome';
@@ -68,7 +68,7 @@ export default function Login() {
       const signedIn = await login(normalizedEmail, password);
 
       // A new student who has not finished setup resumes it; where they were going waits.
-      router.push(mustFinishOnboarding(signedIn) ? onboardingHref(nextPath) : nextPath ?? '/dashboard');
+      router.push(mustFinishOnboarding(signedIn) ? onboardingHref(nextPath) : nextPath ?? roleHome(signedIn.role));
     } catch (err: any) {
       setNeedsVerification(err?.code === 'email_verification_required');
       // Map errors safely without exposing backend details
