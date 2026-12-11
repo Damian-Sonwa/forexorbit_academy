@@ -17,6 +17,7 @@ export type CoursePreviewBody = {
   outline: Array<{ title: string; lessons: Array<{ title: string; preview: boolean }> }>;
   lesson: { id: string; title: string; tagline: string; titleSize: 'standard' | 'large' | 'display'; moduleTitle: string; position: number; total: number };
   preview: { blocks: Block[]; legacyHtml: string; previewWords: number; totalWords: number; upcoming: string[] };
+  support: { videos: number; images: number; practice: boolean; quiz: boolean; nextLesson: string | null };
 };
 
 export function blockWords(block: Block): number;

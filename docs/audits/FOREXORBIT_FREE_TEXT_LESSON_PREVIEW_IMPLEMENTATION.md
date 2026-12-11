@@ -6,6 +6,23 @@ Date: 2026-12-11. Worktree `forexorbit_academy-perf` (on top of `origin/master` 
 
 Each published course gets a public page at **`/courses/<id>/preview`** that shows the opening of one real lesson, cut from the stored lesson on the server, followed by an honest sign-up section that returns the new student to the course. The page needs no account. Nothing beyond the preview leaves the server. The preview is recomputed from the lesson on every request, so instructor edits flow through. A course without suitable written content gets no preview and is flagged for review; nothing is invented.
 
+## Update (2026-12-11): the preview is the lesson overview
+
+At the owner's request:
+- **Boundary:** the preview now ends after the lesson's **"What you will learn"** list (also matched: "In this lesson", "Learning objectives", "Overview"). Without such a heading, the opening before the first level-2 section is shown. A lesson with neither is flagged for review.
+- **The 21 real lessons:** all 21 now preview exactly three blocks (the opening line, the heading and the list), 43–129 words, ending after "What you will learn". Every Part, Summary, Practice and Final quiz is listed as still to come, titles only. The earlier 30–42% table below is superseded.
+- **The continuation card**, organised as a teacher plans a lesson:
+  - **Step 1 · Learn it:** the lesson's parts in order, about N minutes of reading.
+  - **Step 2 · See it explained:**
+    - clear explanations with worked examples;
+    - chart illustrations (only if the lesson has images);
+    - "Selected video walkthroughs that show the ideas in action" (only if the course has video blocks; worded so they are not claimed as the academy's own);
+    - practice questions with answers, and a short quiz (only if the lesson has those sections).
+  - **Step 3 · Put it to work:** the practice desk with virtual funds, an instructor review of practice trades, and the next lesson's title.
+  - **The sign-up.**
+- **What the server sends:** `support` holds counts and titles only: videos in the course, images in the lesson, practice and quiz flags, and the next lesson's title.
+- **Header:** the percentage bar is replaced by "Free: the lesson overview".
+
 ## 1. Existing lesson architecture
 
 | Part | Where | Notes |

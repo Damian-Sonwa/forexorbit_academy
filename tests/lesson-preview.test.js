@@ -57,26 +57,33 @@ function realisticLesson(extra = {}) {
   };
 }
 
-test('the preview is the lesson\'s own opening: whole sections, about a third, never the summary, practice or quiz', () => {
+test('the preview is the lesson\'s overview: it ends after "What you will learn"; every part after it is listed, not shown', () => {
   const lesson = realisticLesson();
   const r = P.buildLessonPreview(lesson);
   assert.equal(r.ok, true);
-  const ids = r.blocks.map((b) => b.id);
-  const source = lesson.blocks.map((b) => b.id);
-  assert.deepEqual(ids, source.filter((id) => id !== 'b09').slice(0, ids.length), 'a prefix of the lesson, in order (video left out)');
+  assert.deepEqual(r.blocks.map((b) => b.id), ['b01', 'b02', 'b03'], 'the opening line, the heading and its list');
   for (const b of r.blocks) assert.deepEqual(b, lesson.blocks.find((x) => x.id === b.id), `${b.id} unchanged`);
-  assert.ok(r.previewWords / r.totalWords <= P.MAX_SHARE, 'never more than 45%');
-  assert.ok(r.previewWords / r.totalWords >= 0.25, 'a meaningful part');
-  assert.equal(r.endsAfter, 'Part 2: The size of the market', 'ends at the end of a section');
+  assert.equal(r.endsAfter, 'What you will learn');
   const json = JSON.stringify(r.blocks);
-  for (const secret of ['PART3SECRET', 'PART4SECRET', 'SUMMARYSECRET', 'PRACTICESECRET']) assert.ok(!json.includes(secret), secret);
-  assert.ok(!r.blocks.some((b) => ['video', 'file', 'link'].includes(b.type)), 'text only');
-  assert.deepEqual(r.upcoming, ['Part 3: How the market works', 'Part 4: Participants', 'Summary', 'Practice', 'Final quiz']);
+  for (const secret of ['OPENINGPART1', 'PART2TEXT', 'PART3SECRET', 'PART4SECRET', 'SUMMARYSECRET', 'PRACTICESECRET']) assert.ok(!json.includes(secret), secret);
+  assert.ok(r.previewWords / r.totalWords <= P.MAX_SHARE);
+  assert.deepEqual(r.upcoming, ['Part 1: What Forex means', 'Part 2: The size of the market', 'Part 3: How the market works', 'Part 4: Participants', 'Summary', 'Practice', 'Final quiz']);
+  // Other wordings of the overview heading work too.
+  const alt = realisticLesson();
+  alt.blocks[1] = heading('b02', 'In this lesson', 3);
+  assert.equal(P.buildLessonPreview(alt).endsAfter, 'In this lesson');
 });
 
-test('a long first section is cut at the end of a paragraph or list item, formatting kept, never on a dangling colon', () => {
+test('without an overview heading the opening before the first section is shown; never more than 45%, cut at a line', () => {
+  const noOverview = realisticLesson();
+  noOverview.blocks = noOverview.blocks.filter((b) => b.id !== 'b02');
+  const r0 = P.buildLessonPreview(noOverview);
+  assert.equal(r0.ok, true);
+  assert.deepEqual(r0.blocks.map((b) => b.id), ['b01', 'b03']);
+  const startsWithPart = { _id: 'p', contentFormat: 'blocks', blocks: [heading('h1', 'Part 1: Everything'), text('t1', [para('ONLY', 600)])] };
+  assert.equal(P.buildLessonPreview(startsWithPart).code, 'no_overview', 'nothing invented when there is no opening');
   const long = { _id: 'x', contentFormat: 'blocks', blocks: [
-    heading('h1', 'Part 1: Everything'),
+    heading('h0', 'What you will learn', 3),
     text('t1', [para('ONE', 150), para('TWO', 150), 'Here is the table you need:', para('THREE', 300), { text: para('FOUR', 200), attributes: { list: 'bullet' } }]),
   ] };
   const r = P.buildLessonPreview(long);
@@ -143,8 +150,11 @@ test('server: visitors get a published course\'s preview only; drafts and unknow
   assert.equal(r.status, 200);
   const json = JSON.stringify(r.body);
   for (const secret of ['PART3SECRET', 'PART4SECRET', 'SUMMARYSECRET', 'PRACTICESECRET', 'OTHERLESSONSECRET', 'LESSONDESCRIPTIONSECRET']) assert.ok(!json.includes(secret), `${secret} is not in the public response`);
-  assert.ok(json.includes('OPENINGPART1'));
-  assert.deepEqual(Object.keys(r.body).sort(), ['course', 'lesson', 'outline', 'preview']);
+  assert.ok(json.includes('What Forex is'), 'the overview is there');
+  assert.ok(!json.includes('OPENINGPART1'), 'the lesson body after the overview is not');
+  assert.deepEqual(Object.keys(r.body).sort(), ['course', 'lesson', 'outline', 'preview', 'support']);
+  // What the full lesson offers: counts and titles only.
+  assert.deepEqual(r.body.support, { videos: 1, images: 0, practice: true, quiz: true, nextLesson: 'Currency pairs' });
   assert.deepEqual(r.body.outline[0].lessons.map((l) => l.title), ['Introduction to Forex', 'Currency pairs'], 'titles only');
   assert.equal(r.body.lesson.position, 1);
   const draft = await seeded('draft');
@@ -242,8 +252,9 @@ test('rendering: label, lesson, the opening, what follows and the sign-up, at de
   const html = renderToStaticMarkup(React.createElement(mod.exports.default, { data: body, description: 'd', canonical: 'https://x.test/c' }));
   assert.match(html, /data-testid="free-preview-label"[^>]*>Free preview</);
   assert.match(html, /<h1>Introduction to Forex<\/h1>/);
-  assert.match(html, /OPENINGPART1/);
+  assert.match(html, /What Forex is/);
   assert.ok(!html.includes('PART3SECRET'));
+  assert.ok(!html.includes('OPENINGPART1'));
   assert.match(html, /The lesson continues/);
   assert.match(html, /Part 3: How the market works/);
   assert.match(html, /href="\/signup\?next=%2Fcourses%2F[a-f0-9]{24}&amp;role=student"[^>]*data-testid="preview-signup"/);
@@ -253,11 +264,21 @@ test('rendering: label, lesson, the opening, what follows and the sign-up, at de
   // Desktop: reading column and a sticky course card; phones: the outline folds away and a
   // sign-up bar sticks to the bottom while reading.
   assert.match(html, /lg:grid lg:grid-cols-\[minmax\(0,1fr\)_20rem\]/);
-  assert.match(html, /data-testid="preview-share"[\s\S]*?Free: the first \d+% of this lesson/, 'the share of the lesson that is free');
+  assert.match(html, /data-testid="preview-share"[\s\S]*?Free: the lesson overview\./);
   assert.match(html, /<details[^>]*data-testid="preview-outline-mobile"/);
   assert.match(html, /data-testid="preview-sticky-cta"/);
-  assert.match(html, /About [\d,]+ more words/);
+  assert.match(html, /minutes of reading/);
   assert.match(html, />Recap<|>Exercises<|>Quiz</, 'closing sections are tagged');
+  // The continuation card, organised as a teacher would: learn it, see it explained, put it to work.
+  assert.match(html, /Step 1 · Learn it[\s\S]*Step 2 · See it explained[\s\S]*Step 3 · Put it to work/);
+  assert.match(html, /Selected video walkthroughs that show the ideas in action/, 'shown because the course has a video');
+  assert.match(html, /Practice questions, with answers to check yourself/);
+  assert.match(html, /A short quiz to confirm you have understood/);
+  assert.match(html, /Move on to the next lesson: Currency pairs/);
+  assert.doesNotMatch(html, /chart illustration/, 'no illustrations claimed when the lesson has none');
+  // Without videos, the video line is not shown.
+  const noVideo = { ...body, support: { ...body.support, videos: 0 } };
+  assert.doesNotMatch(renderToStaticMarkup(React.createElement(mod.exports.default, { data: noVideo, description: 'd', canonical: null })), /video walkthroughs/);
 });
 
 test('landing page: course cards lead visitors to the free lesson when the course has one', () => {

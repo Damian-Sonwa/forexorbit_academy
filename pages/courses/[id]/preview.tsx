@@ -21,7 +21,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, Clock, Layers, Lock } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, ChevronRight, ClipboardCheck, Clock, Image as ImageIcon, Layers, LineChart, ListChecks, Lock, MessageSquareText, PenLine, PlayCircle } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import LessonHeader from '@/components/course/LessonHeader';
@@ -34,7 +34,7 @@ type Props = { data: CoursePreviewBody; description: string; canonical: string |
 
 const READING_WPM = 200;
 const titleCase = (s: string) => s.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-const INCLUDED = ['The full lesson and its quiz', 'Lessons in order, each ending in a quiz', 'A practice desk with virtual funds', 'Written feedback from instructors'];
+const INCLUDED = ['The full lessons, step by step', 'Lessons in order, each ending in a quiz', 'A practice desk with virtual funds', 'Written feedback from instructors'];
 /** Tags for the closing sections of a lesson, so the reader sees what kind of material follows. */
 const tagFor = (heading: string) => (/^summary|^recap|takeaways/i.test(heading) ? 'Recap' : /^practi[cs]e|^exercise/i.test(heading) ? 'Exercises' : /quiz/i.test(heading) ? 'Quiz' : null);
 
@@ -56,7 +56,6 @@ export default function CoursePreviewPage({ data, description, canonical }: Prop
   const coursePath = `/courses/${course.id}`;
   const signup = `${signupHref(coursePath)}&role=student`;
   const minutes = Math.max(1, Math.round(preview.totalWords / READING_WPM));
-  const share = preview.totalWords ? Math.min(100, Math.max(1, Math.round((preview.previewWords / preview.totalWords) * 100))) : 0;
   const remainingWords = Math.max(0, preview.totalWords - preview.previewWords);
   const level = course.difficulty ? titleCase(course.difficulty) : '';
   const category = course.category ? titleCase(course.category) : '';
@@ -70,6 +69,21 @@ export default function CoursePreviewPage({ data, description, canonical }: Prop
   const cta = isAuthenticated
     ? { href: coursePath, label: 'Go to the course' }
     : { href: signup, label: 'Continue learning: create your free account' };
+
+  // What the full lesson offers, said only where it is true (support counts come from the server).
+  const { support } = data;
+  const howYouLearn = [
+    { Icon: PenLine, text: 'Clear, step-by-step explanations with worked examples' },
+    ...(support.images > 0 ? [{ Icon: ImageIcon, text: `${support.images} chart illustration${support.images === 1 ? '' : 's'} that make each idea easy to picture` }] : []),
+    ...(support.videos > 0 ? [{ Icon: PlayCircle, text: 'Selected video walkthroughs that show the ideas in action' }] : []),
+    ...(support.practice ? [{ Icon: ListChecks, text: 'Practice questions, with answers to check yourself' }] : []),
+    ...(support.quiz ? [{ Icon: ClipboardCheck, text: 'A short quiz to confirm you have understood' }] : []),
+  ];
+  const putToWork = [
+    { Icon: LineChart, text: 'Try it on the practice desk with virtual funds, at no risk' },
+    { Icon: MessageSquareText, text: 'Ask an instructor to review your practice trades' },
+    ...(support.nextLesson ? [{ Icon: ArrowRight, text: `Move on to the next lesson: ${support.nextLesson}` }] : []),
+  ];
 
   // Phones: the sticky sign-up bar shows once the reader is into the lesson, and hides while the
   // gate's own sign-up is visible (no two identical buttons on screen).
@@ -142,15 +156,10 @@ export default function CoursePreviewPage({ data, description, canonical }: Prop
                 <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-ink-subtle" aria-hidden />{minutes}-minute lesson</span>
                 <span className="inline-flex items-center gap-1.5"><Layers className="h-4 w-4 text-ink-subtle" aria-hidden />{lesson.total} {lesson.total === 1 ? 'lesson' : 'lessons'} in the course</span>
               </div>
-              <div className="mt-5 max-w-md" data-testid="preview-share">
-                <div className="flex items-center justify-between text-xs font-medium">
-                  <span className="text-primary-700 dark:text-primary-300">Free: the first {share}% of this lesson</span>
-                  <span className="inline-flex items-center gap-1 text-ink-subtle"><Lock className="h-3 w-3" aria-hidden />Rest with an account</span>
-                </div>
-                <div className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--fo-text)_10%,transparent)]" role="img" aria-label={`This preview covers about ${share}% of the lesson`}>
-                  <span className="h-full rounded-full bg-primary-500" style={{ width: `${share}%` }} />
-                </div>
-              </div>
+              <p className="mt-5 inline-flex max-w-full items-start gap-2 rounded-xl border border-primary-500/25 bg-primary-500/[0.06] px-3.5 py-2.5 text-sm text-ink-muted" data-testid="preview-share">
+                <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-primary-600 dark:text-primary-400" aria-hidden />
+                <span><span className="font-semibold text-ink">Free: the lesson overview.</span> See what you will learn, then continue with a free account.</span>
+              </p>
             </header>
 
             {/* The lesson's opening. */}
@@ -160,8 +169,6 @@ export default function CoursePreviewPage({ data, description, canonical }: Prop
               ) : (
                 <LessonBlocks lesson={{ _id: lesson.id }} blocks={preview.blocks} mode="student" />
               )}
-              {/* A light fade where the preview stops: the last line stays readable (it is part of the preview). */}
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-[color-mix(in_srgb,var(--fo-bg)_55%,transparent)]" />
             </div>
 
             {/* The gate: one panel with what follows and the way to continue. */}
@@ -175,9 +182,10 @@ export default function CoursePreviewPage({ data, description, canonical }: Prop
               <div className="overflow-hidden rounded-2xl border border-line bg-surface-1 shadow-[var(--fo-shadow-lift)]">
                 {preview.upcoming.length > 0 && (
                   <div className="border-b border-line px-5 py-5 sm:px-7 sm:py-6">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="text-sm font-semibold text-ink">Still to come in this lesson</p>
-                      {remainingWords > 0 && <p className="text-xs text-ink-subtle">About {remainingWords.toLocaleString('en')} more words</p>}
+                    <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-primary-700 dark:text-primary-300">Step 1 · Learn it</p>
+                    <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-2">
+                      <p className="font-display text-lg font-semibold text-ink" data-testid="preview-path-title">Your path through this lesson</p>
+                      {remainingWords > 0 && <p className="text-xs text-ink-subtle">About {Math.max(1, Math.round(remainingWords / READING_WPM))} minutes of reading</p>}
                     </div>
                     <ol className="mt-4 space-y-1" data-testid="preview-upcoming">
                       {preview.upcoming.map((h, i) => {
@@ -194,11 +202,30 @@ export default function CoursePreviewPage({ data, description, canonical }: Prop
                     </ol>
                   </div>
                 )}
+                {/* Step 2 and 3, as a teacher plans a lesson: how you learn it, then how you use it. */}
+                <div className="grid gap-6 border-b border-line px-5 py-5 sm:grid-cols-2 sm:px-7 sm:py-6" data-testid="preview-support">
+                  <div>
+                    <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-primary-700 dark:text-primary-300">Step 2 · See it explained</p>
+                    <ul className="mt-3 space-y-2.5 text-sm text-ink-muted">
+                      {howYouLearn.map(({ Icon, text }) => (
+                        <li key={text} className="flex items-start gap-2.5"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary-600 dark:text-primary-400" aria-hidden />{text}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="text-2xs font-semibold uppercase tracking-[0.16em] text-primary-700 dark:text-primary-300">Step 3 · Put it to work</p>
+                    <ul className="mt-3 space-y-2.5 text-sm text-ink-muted">
+                      {putToWork.map(({ Icon, text }) => (
+                        <li key={text} className="flex items-start gap-2.5"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-primary-600 dark:text-primary-400" aria-hidden />{text}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
                 <div className="bg-[linear-gradient(180deg,var(--fo-brand-tint),transparent_75%)] px-5 py-6 sm:px-7 sm:py-7" data-testid="preview-cta">
                   <p className="lx-kicker">Keep going</p>
                   <h2 id="continue-heading" className="mt-3 font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[1.75rem]">Continue learning</h2>
                   <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
-                    You have read the opening of this lesson. {isAuthenticated ? 'Open the course to see your access.' : 'Create a free account to continue.'} The full lesson, its quiz and the rest of <span className="font-medium text-ink">{course.title}</span> open once you are enrolled. If the course is paid, you see the price before you pay.
+                    You now know what this lesson will teach you. {isAuthenticated ? 'Open the course to see your access.' : 'Create a free account to work through it.'} The full lesson and the rest of <span className="font-medium text-ink">{course.title}</span> open once you are enrolled. If the course is paid, you see the price before you pay.
                   </p>
                   <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
                     <Link href={cta.href} className="btn btn-primary btn-lg w-full whitespace-normal rounded-full text-center sm:w-auto sm:whitespace-nowrap" data-testid="preview-signup">

@@ -17,6 +17,7 @@ import { appendSetCookie, authenticateRequest, endCurrentSession, startSession }
 import { checkCallbackState, clearedStateCookie, exchangeCode, identityId, readStateCookie, resolveGoogleAccount, verifyIdToken } from '@/lib/google-oauth';
 import type { GoogleMode, GoogleUser } from '@/lib/google-oauth';
 import { roleHome, safeNextPath } from '@/lib/login-redirect';
+import { clearedReferralCookie, referralCodeFromCookie, resolveReferrer } from '@/lib/referrals';
 import { mustFinishOnboarding, onboardingHref } from '@/lib/onboarding-route';
 import { notifySuperAdminOfPendingAccount } from '@/lib/pending-account-notice';
 import { createAuthLimiter } from '@/lib/auth-rate-limit';
@@ -78,8 +79,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const session = await authenticateRequest(req, res, db);
       sessionUserId = session.ok ? session.user.userId : null;
     }
-    const result = await resolveGoogleAccount(db, { flow, claims: verified.claims, sessionUserId });
+    // An invite code carried from an invite link (lib/referrals.js), used only if an account is created.
+    const referrerId = flow.mode === 'signup' ? await resolveReferrer(db, referralCodeFromCookie(req.headers.cookie)) : null;
+    const result = await resolveGoogleAccount(db, { flow, claims: verified.claims, sessionUserId, referrerId });
 
+    if (result.action === 'created' && referrerId) appendSetCookie(res, clearedReferralCookie());
     if (result.action === 'refused') return redirect(res, refusalPath(mode, result.code), result.code);
     if (result.action === 'linked') return redirect(res, `/profile?section=security&google=${result.already ? 'already_linked_here' : 'linked'}`, 'linked');
     if (result.action === 'created' && result.pending) {

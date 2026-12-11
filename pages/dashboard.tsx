@@ -18,6 +18,7 @@
 
 import { useEffect, useState } from 'react';
 import PracticalTasksCard from '@/components/practical/TasksCard';
+import InviteCard from '@/components/student/dashboard/InviteCard';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -261,6 +262,7 @@ export default function Dashboard() {
 
             <aside className="space-y-4" aria-label="Practice, market and reminders">
               <PracticalTasksCard earlyFor={user.id} />
+              <InviteCard />
               <PracticeSnapshot trading={t} onOpen={() => openTab('practice')} />
               <MarketNow />
               <Disclosure title={extras ? 'Reminders and consultations' : 'Reminders'} hint={extras ? `${consultations.length} upcoming` : undefined} testId="reminders-disclosure">

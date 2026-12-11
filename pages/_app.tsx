@@ -12,17 +12,23 @@ import OnboardingGate from '@/components/OnboardingGate';
 import { SocketProvider } from '@/hooks/useSocket';
 import { ThemeProvider } from '@/hooks/useTheme';
 import { surfaceFor } from '@/lib/design-surface';
+import { captureReferralFromUrl } from '@/lib/referral-capture';
 import '@/styles/globals.css';
 import '@/styles/studio.css';
 import '@/styles/landing.css';
 
 export default function App({ Component, pageProps }: AppProps) {
-  const { pathname } = useRouter();
+  const { pathname, asPath } = useRouter();
 
   // The area's background composition (styles/globals.css, body[data-surface]). Visual only.
   useEffect(() => {
     document.body.dataset.surface = surfaceFor(pathname);
   }, [pathname]);
+
+  // An invite link (?ref=CODE) is kept for the visitor's sign-up (lib/referral-capture.ts).
+  useEffect(() => {
+    captureReferralFromUrl();
+  }, [asPath]);
 
   return (
     <ThemeProvider>

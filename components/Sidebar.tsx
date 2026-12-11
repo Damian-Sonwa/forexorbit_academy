@@ -144,6 +144,7 @@ export default function Sidebar({ }: SidebarProps) {
     { href: '/dashboard', label: 'Dashboard', icon: DashboardIcon, group: 'Learn' },
     { href: '/courses', label: 'My Courses', icon: CoursesIcon, group: 'Learn' },
     { href: '/progress', label: 'Progress', icon: ProgressIcon, group: 'Learn' },
+    { href: '/saved', label: 'Saved lessons', icon: CoursesIcon, group: 'Learn' },
     { href: '/student-dashboard', label: 'Practice desk', icon: CoursesIcon, group: 'Practice' },
     { href: '/ai-assistant', label: 'AI Assistant', icon: AIAssistantIcon, group: 'Practice' },
     { href: '/leaderboard', label: 'Leaderboard', icon: AnalyticsIcon, group: 'Community' },

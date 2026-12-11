@@ -6,7 +6,7 @@
  * Strategy: network-first for Next hashed assets (/_next/static/) so CSS/JS updates apply;
  * cache-first for other static file extensions as a fallback.
  */
-const CACHE_VERSION = '2026-10-28-pwa-v3';
+const CACHE_VERSION = '2026-12-11-offline-lessons-v4';
 const STATIC_CACHE = `forexorbit-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `forexorbit-runtime-${CACHE_VERSION}`;
 
@@ -45,7 +45,9 @@ self.addEventListener('activate', (event) => {
             (k) =>
               k.startsWith('forexorbit-') &&
               k !== STATIC_CACHE &&
-              k !== RUNTIME_CACHE
+              k !== RUNTIME_CACHE &&
+              // Lessons saved for offline reading survive app updates (cleared at sign-out instead).
+              k !== 'forexorbit-offline-media'
           )
           .map((k) => caches.delete(k))
       );
@@ -69,6 +71,24 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Images (any origin) and course images: network first; when offline, a copy saved with a
+  // lesson for offline reading (lib/offline-lessons.ts) is used.
+  if (request.destination === 'image' || url.pathname.startsWith('/api/course-images/')) {
+    event.respondWith(
+      (async () => {
+        try {
+          return await fetch(request);
+        } catch {
+          const cached = await caches.match(request.url, { ignoreVary: true });
+          if (cached) return cached;
+          return new Response('', { status: 503, statusText: 'Offline' });
+        }
+      })()
+    );
+    return;
+  }
+
   if (!isSameOrigin(url)) return;
 
   if (url.pathname.startsWith('/api/')) {

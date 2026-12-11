@@ -26,6 +26,8 @@ import { checkSignupFields } from '@/lib/signup-input';
 import { newVerification, reissueVerification } from '@/lib/email-verification';
 import { sendEmailVerificationEmail, sendExistingAccountNotice } from '@/lib/email';
 import { safeNextPath } from '@/lib/login-redirect';
+import { clearedReferralCookie, referralCodeFromCookie, referralFields, resolveReferrer } from '@/lib/referrals';
+import { appendSetCookie } from '@/lib/session-auth';
 
 const signupLimiter = createAuthLimiter(SIGNUP_RULES);
 
@@ -117,6 +119,8 @@ export default async function handler(
     const now = new Date();
     const userId = new ObjectId();
     const verification = newVerification(userId, now);
+    // Invited by a friend (lib/referrals.js): the invite link's code, from the body or the fo_ref cookie.
+    const referrerId = await resolveReferrer(db, body.ref || referralCodeFromCookie(req.headers.cookie), { newUserId: String(userId) });
     await users.insertOne({
       _id: userId,
       email: emailNorm,
@@ -130,9 +134,11 @@ export default async function handler(
       // Unverified until the emailed link is opened; only the token's hash is stored.
       emailVerified: false,
       emailVerification: verification.fields,
+      ...referralFields(referrerId, now),
       createdAt: now,
       updatedAt: now,
     });
+    if (referrerId) appendSetCookie(res, clearedReferralCookie());
 
     // A failed send never fails the signup: the person can request a new link (generic answer).
     const sent = await sendEmailVerificationEmail({

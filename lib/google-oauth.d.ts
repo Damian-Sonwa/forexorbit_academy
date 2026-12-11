@@ -17,7 +17,7 @@ export function clearedStateCookie(): string;
 export function checkCallbackState(input: { cookieValue: string | null; state: unknown; iss?: unknown }, options?: { env?: Env; now?: number }): { ok: true; flow: GoogleFlow } | { ok: false; code: string; mode?: GoogleMode | null };
 export function exchangeCode(input: { code: unknown; verifier: string }, options?: { env?: Env; fetchImpl?: typeof fetch }): Promise<{ ok: true; idToken: string } | { ok: false; code: string }>;
 export function verifyIdToken(idToken: string, options: { nonce: string; env?: Env; keyStore?: unknown; now?: number }): Promise<{ ok: true; claims: GoogleClaims } | { ok: false; code: string }>;
-export function resolveGoogleAccount(db: Db, input: { flow: GoogleFlow; claims: GoogleClaims; sessionUserId?: string | null; now?: Date }): Promise<
+export function resolveGoogleAccount(db: Db, input: { flow: GoogleFlow; claims: GoogleClaims; sessionUserId?: string | null; now?: Date; referrerId?: string | null }): Promise<
   | { action: 'signed_in'; user: GoogleUser }
   | { action: 'created'; user: GoogleUser; pending: boolean }
   | { action: 'linked'; user: GoogleUser; already?: boolean }

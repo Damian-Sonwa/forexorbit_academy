@@ -33,6 +33,7 @@ import { useLearningActivity } from '@/hooks/useLearningActivity';
 import { useProgressSync } from '@/hooks/useProgressSync';
 import { apiClient } from '@/lib/api-client';
 import LessonHeader from '@/components/course/LessonHeader';
+import SaveOfflineButton from '@/components/course/SaveOfflineButton';
 import { moduleHeadings } from '@/components/student/LessonOutline';
 import { lessonHref, markCompleted, resolveLessonNavigation } from '@/lib/lesson-navigation';
 import { playbackKey } from '@/lib/playback-position';
@@ -93,6 +94,7 @@ export default function LessonPage() {
   const { joinLesson, leaveLesson, socket, connected } = useSocket();
   const [videoFinished, setVideoFinished] = useState(false);
   const [modules, setModules] = useState<Array<{ id: string; title: string }>>([]);
+  const [courseTitle, setCourseTitle] = useState('');
 
   // A different lesson starts with its video prompt cleared.
   useEffect(() => {
@@ -103,8 +105,8 @@ export default function LessonPage() {
   useEffect(() => {
     if (!canFetch || !courseId) return;
     let alive = true;
-    apiClient.get<{ modules?: Array<{ id: string; title: string }> }>(`/courses/${courseId}?lessons=none`)
-      .then((course) => { if (alive) setModules(Array.isArray(course.modules) ? course.modules : []); })
+    apiClient.get<{ title?: string; modules?: Array<{ id: string; title: string }> }>(`/courses/${courseId}?lessons=none`)
+      .then((course) => { if (alive) { setModules(Array.isArray(course.modules) ? course.modules : []); setCourseTitle(typeof course.title === 'string' ? course.title : ''); } })
       .catch(() => { if (alive) setModules([]); });
     return () => { alive = false; };
   }, [canFetch, courseId]);
@@ -291,6 +293,11 @@ export default function LessonPage() {
     <>
       {/* Lesson header (shared with the builder preview) */}
       <LessonHeader title={displayTitleHtml} tagline={(lesson as { tagline?: string } | null)?.tagline} titleSize={(lesson as { titleSize?: string } | null)?.titleSize} position={navigation.position} total={navigation.total} moduleTitle={moduleTitle} />
+
+      {/* Save for offline reading (students, lessons they can open; lib/offline-lessons.ts). */}
+      {isStudent && user?.id && !payBlocked && displayLesson && (
+        <SaveOfflineButton userId={user.id} lesson={displayLesson as never} courseId={courseId} courseTitle={courseTitle} />
+      )}
 
       <ContentAdInterstitial
         storageKey={`fo-ad-int-lesson-${String(lessonId)}`}

@@ -14,6 +14,7 @@ import { apiClient, isUnauthorizedError, lastServerContact } from '@/lib/api-cli
 import { KEEPALIVE_CHECK_MS, shouldKeepAlive } from '@/lib/session-keepalive';
 import { sessionChangeSettled } from '@/lib/session-change';
 import { clearEarly } from '@/lib/early-requests';
+import { clearOfflineLessons } from '@/lib/offline-lessons';
 
 interface User {
   id: string;
@@ -166,6 +167,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     setUser(null);
     clearEarly();
+    // Lessons saved for offline reading leave the device with the account (lib/offline-lessons.ts).
+    void clearOfflineLessons();
     try {
       await apiClient.post('/auth/logout');
     } catch {
