@@ -250,8 +250,14 @@ test('rendering: label, lesson, the opening, what follows and the sign-up, at de
   assert.match(html, /Continue learning: create your free account/);
   assert.match(html, /Beginner/);
   assert.match(html, /aria-current="page"/, 'the outline marks where the preview sits');
-  // One layout for every width: reading column then outline on phones, side by side from lg.
-  assert.match(html, /lg:grid lg:grid-cols-\[minmax\(0,1fr\)_18\.5rem\]/);
+  // Desktop: reading column and a sticky course card; phones: the outline folds away and a
+  // sign-up bar sticks to the bottom while reading.
+  assert.match(html, /lg:grid lg:grid-cols-\[minmax\(0,1fr\)_20rem\]/);
+  assert.match(html, /data-testid="preview-share"[\s\S]*?Free: the first \d+% of this lesson/, 'the share of the lesson that is free');
+  assert.match(html, /<details[^>]*data-testid="preview-outline-mobile"/);
+  assert.match(html, /data-testid="preview-sticky-cta"/);
+  assert.match(html, /About [\d,]+ more words/);
+  assert.match(html, />Recap<|>Exercises<|>Quiz</, 'closing sections are tagged');
 });
 
 test('landing page: course cards lead visitors to the free lesson when the course has one', () => {

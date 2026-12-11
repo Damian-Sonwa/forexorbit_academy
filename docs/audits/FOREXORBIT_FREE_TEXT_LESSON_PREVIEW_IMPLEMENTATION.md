@@ -112,26 +112,41 @@ It lists, for every course:
 
 ## 6. The experience
 
-- **Desktop (1440 px):**
-  - **Main column** (reading width at most 44rem):
-    - breadcrumb (Courses › course › Free preview);
-    - FREE PREVIEW label, category, level and lesson length;
-    - "From the course …";
-    - the lesson heading (Lesson 1 of 6 · module · title, at the author's chosen size and tagline);
-    - the real lesson content, using the student renderer: lists, tables and callouts styled as for students;
-    - a light fade, then "THE LESSON CONTINUES" and a list of what is still to come (section titles only, each with a lock icon);
-    - the "Continue learning" card: honest copy, four learning points, the CTA and the sign-in link;
-    - the education-only note.
-  - **Sticky sidebar:** the course outline, with modules and lesson titles. The preview lesson is highlighted as "Free preview"; the others show a lock. A sign-up button sits below.
-- **Tablet (820 px) and phone (390 px):** a single column with the outline after the CTA. No horizontal overflow was measured at 390, 820 or 1440 px. On phones the CTA has the shorter label and spans the full width.
+Revised on 2026-12-11 for a tidier layout on desktop and phones.
+
+- **Header, every width:**
+  - the breadcrumb (Courses › course › Free preview);
+  - FREE PREVIEW, category and level chips;
+  - "From the course …";
+  - the lesson heading (Lesson 1 of 6 · module · title, at the author's chosen size and tagline);
+  - the lesson length and the number of lessons in the course;
+  - a progress bar: "Free: the first 30% of this lesson", with the rest marked as locked.
+- **Reading column:**
+  - at most 42rem wide, using the student lesson renderer (lists, tables and callouts styled as for students);
+  - a light fade where the preview stops; the last line stays readable.
+- **The gate:** one panel under "The lesson continues". It holds:
+  - a numbered list of the sections still to come (titles only, each with a lock), with Summary, Practice and Quiz tagged Recap, Exercises and Quiz;
+  - "About N more words";
+  - the "Continue learning" sign-up on a soft brand tint, with honest copy and "Already have an account? Sign in" (no access promised).
+- **Desktop (1440 px):** a sticky right-hand course card holds:
+  - the course title, lesson count, level and category;
+  - what an account includes;
+  - "Create your free account" and the sign-in link;
+  - the course outline, with the preview lesson marked FREE and the others locked.
+- **Phones and tablets (up to 1024 px):**
+  - a single column;
+  - the outline folds into one "Course outline" row that opens on tap;
+  - a slim bar ("Enjoying the lesson? Continue") slides up from the bottom once the reader is past the header, and steps aside while the gate's own sign-up is on screen;
+  - the CTA label shortens to "Create your free account".
+  - No horizontal overflow was measured at 390, 820 or 1440 px.
 - **Themes:** light and dark both checked.
-- **Rendering:** server-rendered, so the preview reaches visitors and search engines without JavaScript. Older HTML lessons render after hydration, because the sanitizer runs in the browser.
+- **Rendering:** server-rendered, so the preview reaches visitors and search engines without JavaScript. Older HTML lessons render after hydration.
 - **Page metadata:**
   - `<title>`: "<lesson>: free preview from <course> | FX Orbit Academy";
   - description: the lesson's first sentences;
   - canonical: `<APP_ORIGIN>/courses/<id>/preview`;
   - Open Graph tags.
-- **How it was checked:** screenshots of the real page component rendered with the real "Introduction to Forex" lesson and the built CSS (desktop light and dark, tablet, phone). The site header and footer were stand-ins in that render. A live server was not used, because the local MongoDB had been stopped for low memory.
+- **How it was checked:** screenshots of the real page component rendered with the real "Introduction to Forex" lesson and the built CSS. The site header and footer were stand-ins; a live server was not used.
 
 ## 7. Security and access control
 
