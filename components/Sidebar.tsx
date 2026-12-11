@@ -8,7 +8,8 @@
  * - Profile section with photo
  * - Active page highlighting
  * - Smooth transitions and hover effects
- * - Responsive: hamburger menu on mobile
+ * - Desktop (lg and up) only. Phones and tablets get the bottom navigation bar instead
+ *   (components/MobileNav.tsx, lib/mobile-nav.ts), rendered from here so every page has it.
  */
 
 import Link from 'next/link';
@@ -16,11 +17,14 @@ import { useRouter } from 'next/router';
 import { useAuth } from '@/hooks/useAuth';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isNavHrefDisabled } from '@/lib/config/features';
+import MobileNav from '@/components/MobileNav';
 
 interface SidebarProps {
   courseId?: string;
   lessons?: Array<{ id: string; title: string; order: number }>;
   currentLessonId?: string;
+  /** Counts for the phone navigation bar, keyed like its items' badgeKey (e.g. Grading, Assessments). */
+  navBadges?: Record<string, number>;
 }
 
 // Icon Components (Heroicons-style SVG icons)
@@ -102,18 +106,6 @@ const AIAssistantIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const MenuIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 6h16M4 12h16M4 18h16" />
-  </svg>
-);
-
-const CloseIcon = ({ className }: { className?: string }) => (
-  <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M6 18L18 6M6 6l12 12" />
-  </svg>
-);
-
 // const ChevronDownIcon = ({ className }: { className?: string }) => ( // Reserved for future use
 //   <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
 //     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 9l-7 7-7-7" />
@@ -130,11 +122,10 @@ const CloseIcon = ({ className }: { className?: string }) => (
 let menuScrollTop = 0;
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-export default function Sidebar({ }: SidebarProps) {
+export default function Sidebar({ navBadges }: SidebarProps) {
   // courseId, lessons, currentLessonId parameters reserved for future use
   const router = useRouter();
   const { user, logout } = useAuth();
-  const [isOpen, setIsOpen] = useState(false); // Mobile menu state
   const [isCollapsed, setIsCollapsed] = useState(false); // Desktop collapse state
   // const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['main'])); // Reserved for future use
 
@@ -227,21 +218,6 @@ export default function Sidebar({ }: SidebarProps) {
     return studentNavItems; // Default to student
   };
 
-  // Close mobile menu when route changes
-  useEffect(() => {
-    setIsOpen(false);
-  }, [router.pathname]);
-
-  // Auto-collapse on mobile by default
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 1024) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   // const toggleSection = (section: string) => { // Reserved for future use
   //   setExpandedSections((prev) => {
@@ -308,35 +284,23 @@ export default function Sidebar({ }: SidebarProps) {
 
   return (
     <>
-      {/* Mobile: drawer toggle */}
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="fixed left-3 top-[4.6rem] z-50 inline-flex items-center gap-2 rounded-full border border-line bg-[color-mix(in_srgb,var(--fo-surface-2)_92%,transparent)] py-1.5 pl-2.5 pr-3.5 text-sm font-semibold text-ink shadow-lift backdrop-blur-xl transition-colors hover:border-line-strong sm:left-4 lg:hidden"
-        aria-label={isOpen ? 'Close navigation' : 'Open navigation'}
-        aria-expanded={isOpen}
-      >
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-tint text-primary-600 dark:text-primary-400">
-          {isOpen ? <CloseIcon className="h-4 w-4" /> : <MenuIcon className="h-4 w-4" />}
-        </span>
-        <span>Menu</span>
-      </button>
+      {/* Phones and tablets: the bottom navigation bar and its "More" sheet. */}
+      <MobileNav
+        role={user.role}
+        badges={navBadges}
+        name={displayName}
+        email={displayEmail}
+        photo={profilePhoto}
+        level={user.role === 'student' && tradingLevel ? String(tradingLevel).charAt(0).toUpperCase() + String(tradingLevel).slice(1) : null}
+        onSignOut={signOut}
+      />
 
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-40 animate-fade-in-fast glass-scrim lg:hidden"
-          onClick={() => setIsOpen(false)}
-          aria-hidden
-        />
-      )}
-
+      {/* Desktop: the sidebar. */}
       <aside
         className={`
-          fixed left-0 top-0 z-40 flex h-[100dvh] flex-col
-          w-[17.5rem] border-r border-line
-          bg-[color-mix(in_srgb,var(--fo-shell)_96%,transparent)] backdrop-blur-xl
-          transition-[transform,width] duration-300 ease-orbit
-          lg:sticky lg:top-16 lg:h-[calc(100dvh-4rem)] lg:flex-shrink-0 lg:self-start lg:bg-transparent lg:backdrop-blur-0
-          ${isOpen ? 'translate-x-0 shadow-lift' : '-translate-x-full lg:translate-x-0'}
+          hidden flex-col border-r border-line
+          transition-[width] duration-300 ease-orbit
+          lg:sticky lg:top-16 lg:flex lg:h-[calc(100dvh-4rem)] lg:flex-shrink-0 lg:self-start lg:bg-transparent
           ${isCollapsed ? 'lg:w-[4.75rem]' : 'lg:w-[17.5rem]'}
         `}
         aria-label="Main navigation"

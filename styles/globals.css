@@ -1303,3 +1303,16 @@ html:not(.dark) .landing-shell [class*='radial-gradient'] {
 
 /* Edge draws its own eye on password fields; ours replaces it. */
 input[type="password"]::-ms-reveal { display: none; }
+
+/* Mobile bottom navigation (components/MobileNav.tsx). Below lg, a page that shows the bar reserves
+   its height plus the safe area, so no content or footer sits underneath it. --fo-bottom-nav is 0
+   elsewhere, for sticky footers and full-height layouts that need to clear the bar. */
+:root { --fo-bottom-nav: 0px; }
+@media (max-width: 1023px) {
+  html.has-bottom-nav { --fo-bottom-nav: calc(4rem + 1px + env(safe-area-inset-bottom)); }
+  html.has-bottom-nav body { padding-bottom: var(--fo-bottom-nav); }
+}
+@keyframes foSheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}

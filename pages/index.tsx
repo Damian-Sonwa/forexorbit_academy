@@ -33,7 +33,7 @@ import MethodPath from '@/components/landing/MethodPath';
 import Lab from '@/components/landing/Lab';
 import DeskPreview from '@/components/landing/DeskPreview';
 import DeviceMock from '@/components/landing/DeviceMock';
-import { ArrowRight, ArrowUpRight, BookOpen, Check, Menu, Plus, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Menu, Plus, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCourses, type Course } from '@/hooks/useCourses';
 import { apiClient } from '@/lib/api-client';
@@ -168,7 +168,7 @@ const METHOD = [
   {
     n: '01',
     title: 'Understand',
-    text: 'Short lessons in order, from what a pip is to reading market structure. Each one ends with a quiz that checks the idea, not your memory.',
+    text: 'Short lessons in order, from what forex is to reading market structure. Each one ends with a quiz that checks the idea, not your memory.',
   },
   {
     n: '02',
@@ -283,10 +283,18 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
   const [filters, setFilters] = useState({ category: '', difficulty: '', search: '' });
   const { courses, loading, enroll } = useCourses(filters, { initialCourses });
   const [menuOpen, setMenuOpen] = useState(false);
-  // Every course is shown. A short last row is centred under the row above (no card left alone at
-  // the left edge): the grid uses half-card columns (4 on tablets, 6 on wide screens), each card
-  // spans two, and the last row's first card starts one half-card in (galleryPlacement).
+  // The gallery opens on full rows only (3 a row on wide screens, 2 on tablets; phones, one a row,
+  // show every course). Courses that would sit on a short last row wait behind "View more", which
+  // opens them right here. Opened, that last row is centred under the row above: the grid uses
+  // half-card columns (4 on tablets, 6 on wide screens), each card spans two (galleryPlacement).
+  // While searching or filtering, every match is shown.
   const gallery = freeFirst(courses);
+  const [showAll, setShowAll] = useState(false);
+  const filtering = Boolean(filters.search || filters.category || filters.difficulty);
+  const expanded = showAll || filtering;
+  const fullRows = (perRow: number) => (gallery.length < perRow ? gallery.length : gallery.length - (gallery.length % perRow));
+  const moreOnTablet = gallery.length - fullRows(2);
+  const moreOnWide = gallery.length - fullRows(3);
 
   // Real counts from the published catalogue (the unfiltered pre-rendered list).
   const levels = useMemo(() => {
@@ -587,13 +595,43 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
               </div>
             ) : (
               <>
-                <div className="mt-8 grid gap-6 md:grid-cols-4 xl:grid-cols-6" data-testid="landing-course-grid">
-                  {gallery.map((course, i) => (
-                    <div key={course._id || course.id} className={`h-full md:col-span-2 ${galleryPlacement(i, gallery.length)}`}>
-                      <CatalogEntry course={course} isAuthenticated={isAuthenticated} onEnroll={enroll} previewLesson={previews[String(course._id || course.id)] || null} />
-                    </div>
-                  ))}
+                <div id="landing-course-grid" className="mt-8 grid gap-6 md:grid-cols-4 xl:grid-cols-6" data-testid="landing-course-grid">
+                  {gallery.map((course, i) => {
+                    // Until "View more": hidden only where it would sit on a short last row.
+                    const waiting = expanded ? '' : [
+                      i >= gallery.length - moreOnTablet ? 'md:hidden' : '',
+                      i >= gallery.length - moreOnWide ? 'xl:hidden' : i >= gallery.length - moreOnTablet ? 'xl:block' : '',
+                    ].filter(Boolean).join(' ');
+                    return (
+                      <div key={course._id || course.id} className={`h-full md:col-span-2 ${galleryPlacement(i, gallery.length)} ${waiting} ${expanded && i >= gallery.length - Math.max(moreOnTablet, moreOnWide) ? 'animate-fade-in-fast' : ''}`}>
+                        <CatalogEntry course={course} isAuthenticated={isAuthenticated} onEnroll={enroll} previewLesson={previews[String(course._id || course.id)] || null} />
+                      </div>
+                    );
+                  })}
                 </div>
+                {/* "View more": centred on a hairline under the grid, only at widths where a course waits. */}
+                {!filtering && (moreOnTablet > 0 || moreOnWide > 0) && (
+                  <div className={`mt-10 hidden items-center gap-4 ${moreOnTablet > 0 ? 'md:flex' : ''} ${moreOnWide > 0 ? 'xl:flex' : 'xl:hidden'}`} data-testid="landing-view-more">
+                    <span aria-hidden className="h-px flex-1 bg-[var(--fo-line)]" />
+                    <button
+                      type="button"
+                      onClick={() => setShowAll((open) => !open)}
+                      aria-expanded={showAll}
+                      aria-controls="landing-course-grid"
+                      className="lx-btn lx-btn-ghost !min-h-[2.75rem] shrink-0 !px-6"
+                    >
+                      {showAll ? 'Show fewer' : (
+                        <span>
+                          View more
+                          {moreOnTablet > 0 && <span className="xl:hidden"> ({moreOnTablet} {moreOnTablet === 1 ? 'course' : 'courses'})</span>}
+                          {moreOnWide > 0 && <span className="hidden xl:inline"> ({moreOnWide} {moreOnWide === 1 ? 'course' : 'courses'})</span>}
+                        </span>
+                      )}
+                      <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${showAll ? 'rotate-180' : ''}`} aria-hidden />
+                    </button>
+                    <span aria-hidden className="h-px flex-1 bg-[var(--fo-line)]" />
+                  </div>
+                )}
               </>
             )}
           </div>

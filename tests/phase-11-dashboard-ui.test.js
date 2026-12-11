@@ -205,7 +205,9 @@ test('page: loading skeleton, error with retry, client-only charts, responsive l
   assert.match(page, /Showing what was loaded before\./, 'a failed refresh keeps the data on screen');
   assert.equal((page.match(/ssr: false/g) || []).length, 5, 'every chart is client-only');
   assert.match(page, /lg:grid-cols-\[minmax\(0,1fr\)_20rem\]/, 'overview: two columns on wide screens, one on phones');
-  assert.match(page, /overflow-x-auto/, 'the tab bar scrolls on phones');
+  // Phones and tablets: no sideways-scrolling tab bar; the bottom navigation bar is the tab bar there.
+  assert.doesNotMatch(page, /overflow-x-auto/, 'no horizontally scrolling tab bar');
+  assert.match(page, /id="dashboard-tabs" className="[^"]*hidden[^"]*lg:block"/);
   assert.match(page, /useStudentDashboard\(isStudent\)/, 'one shared dashboard request');
   assert.ok(!page.includes('dangerouslySetInnerHTML'));
   const hook = read('hooks/useStudentDashboard.ts');
@@ -258,6 +260,11 @@ test('page structure: five tabs, one panel at a time, synced to ?tab=', () => {
   for (const id of ['overview', 'learning', 'assessments', 'practice', 'community']) assert.match(page, new RegExp(`\\{tab === '${id}' && \\(\\s*<div role="tabpanel" id="panel-${id}"`), id);
   assert.match(page, /isTab\(router\.query\.tab\) \? router\.query\.tab : 'overview'/, 'unknown ?tab= values fall back to the overview');
   assert.match(page, /shallow: true/, 'switching tabs does not refetch the page');
+  // A shortcut at the bottom of the overview opens its tab at the top, not at the footer: the
+  // marker above the (sticky) tab bar is scrolled to when the reader is below it.
+  assert.match(page, /<div id="dashboard-tabs-top" aria-hidden className="scroll-mt-\[4\.5rem\]" \/>\s*<div id="dashboard-tabs"/);
+  assert.match(page, /if \(marker\.getBoundingClientRect\(\)\.top < 72\) \{/);
+  assert.ok(!page.includes("scrollIntoView({ block: 'nearest'"), 'the old no-op scroll on the sticky bar is gone');
 });
 
 test('overview: short lists, no duplicate Continue, secondary items in disclosures', () => {

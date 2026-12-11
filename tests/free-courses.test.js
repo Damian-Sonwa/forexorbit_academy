@@ -63,11 +63,15 @@ test('catalogue: the API, the landing page and the library mark free courses', (
   assert.match(read('pages/how-it-works.tsx'), /Start with How to Spot Forex Scams/);
 });
 
-test('landing gallery: every course shown, a short last row centred; no preview-lesson line, no instructors list', () => {
+test('landing gallery: full rows first, the rest behind "View more" (opened in place, centred); no preview line or instructors list', () => {
   const landing = read('pages/index.tsx');
-  assert.match(landing, /<div className="mt-8 grid gap-6 md:grid-cols-4 xl:grid-cols-6" data-testid="landing-course-grid">\s*\{gallery\.map\(\(course, i\) => \(/);
-  assert.match(landing, /className=\{`h-full md:col-span-2 \$\{galleryPlacement\(i, gallery\.length\)\}`\}/);
-  assert.ok(!landing.includes('landing-all-courses') && !landing.includes('md:hidden'), 'nothing is held back behind "See all"');
+  assert.match(landing, /<div id="landing-course-grid" className="mt-8 grid gap-6 md:grid-cols-4 xl:grid-cols-6" data-testid="landing-course-grid">\s*\{gallery\.map\(\(course, i\) => \{/);
+  assert.match(landing, /className=\{`h-full md:col-span-2 \$\{galleryPlacement\(i, gallery\.length\)\} \$\{waiting\}/);
+  assert.match(landing, /const expanded = showAll \|\| filtering;/, 'searching shows every match');
+  assert.match(landing, /i >= gallery\.length - moreOnTablet \? 'md:hidden' : ''/);
+  assert.match(landing, /data-testid="landing-view-more"/);
+  assert.match(landing, /aria-expanded=\{showAll\}\s*aria-controls="landing-course-grid"/);
+  assert.ok(!landing.includes('landing-all-courses'), 'no link away to the library');
   assert.ok(!landing.includes('Free preview: '), 'the "Free preview: <lesson>" line is gone');
   assert.ok(!landing.includes('People who teach the chart') && !landing.includes("'/instructors'"), 'the instructors section and its request are gone');
   // galleryPlacement for 1..10 courses: the last row's cards sit in the middle of the row.

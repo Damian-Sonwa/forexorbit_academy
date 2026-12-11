@@ -35,7 +35,7 @@ export default function AIAssistantPage() {
   }
 
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden">
+    <div className="flex h-[calc(100dvh-var(--fo-bottom-nav))] flex-col overflow-hidden">
       <Header />
       {/* The chat fills the screen under the header: only its messages scroll. */}
       <div className="relative flex min-h-0 flex-1">

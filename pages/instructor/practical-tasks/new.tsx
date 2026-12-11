@@ -187,7 +187,7 @@ export default function NewPracticalTask() {
 
       {problem && <p className="notice notice-caution mt-4 text-sm" role="alert">{problem.error}</p>}
 
-      <div className="sticky bottom-0 z-10 -mx-4 mt-6 flex items-center justify-between gap-3 border-t border-line bg-[var(--fo-bg)]/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
+      <div className="sticky bottom-[var(--fo-bottom-nav)] z-10 -mx-4 mt-6 flex items-center justify-between gap-3 border-t border-line bg-[var(--fo-bg)]/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
         <button type="button" className="btn btn-ghost" onClick={step === 1 ? () => void router.push('/instructor/practical-tasks') : back}><ArrowLeft className="h-4 w-4" aria-hidden />{step === 1 ? 'Cancel' : 'Back'}</button>
         <button type="button" className="btn btn-primary" onClick={next} disabled={busy} data-testid="wizard-next">
           {busy ? 'Working…' : step === 1 ? 'Continue' : step === 2 ? 'Generate task' : step === 3 ? 'Preview' : 'Save draft'}

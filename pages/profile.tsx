@@ -224,7 +224,7 @@ export default function Profile() {
 
       {/* One bar for the student record, shown wherever its changes are pending. */}
       {isStudent && (dirty || justSaved || saveError) && (
-        <div className="studio-night studio-fade sticky bottom-3 z-20 -mx-1 mt-2 rounded-xl px-4 py-3 shadow-lift sm:-mx-3" data-testid="save-bar">
+        <div className="studio-night studio-fade sticky bottom-[calc(var(--fo-bottom-nav)+0.75rem)] z-20 -mx-1 mt-2 rounded-xl px-4 py-3 shadow-lift sm:-mx-3" data-testid="save-bar">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
             <p className="flex min-w-0 items-center gap-2 text-sm font-medium" role={saveError ? 'alert' : 'status'}>
               {saveError ? <span className="text-[#ffb9a3]">{saveError}</span> : dirty ? 'You have unsaved changes.' : <><Check className="h-4 w-4 shrink-0 text-[#e8ad38]" strokeWidth={2.75} aria-hidden />Changes saved.</>}

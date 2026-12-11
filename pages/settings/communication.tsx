@@ -156,7 +156,7 @@ export default function CommunicationSettings() {
         </SettingGroup>
       </SettingsSection>
 
-      <div className="pointer-events-none sticky bottom-3 z-20 flex justify-center" aria-live="polite">
+      <div className="pointer-events-none sticky bottom-[calc(var(--fo-bottom-nav)+0.75rem)] z-20 flex justify-center" aria-live="polite">
         {notice && (
           <p className="studio-night studio-fade pointer-events-auto flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium shadow-lift" role={notice.kind === 'error' ? 'alert' : 'status'}>
             {notice.kind === 'ok' && <Check className="h-4 w-4 shrink-0 text-[#e8ad38]" strokeWidth={2.75} aria-hidden />}

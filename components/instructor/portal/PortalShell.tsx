@@ -69,7 +69,7 @@ export default function PortalShell({ title, lede, actions, badges, children }: 
     <div className="min-h-screen flex flex-col overflow-hidden">
       <Header />
       <div className="flex flex-1 relative overflow-hidden lg:items-start">
-        <Sidebar />
+        <Sidebar navBadges={badges} />
         {/* lx-dash: the landing page's "Orbit" design language (styles/landing.css). */}
         <main className="lx-dash mx-auto w-full max-w-7xl flex-1 px-4 pb-16 pt-20 sm:px-6 lg:px-10 lg:pt-10">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -80,7 +80,7 @@ export default function PortalShell({ title, lede, actions, badges, children }: 
             </div>
             {actions}
           </div>
-          <div className="mb-8"><PortalNav pathname={router.pathname} badges={badges} /></div>
+          <div className="mb-8 hidden lg:block"><PortalNav pathname={router.pathname} badges={badges} /></div>
           {children}
         </main>
       </div>

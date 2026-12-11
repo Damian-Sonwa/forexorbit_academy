@@ -80,7 +80,7 @@ export default function AdminShell({ title, lede, actions, superOnly = false, ch
             </div>
             {actions}
           </div>
-          <div className="mb-8"><AdminNav pathname={router.pathname} role={user.role} /></div>
+          <div className="mb-8 hidden lg:block"><AdminNav pathname={router.pathname} role={user.role} /></div>
           {children}
         </main>
       </div>

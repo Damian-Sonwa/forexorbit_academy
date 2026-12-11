@@ -290,7 +290,7 @@ test('landing page: course cards lead visitors to the free lesson when the cours
   assert.match(page, /\{free && !course\.enrolled \? \(\s*<Link href=\{courseHref\}[^>]*data-testid="landing-free-open"/);
   assert.match(page, /free \? `\$\{signupHref\(`\/courses\/\$\{courseId\}`\)\}&role=student`/);
   assert.match(page, /const gallery = freeFirst\(courses\);/);
-  assert.match(page, /\{gallery\.map\(\(course, i\) => \(/);
+  assert.match(page, /\{gallery\.map\(\(course, i\) => \{/);
   assert.match(page, /const previewHref = `\/courses\/\$\{courseId\}\/preview`;/);
   assert.match(page, /data-testid="landing-preview-link"[^>]*>\s*Read a free lesson/);
   assert.match(page, /previewLesson=\{previews\[String\(course\._id \|\| course\.id\)\] \|\| null\}/);

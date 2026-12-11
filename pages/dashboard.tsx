@@ -18,7 +18,7 @@
  * before; the dashboard APIs refuse anyone but students.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PracticalTasksCard from '@/components/practical/TasksCard';
 import InviteCard from '@/components/student/dashboard/InviteCard';
 import { useRouter } from 'next/router';
@@ -84,13 +84,29 @@ export default function Dashboard() {
   const [consultations, setConsultations] = useState<UpcomingConsultation[]>([]);
   const tab: Tab = isTab(router.query.tab) ? router.query.tab : 'overview';
 
+  // After switching tabs, bring the new tab's top into view when the reader had scrolled past the
+  // tabs (e.g. a "More for you" shortcut at the bottom of the overview): otherwise a shorter tab
+  // leaves them looking at the footer. The tab bar itself is sticky and always reports itself on
+  // screen, so the scroll target is a plain marker just above it.
+  const scrollAfterSwitch = useRef(false);
   const openTab = (next: Tab) => {
     const query = { ...router.query };
     if (next === 'overview') delete query.tab;
     else query.tab = next;
+    scrollAfterSwitch.current = true;
     void router.push({ pathname: router.pathname, query }, undefined, { shallow: true, scroll: false });
-    if (typeof window !== 'undefined') document.getElementById('dashboard-tabs')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
+  useEffect(() => {
+    if (!scrollAfterSwitch.current) return;
+    scrollAfterSwitch.current = false;
+    const marker = document.getElementById('dashboard-tabs-top');
+    if (!marker) return;
+    // Below the fixed header (4rem) plus a little air: only scroll when the marker is above that.
+    if (marker.getBoundingClientRect().top < 72) {
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      marker.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    }
+  }, [tab]);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -164,7 +180,7 @@ export default function Dashboard() {
     <div className="min-h-screen flex flex-col overflow-hidden">
       <Header />
       <div className="flex flex-1 relative overflow-hidden lg:items-start">
-        <Sidebar />
+        <Sidebar navBadges={data ? { Assessments: data.upcoming.total } : undefined} />
         {/* lx-dash: the landing page's "Orbit" design language (styles/landing.css). */}
         <main className="lx-dash mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-20 sm:px-6 lg:px-10 lg:pt-10">{content}</main>
       </div>
@@ -212,10 +228,21 @@ export default function Dashboard() {
 
   return shell(
     <div className="space-y-8">
-      <WelcomeHero data={data} fallbackName={firstName} levelChip={levelChip} />
+      {/* Phones and tablets: the bottom bar is the tab bar, so the welcome card belongs to Home and
+          the other tabs open on their own heading. Desktop shows the welcome card above every tab. */}
+      <div className={tab === 'overview' ? '' : 'hidden lg:block'}>
+        <WelcomeHero data={data} fallbackName={firstName} levelChip={levelChip} />
+      </div>
+      {tab !== 'overview' && (
+        <header className="lg:hidden" data-testid="dashboard-mobile-heading">
+          <p className="lx-kicker">Learning home</p>
+          <h1 className="lx-serif mt-2 text-[1.9rem] leading-[1.12] text-ink">{TABS.find(([id]) => id === tab)?.[1]}</h1>
+        </header>
+      )}
 
-      {/* Tabs: scrollable on phones, sticky below the header. */}
-      <div id="dashboard-tabs" className="sticky top-16 z-20 -mx-4 scroll-mt-24 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
+      {/* Tabs (desktop): sticky below the header. Below lg the bottom navigation bar replaces them. */}
+      <div id="dashboard-tabs-top" aria-hidden className="scroll-mt-[4.5rem]" />
+      <div id="dashboard-tabs" className="sticky top-16 z-20 !mt-0 hidden scroll-mt-24 py-1 lg:block">
         <div role="tablist" aria-label="Dashboard" className="lx-seg min-w-max bg-[var(--fo-glass-bar)] backdrop-blur-xl">
           {TABS.map(([id, label]) => (
             <button
