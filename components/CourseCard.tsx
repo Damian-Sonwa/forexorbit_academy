@@ -13,6 +13,7 @@ import CourseCover from '@/components/CourseCover';
 import { coverCarriesTitle } from '@/lib/course-cover-title';
 import OrbitProgress from '@/components/ui/OrbitProgress';
 import { difficultyChip } from '@/lib/difficulty-style';
+import { signupHref } from '@/lib/login-redirect';
 
 interface CourseCardProps {
   course: Course;
@@ -46,12 +47,16 @@ export default function CourseCard({ course, onEnroll, onUnenroll, previewLesson
     }
   };
   const completed = Boolean(course.completed || (course.enrolled && (course.progress ?? 0) >= 100));
+  // A free course (every lesson a free preview): visitors go straight to sign-up, then to the course.
+  const free = course.free === true;
+  const openHref = free && !isAuthenticated ? `${signupHref(`/courses/${courseId}`)}&role=student` : `/courses/${courseId}`;
 
   return (
     <article className="card card-interactive group flex h-full flex-col overflow-hidden !p-0">
       <Link href={`/courses/${courseId}`} aria-label={course.title} tabIndex={-1} className="relative block overflow-hidden">
         <CourseCover course={course} onStockPhoto={setStockPhoto} className="rounded-none transition-transform duration-500 ease-orbit motion-safe:group-hover:scale-[1.03]" />
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[var(--fo-surface-1)] to-transparent" />
+        {free && <span className="chip absolute right-3 top-3 border-transparent !bg-[var(--fo-brand)] font-semibold uppercase tracking-[0.08em] !text-[#140a02] shadow-sm" data-testid="course-card-free">Free course</span>}
         <span className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {course.difficulty && (
             <span className={`chip backdrop-blur-md ${difficultyChip(course.difficulty)}`}>{course.difficulty}</span>
@@ -80,15 +85,18 @@ export default function CourseCard({ course, onEnroll, onUnenroll, previewLesson
           <div className="flex-grow" />
         )}
 
+        {free && !course.enrolled && (
+          <p className="mb-3 text-sm font-semibold text-ink">Free <span className="font-normal text-ink-muted">· every lesson open with a free account</span></p>
+        )}
         <div className="flex items-center gap-3 border-t border-line pt-4">
           {course.progress !== undefined && (course.enrolled || course.progress > 0) && (
             <OrbitProgress value={progress} size={44} stroke={3.5} label={`${course.title} progress`} tone={progress >= 100 ? 'complete' : 'brand'} />
           )}
           <Link
-            href={`/courses/${courseId}`}
-            className={`btn flex-1 ${course.enrolled ? 'btn-primary' : 'btn-secondary'}`}
+            href={openHref}
+            className={`btn flex-1 ${course.enrolled || (free && !isAuthenticated) ? 'btn-primary' : 'btn-secondary'}`}
           >
-            {!course.enrolled ? 'View course' : (course.progress ?? 0) >= 100 ? 'Review' : (course.progress ?? 0) > 0 ? 'Continue' : 'Start'}
+            {!course.enrolled ? (free ? 'Open course' : 'View course') : (course.progress ?? 0) >= 100 ? 'Review' : (course.progress ?? 0) > 0 ? 'Continue' : 'Start'}
           </Link>
 
           {isAuthenticated && (
@@ -105,7 +113,7 @@ export default function CourseCard({ course, onEnroll, onUnenroll, previewLesson
             </>
           )}
         </div>
-        {previewLesson && !course.enrolled && (
+        {previewLesson && !course.enrolled && !free && (
           <Link href={`/courses/${courseId}/preview`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 hover:underline dark:text-primary-300" data-testid="course-card-preview">
             Read a free lesson: <span className="truncate font-medium text-ink-muted">{previewLesson}</span>
           </Link>

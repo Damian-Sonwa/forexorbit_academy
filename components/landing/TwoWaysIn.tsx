@@ -93,11 +93,26 @@ export default function TwoWaysIn({ signedIn }: { signedIn: boolean }) {
 
       {/* ---------------------------------------------------------------- Instructors */}
       <article className="lx-panel lx-reveal flex flex-col p-6 sm:p-8" aria-labelledby="for-instructors">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] text-[#ffb27a]"><Presentation className="h-5 w-5" aria-hidden /></span>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffb27a]">For instructors</p>
+        {/* Same top row as the students card: kicker left, a small compressed cut-out (15–26 KB) right. */}
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-center gap-3 pt-1">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] text-[#ffb27a]"><Presentation className="h-5 w-5" aria-hidden /></span>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffb27a]">For instructors</p>
+          </div>
+          <img
+            src="/images/landing/instructor-240.webp"
+            srcSet="/images/landing/instructor-240.webp 240w, /images/landing/instructor-360.webp 360w"
+            sizes="(min-width: 640px) 144px, 96px"
+            width={240}
+            height={252}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            decoding="async"
+            className="-mb-10 -mr-1 -mt-3 h-auto w-24 shrink-0 drop-shadow-[0_14px_24px_rgba(0,0,0,0.35)] sm:-mb-14 sm:-mr-2 sm:w-32"
+          />
         </div>
-        <h3 id="for-instructors" className="lx-serif mt-5 text-[1.75rem] leading-[1.15] text-[#f3efe9]">Teach what you know</h3>
+        <h3 id="for-instructors" className="lx-serif mt-5 max-w-[calc(100%-5.5rem)] text-[1.75rem] leading-[1.15] text-[#f3efe9] sm:max-w-none">Teach what you know</h3>
         <p className="mt-2 text-[#c9c2b8]">For forex teachers and experienced traders: build your courses, set the work and review your students’ trades in one place.</p>
 
         {/* What an instructor sees: the builder and the grading queue. */}

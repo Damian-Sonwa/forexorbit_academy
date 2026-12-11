@@ -15,6 +15,7 @@ import { COLLECTIONS, GRANTED_ENTITLEMENTS } from '@/lib/course-payment';
 import { authenticateRequest, sessionTokenFrom } from '@/lib/session-auth';
 import { stripCourseVisualAidsFields } from '@/lib/strip-visual-aids-html';
 import { presentCourse } from '@/lib/course-response';
+import { freeCourseIds, freeFirst } from '@/lib/free-courses';
 import { buildCourseListQuery } from '@/lib/course-list-filter';
 import { courseVisibilityFilter } from '@/lib/course-lifecycle';
 import { allowRequest, authoringLimiter } from '@/lib/content-rate-limit';
@@ -90,6 +91,8 @@ async function getCourses(req: AuthRequest, res: NextApiResponse) {
       instructorId: 1,
       status: 1,
     }).toArray();
+    // Courses whose every lesson is a free preview are free (lib/free-courses.js).
+    const freeIds = await freeCourseIds(db, coursesList.map((c) => String(c._id)));
     const views = [];
     for (const course of coursesList) {
       const description = typeof course.description === 'string'
@@ -109,10 +112,10 @@ async function getCourses(req: AuthRequest, res: NextApiResponse) {
           } : {}),
         };
       }
-      views.push(presentCourse({ ...course, description }, extras));
+      views.push({ ...presentCourse({ ...course, description }, extras), ...(freeIds.has(String(course._id)) ? { free: true } : {}) });
     }
 
-    res.json(views);
+    res.json(freeFirst(views));
   } catch (error: any) {
     console.error('Get courses error:');
     res.status(500).json(unexpectedBody('api', error));

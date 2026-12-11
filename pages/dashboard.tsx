@@ -2,12 +2,14 @@
  * Student dashboard (Phase 11): progress, what to do next, assessments, milestones and practice
  * trading, from real records only.
  *
- * Layout: four tabs, one visible at a time (?tab= in the URL, so links and Back work).
- *   Overview     what to do now: welcome and Continue, four key figures, Up next, due soon, a
- *                practice snapshot and the latest activity. Secondary items sit in disclosures.
- *   Learning     learning activity chart, all courses, milestones.
+ * Layout: five tabs, one visible at a time (?tab= in the URL, so links and Back work).
+ *   Overview     first sight only: welcome and Continue, four key figures, Up next, due soon,
+ *                tasks and reminders, then a "More for you" row of shortcuts to everything else.
+ *   Learning     your path, all courses, learning activity, recent activity, term of the day,
+ *                milestones.
  *   Assessments  everything upcoming, quiz performance, recent results and the score trend.
- *   Practice     the full practice trading analytics (SIMULATED).
+ *   Practice     today's market and the full practice trading analytics (SIMULATED).
+ *   Invite & community  the invite link and rewards, and the community (no sidebar page of their own).
  *
  * Data: one request, GET /api/student/dashboard (lib/student-analytics.js, hooks/useStudentDashboard),
  * shared by every tab. The learning range and the activity feed fetch their own slices;
@@ -21,6 +23,7 @@ import PracticalTasksCard from '@/components/practical/TasksCard';
 import InviteCard from '@/components/student/dashboard/InviteCard';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import { Activity, CloudDownload, Gift, LineChart } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -40,7 +43,6 @@ import {
   KeyFigures,
   Milestones,
   MyCourses,
-  PracticeSnapshot,
   RecentScores,
   Recommendations,
   Section,
@@ -68,8 +70,8 @@ interface UpcomingConsultation {
   startsAt?: string | null;
 }
 
-type Tab = 'overview' | 'learning' | 'assessments' | 'practice';
-const TABS: Array<[Tab, string]> = [['overview', 'Overview'], ['learning', 'Learning'], ['assessments', 'Assessments'], ['practice', 'Practice']];
+type Tab = 'overview' | 'learning' | 'assessments' | 'practice' | 'community';
+const TABS: Array<[Tab, string]> = [['overview', 'Overview'], ['learning', 'Learning'], ['assessments', 'Assessments'], ['practice', 'Practice'], ['community', 'Invite & community']];
 const isTab = (value: unknown): value is Tab => typeof value === 'string' && TABS.some(([id]) => id === value);
 /** How much of each list the overview shows; the rest is one tab or one disclosure away. */
 const OVERVIEW_LIMITS = { recommendations: 3, upcoming: 3, activity: 4 };
@@ -199,6 +201,14 @@ export default function Dashboard() {
   const milestonesReached = data.milestones.filter((m) => m.achieved).length;
   const recentEvents = data.activity.events.slice(0, OVERVIEW_LIMITS.activity);
   const extras = consultations.length > 0;
+  // The overview's "More for you" row: everything that is not needed at first sight.
+  const practiceHint = t.hasAccount && t.overview ? 'Your desk and today’s market' : 'Market now · open the desk';
+  const shortcuts: Array<{ key: string; Icon: typeof Gift; label: string; hint: string; onClick?: () => void; href?: string }> = [
+    { key: 'invite', Icon: Gift, label: 'Invite friends', hint: 'Earn points and a badge', onClick: () => openTab('community') },
+    { key: 'saved', Icon: CloudDownload, label: 'Saved lessons', hint: 'Read without a connection', href: '/saved' },
+    { key: 'practice', Icon: LineChart, label: 'Practice & market', hint: practiceHint, onClick: () => openTab('practice') },
+    { key: 'learning', Icon: Activity, label: 'Activity & term', hint: `Recent work${milestonesReached ? ` · ${milestonesReached} ${milestonesReached === 1 ? 'milestone' : 'milestones'}` : ''}`, onClick: () => openTab('learning') },
+  ];
 
   return shell(
     <div className="space-y-8">
@@ -230,10 +240,8 @@ export default function Dashboard() {
 
       {tab === 'overview' && (
         <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" className="space-y-8 animate-fade-in-fast">
+          {/* First sight: where you stand, what to do next, what is due, what is set for you. */}
           <KeyFigures overview={data.overview} weekMinutes={data.learning.recentMinutes} />
-
-          {/* The landing page's method, filled in with this student's own progress. */}
-          <YourPath data={data} />
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="min-w-0 space-y-8">
@@ -245,26 +253,10 @@ export default function Dashboard() {
               <Section title="Due soon" action={data.upcoming.total > 0 ? <button type="button" onClick={() => openTab('assessments')} className="btn btn-ghost btn-sm">All assessments</button> : undefined}>
                 <UpcomingAssessments upcoming={data.upcoming} limit={OVERVIEW_LIMITS.upcoming} onViewAll={() => openTab('assessments')} />
               </Section>
-
-              {/* In the main column, so the two columns stay close in height. */}
-              <section aria-labelledby="overview-activity" className="space-y-3">
-                <h2 id="overview-activity" className="section-title">Recent activity</h2>
-                <div className="lx-card p-5">
-                  <ActivityList events={recentEvents} />
-                </div>
-                {data.activity.events.length > OVERVIEW_LIMITS.activity && (
-                  <Disclosure title="More activity" testId="more-activity">
-                    <ActivityFeed initial={data.activity.events} hasMore={data.activity.hasMore} />
-                  </Disclosure>
-                )}
-              </section>
             </div>
 
-            <aside className="space-y-4" aria-label="Practice, market and reminders">
+            <aside className="space-y-4" aria-label="Tasks and reminders">
               <PracticalTasksCard earlyFor={user.id} />
-              <InviteCard />
-              <PracticeSnapshot trading={t} onOpen={() => openTab('practice')} />
-              <MarketNow />
               <Disclosure title={extras ? 'Reminders and consultations' : 'Reminders'} hint={extras ? `${consultations.length} upcoming` : undefined} testId="reminders-disclosure">
                 {extras && (
                   <ul className="mb-4 divide-y divide-[var(--fo-line)]">
@@ -284,22 +276,56 @@ export default function Dashboard() {
             </aside>
           </div>
 
-          {/* The landing page's glossary and community, in the student's day. */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-            <TermOfDay generatedAt={data.generatedAt} />
-            <CommunityCard />
-          </div>
+          {/* Everything else, one tap away: each shortcut opens the tab or page where it lives. */}
+          <nav aria-label="More on your dashboard" data-testid="overview-shortcuts">
+            <h2 className="section-title mb-3">More for you</h2>
+            <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {shortcuts.map(({ key, Icon, label, hint, onClick, href }) => {
+                const inner = (
+                  <>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-tint text-primary-600 dark:text-primary-400"><Icon className="h-[1.125rem] w-[1.125rem]" aria-hidden /></span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold leading-snug text-ink">{label}</span>
+                      <span className="mt-0.5 block text-xs leading-snug text-ink-subtle">{hint}</span>
+                    </span>
+                  </>
+                );
+                const cls = 'lx-card flex h-full w-full flex-col items-start gap-2.5 p-3.5 text-left transition-colors hover:border-primary-400/60 sm:flex-row sm:items-center sm:gap-3';
+                return (
+                  <li key={key}>
+                    {href ? <Link href={href} className={cls}>{inner}</Link> : <button type="button" onClick={onClick} className={cls}>{inner}</button>}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
         </div>
       )}
 
       {tab === 'learning' && (
         <div role="tabpanel" id="panel-learning" aria-labelledby="tab-learning" className="space-y-8 animate-fade-in-fast">
-          <Section title="Learning activity">
-            <LearningActivity initial={data.learning.series} Chart={LearningActivityChart} />
-          </Section>
+          {/* The landing page's method, filled in with this student's own progress. */}
+          <YourPath data={data} />
           <Section title="My courses" action={<Link href="/courses" className="btn btn-ghost btn-sm">Course library</Link>}>
             <MyCourses courses={data.courses} />
           </Section>
+          <Section title="Learning activity">
+            <LearningActivity initial={data.learning.series} Chart={LearningActivityChart} />
+          </Section>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+            <section aria-labelledby="learning-activity-feed" className="min-w-0 space-y-3">
+              <h2 id="learning-activity-feed" className="section-title">Recent activity</h2>
+              <div className="lx-card p-5">
+                <ActivityList events={recentEvents} />
+              </div>
+              {data.activity.events.length > OVERVIEW_LIMITS.activity && (
+                <Disclosure title="More activity" testId="more-activity">
+                  <ActivityFeed initial={data.activity.events} hasMore={data.activity.hasMore} />
+                </Disclosure>
+              )}
+            </section>
+            <TermOfDay generatedAt={data.generatedAt} />
+          </div>
           <Disclosure title="Milestones" hint={`${milestonesReached} of ${data.milestones.length} reached`} testId="milestones-disclosure">
             <Milestones items={data.milestones} />
           </Disclosure>
@@ -331,6 +357,7 @@ export default function Dashboard() {
 
       {tab === 'practice' && (
         <div role="tabpanel" id="panel-practice" aria-labelledby="tab-practice" className="space-y-6 animate-fade-in-fast">
+          <MarketNow />
           <Section title="Practice trading" action={<Link href="/student-dashboard" className="btn btn-secondary btn-sm">Open practice desk</Link>}>
             <PracticePanel
               trading={t}
@@ -341,6 +368,16 @@ export default function Dashboard() {
               }}
             />
           </Section>
+        </div>
+      )}
+
+      {tab === 'community' && (
+        <div role="tabpanel" id="panel-community" aria-labelledby="tab-community" className="space-y-8 animate-fade-in-fast">
+          {/* Inviting friends and the community: no page of their own in the sidebar, so they live here. */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+            <InviteCard />
+            <CommunityCard />
+          </div>
         </div>
       )}
     </div>

@@ -37,7 +37,8 @@ import { ArrowRight, ArrowUpRight, BookOpen, Check, Menu, Plus, X } from 'lucide
 import { useAuth } from '@/hooks/useAuth';
 import { useCourses, type Course } from '@/hooks/useCourses';
 import { apiClient } from '@/lib/api-client';
-import { loginHref } from '@/lib/login-redirect';
+import { loginHref, signupHref } from '@/lib/login-redirect';
+import { freeFirst } from '@/lib/free-courses';
 import { previewText } from '@/lib/plain-text';
 import CourseCover from '@/components/CourseCover';
 import HeroContours from '@/components/landing/HeroContours';
@@ -86,7 +87,9 @@ function CatalogEntry({
       setEnrolling(false);
     }
   };
-  const courseHref = isAuthenticated ? `/courses/${courseId}` : loginHref(`/courses/${courseId}`);
+  // A free course (every lesson a free preview): no preview step, visitors go straight to sign-up.
+  const free = course.free === true;
+  const courseHref = isAuthenticated ? `/courses/${courseId}` : free ? `${signupHref(`/courses/${courseId}`)}&role=student` : loginHref(`/courses/${courseId}`);
   const previewHref = `/courses/${courseId}/preview`;
   const [titleOnCover, setTitleOnCover] = useState(() => coverCarriesTitle(course));
   const description = previewText(course.description);
@@ -96,12 +99,15 @@ function CatalogEntry({
     .join(' · ');
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[var(--fo-line)] bg-[var(--fo-surface-1)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--fo-shadow-lift)]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[var(--fo-line)] bg-[var(--fo-surface-1)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--fo-shadow-lift)]">
       <Link href={courseHref} className="block overflow-hidden" aria-label={course.title} tabIndex={-1}>
         <CourseCover course={course} onStockPhoto={(stock) => setTitleOnCover(!stock)} className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
       </Link>
+      {free && (
+        <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-[var(--fo-brand)] px-3 py-1 text-xs font-bold uppercase tracking-[0.1em] text-[#140a02] shadow-sm" data-testid="landing-free-badge">Free course</span>
+      )}
       <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
-        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-[var(--fo-text-subtle)]">{meta}</p>
+        <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-[var(--fo-text-subtle)]">{free ? <span className="text-[var(--fo-brand-strong)]">Free · </span> : null}{meta}</p>
         {/* The course's own cover already shows its name; the title is shown only over a stock photo. */}
         <h3 className={titleOnCover ? 'sr-only' : 'lx-serif mt-2 text-xl leading-snug'}>
           <Link href={courseHref} tabIndex={titleOnCover ? -1 : undefined} className="hover:text-[var(--fo-brand-strong)]">{course.title}</Link>
@@ -109,7 +115,12 @@ function CatalogEntry({
         {description ? <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--fo-text-muted)]">{description}</p> : null}
         <div className="mt-auto pt-6">
           {/* Visitors: a course with a free preview leads with it (no account needed to read). */}
-          {!isAuthenticated && previewLesson && !course.enrolled ? (
+          {free && !course.enrolled ? (
+            <Link href={courseHref} className="lx-btn lx-btn-primary !min-h-[2.75rem]" data-testid="landing-free-open">
+              Open course
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          ) : !isAuthenticated && previewLesson && !course.enrolled ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Link href={previewHref} className="lx-btn lx-btn-primary !min-h-[2.75rem]" data-testid="landing-preview-link">
                 Read a free lesson
@@ -127,7 +138,9 @@ function CatalogEntry({
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           )}
-          {previewLesson && !course.enrolled && (
+          {free && !course.enrolled ? (
+            <p className="mt-3 text-xs text-[var(--fo-text-subtle)]">Every lesson free with an account. No payment, ever.</p>
+          ) : previewLesson && !course.enrolled && (
             <p className="mt-3 text-xs text-[var(--fo-text-subtle)]">
               Free preview: {isAuthenticated ? <Link href={previewHref} className="font-semibold text-[var(--fo-brand-strong)] hover:underline">{previewLesson}</Link> : <span className="font-medium text-[var(--fo-text-muted)]">{previewLesson}</span>}
             </p>
@@ -165,10 +178,13 @@ const METHOD = [
 const FREE = [
   'Your account, with no card',
   'Enrolling in any course',
+  'A whole free course: How to Spot Forex Scams',
   'Free preview lessons on selected courses',
+  'Saving lessons to read offline',
   'The practice desk, with virtual funds',
   'Community rooms for your level',
   'Booking a consultation',
+  'Inviting friends: points and an Ambassador badge',
 ];
 
 const FAQ = [
@@ -185,12 +201,16 @@ const FAQ = [
     a: 'The account, enrolling, free preview lessons, the practice desk and the community cost nothing. To open a whole course, you pay once for that course. The pricing page shows the exact amount and how checkout works.',
   },
   {
+    q: 'Is there a course I can take for free?',
+    a: 'Yes. How to Spot Forex Scams is free from start to finish: five short lessons on guaranteed-profit promises, fake gurus, investment schemes, unregulated brokers and a scam check to use before you pay anyone. Create a free account and open it.',
+  },
+  {
     q: 'Who reviews my work?',
     a: 'Instructors approved by the academy. They set practical tasks, grade assignments and write reviews of your practice trades.',
   },
   {
     q: 'Can I study on my phone?',
-    a: 'Yes. Lessons, the desk and the community work in the browser on a phone or a laptop, and you can install ForexOrbit to your home screen like an app. Progress follows your account.',
+    a: 'Yes. Lessons, the desk and the community work in the browser on a phone or a laptop, and you can install ForexOrbit to your home screen like an app. Save any lesson you can open to read it later without a connection. Progress follows your account.',
   },
   {
     q: 'Do you give signals or financial advice?',
@@ -274,6 +294,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
     return [['Beginner', count('beginner')], ['Intermediate', count('intermediate')], ['Advanced', count('advanced')]] as Array<[string, number]>;
   }, [initialCourses]);
 
+  const firstFree = initialCourses.find((c) => c.free) || null;
   const accountHref = isAuthenticated ? '/dashboard' : '/signup';
   const accountLabel = isAuthenticated ? 'Open your dashboard' : 'Create a free account';
   const linkFor = (href: string, label: string, className: string, onClick?: () => void) =>
@@ -503,7 +524,10 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
               <div className="max-w-2xl">
                 <p className="lx-kicker">The courses</p>
                 <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">Start where you are.</h2>
-                <p className="mt-5 text-lg leading-relaxed text-[var(--fo-text-muted)]">Enrol for free and open the preview lessons. Unlock a whole course when you are ready for all of it.</p>
+                <p className="mt-5 text-lg leading-relaxed text-[var(--fo-text-muted)]">
+                  {firstFree ? <>Begin with <strong className="font-semibold text-[var(--fo-text)]">{firstFree.title}</strong>, free from the first lesson to the last. </> : null}
+                  Enrol for free and open the preview lessons. Unlock a whole course when you are ready for all of it.
+                </p>
               </div>
               {initialCourses.length > 0 && (
                 <dl className="lx-num flex gap-8" aria-label="Published courses by level">
@@ -563,7 +587,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
               </div>
             ) : (
               <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                {courses.map((course) => (
+                {freeFirst(courses).map((course) => (
                   <CatalogEntry key={course._id || course.id} course={course} isAuthenticated={isAuthenticated} onEnroll={enroll} previewLesson={previews[String(course._id || course.id)] || null} />
                 ))}
               </div>
@@ -614,7 +638,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
                 <p className="lx-kicker">Study anywhere</p>
                 <h2 className="lx-serif mt-4 text-[1.75rem] leading-[1.2] sm:text-[2.25rem]">The lesson, the desk and the room, on every screen.</h2>
                 <p className="mt-4 max-w-lg text-[var(--fo-text-muted)]">
-                  Phone, laptop or the hour between other work. Install it to your home screen; your next lesson is always the one you have not finished.
+                  Phone, laptop or the hour between other work. Install it to your home screen, and save lessons to read on the bus or wherever the signal drops. Your next lesson is always the one you have not finished.
                 </p>
               </div>
               <DeviceMock />

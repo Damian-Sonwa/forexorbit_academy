@@ -43,7 +43,7 @@ const studentSteps = [
     icon: BookOpen,
     title: 'Pick a course and enroll',
     text: 'Browse the catalogue by subject and level, then enroll in the course that fits. Enrolling is free.',
-    points: ['Market structure, the chart, the calendar, and the trade', 'Unenrolling keeps your history if you return'],
+    points: ['Start with How to Spot Forex Scams, a course that is free from start to finish', 'Market structure, the chart, the calendar, and the trade', 'Unenrolling keeps your history if you return'],
   },
   {
     icon: Video,
@@ -52,6 +52,7 @@ const studentSteps = [
     points: [
       'A one-time Paystack checkout unlocks the remaining lessons of a paid course (see Pricing)',
       'Instructors can attach assignments for you to submit',
+      'Save a lesson to read it later without a connection (Saved lessons)',
     ],
   },
   {
@@ -64,7 +65,7 @@ const studentSteps = [
     icon: BarChart3,
     title: 'Track your progress',
     text: 'Your dashboard shows enrolled courses and the next lesson to finish. Assignments and challenges earn points toward badges and the leaderboard.',
-    points: ['Progress is saved to your account', 'Pick up where you stopped on any device'],
+    points: ['Progress is saved to your account', 'Pick up where you stopped on any device', 'Invite friends from your dashboard to earn points and the Ambassador badge'],
   },
 ];
 

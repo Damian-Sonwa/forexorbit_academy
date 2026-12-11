@@ -8,6 +8,7 @@
 import type { Db } from 'mongodb';
 import { previewText } from '@/lib/plain-text';
 import { publicCourseFilter } from '@/lib/course-lifecycle';
+import { freeCourseIds, freeFirst } from '@/lib/free-courses';
 
 /** Characters of description kept for a card; the card shows about three lines. */
 export const CATALOG_PREVIEW_CHARS = 280;
@@ -20,13 +21,16 @@ export interface PublicCatalogCourse {
   category: string;
   difficulty: string;
   thumbnail: string;
+  /** Every lesson is a free preview (lib/free-courses.js). Free courses are listed first. */
+  free: boolean;
 }
 
 export async function loadPublicCatalog(db: Pick<Db, 'collection'>): Promise<PublicCatalogCourse[]> {
   const rows = await db.collection('courses')
     .find(publicCourseFilter(), { projection: { title: 1, description: 1, category: 1, difficulty: 1, thumbnail: 1 } })
     .toArray();
-  return rows.map((row) => {
+  const freeIds = await freeCourseIds(db, rows.map((row) => String(row._id)));
+  return freeFirst(rows.map((row) => {
     const id = String(row._id);
     const preview = previewText(typeof row.description === 'string' ? row.description : '');
     return {
@@ -37,6 +41,7 @@ export async function loadPublicCatalog(db: Pick<Db, 'collection'>): Promise<Pub
       category: typeof row.category === 'string' ? row.category : '',
       difficulty: typeof row.difficulty === 'string' ? row.difficulty : '',
       thumbnail: typeof row.thumbnail === 'string' ? row.thumbnail : '',
+      free: freeIds.has(id),
     };
-  });
+  }));
 }

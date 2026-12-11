@@ -43,7 +43,7 @@ function loadTs(file) {
 
 const { loadPublicCatalog, CATALOG_PREVIEW_CHARS } = loadTs('lib/public-catalog.ts');
 
-function recordingDb(rows) {
+function recordingDb(rows, freeRows = null) {
   const calls = [];
   return {
     calls,
@@ -53,6 +53,8 @@ function recordingDb(rows) {
           calls.push({ name, query, options });
           return { toArray: async () => rows.map((row) => ({ ...row })) };
         },
+        // Lesson counts for lib/free-courses.js; without them no course is free.
+        ...(freeRows ? { aggregate: () => ({ toArray: async () => freeRows }) } : {}),
       };
     },
   };
@@ -70,7 +72,16 @@ test('reads only the card fields, in the stored order', async () => {
   assert.deepEqual(db.calls[0].query, { $or: [{ status: 'published' }, { status: { $exists: false } }] });
   assert.deepEqual(db.calls[0].options.projection, { title: 1, description: 1, category: 1, difficulty: 1, thumbnail: 1 });
   assert.deepEqual(courses.map((c) => c.id), ['a1', 'b2']);
-  assert.deepEqual(Object.keys(courses[0]).sort(), ['_id', 'category', 'description', 'difficulty', 'id', 'thumbnail', 'title']);
+  assert.deepEqual(Object.keys(courses[0]).sort(), ['_id', 'category', 'description', 'difficulty', 'free', 'id', 'thumbnail', 'title']);
+});
+
+test('a course whose every lesson is a free preview is marked free and listed first', async () => {
+  const db = recordingDb(
+    [{ _id: 'a1', title: 'Paid' }, { _id: 'b2', title: 'Free' }],
+    [{ _id: 'a1', total: 4, free: 1 }, { _id: 'b2', total: 5, free: 5 }],
+  );
+  const courses = await loadPublicCatalog(db);
+  assert.deepEqual(courses.map((c) => [c.id, c.free]), [['b2', true], ['a1', false]]);
 });
 
 test('descriptions become short plain-text previews with entities decoded', async () => {
@@ -85,6 +96,6 @@ test('descriptions become short plain-text previews with entities decoded', asyn
 
 test('missing or non-string fields become empty strings so the page props serialize', async () => {
   const [course] = await loadPublicCatalog(recordingDb([{ _id: { toString: () => 'oid1' }, title: 7 }]));
-  assert.deepEqual(course, { _id: 'oid1', id: 'oid1', title: '', description: '', category: '', difficulty: '', thumbnail: '' });
+  assert.deepEqual(course, { _id: 'oid1', id: 'oid1', title: '', description: '', category: '', difficulty: '', thumbnail: '', free: false });
   assert.doesNotThrow(() => JSON.stringify(course));
 });

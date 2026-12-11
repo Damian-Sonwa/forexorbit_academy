@@ -260,21 +260,21 @@ test('rendering: label, lesson, the opening, what follows and the sign-up, at de
   assert.match(html, /href="\/signup\?next=%2Fcourses%2F[a-f0-9]{24}&amp;role=student"[^>]*data-testid="preview-signup"/);
   assert.match(html, /Continue learning: create your free account/);
   assert.match(html, /Beginner/);
-  assert.match(html, /aria-current="page"/, 'the outline marks where the preview sits');
-  // Desktop: reading column and a sticky course card; phones: the outline folds away and a
-  // sign-up bar sticks to the bottom while reading.
-  assert.match(html, /lg:grid lg:grid-cols-\[minmax\(0,1fr\)_20rem\]/);
-  assert.match(html, /data-testid="preview-share"[\s\S]*?Free: the lesson overview\./);
-  assert.match(html, /<details[^>]*data-testid="preview-outline-mobile"/);
-  assert.match(html, /data-testid="preview-sticky-cta"/);
+  // One reading column and ONE continuation card: no side cards, outline panels or sticky bars.
+  assert.match(html, /max-w-\[44rem\]/);
+  for (const gone of ['preview-share', 'preview-outline', 'preview-outline-mobile', 'preview-sticky-cta', 'Step 1 · Learn it']) {
+    assert.ok(!html.includes(gone), `${gone} is gone`);
+  }
+  assert.equal((html.match(/data-testid="preview-signup"/g) || []).length, 1, 'one sign-up button');
+  assert.equal((html.match(/rounded-2xl border border-line bg-surface-1/g) || []).length, 1, 'one card');
   assert.match(html, /minutes of reading/);
   assert.match(html, />Recap<|>Exercises<|>Quiz</, 'closing sections are tagged');
-  // The continuation card, organised as a teacher would: learn it, see it explained, put it to work.
-  assert.match(html, /Step 1 · Learn it[\s\S]*Step 2 · See it explained[\s\S]*Step 3 · Put it to work/);
-  assert.match(html, /Selected video walkthroughs that show the ideas in action/, 'shown because the course has a video');
-  assert.match(html, /Practice questions, with answers to check yourself/);
-  assert.match(html, /A short quiz to confirm you have understood/);
-  assert.match(html, /Move on to the next lesson: Currency pairs/);
+  // Inside the card: what is still to come, how it is taught (only what is true), what comes after.
+  assert.match(html, /data-testid="preview-upcoming"[\s\S]*data-testid="preview-support"[\s\S]*practice desk[\s\S]*data-testid="preview-signup"/);
+  assert.match(html, /Selected video walkthroughs/, 'shown because the course has a video');
+  assert.match(html, /Practice questions with answers/);
+  assert.match(html, /A short quiz/);
+  assert.match(html, /move on to <span[^>]*>Currency pairs<\/span>/);
   assert.doesNotMatch(html, /chart illustration/, 'no illustrations claimed when the lesson has none');
   // Without videos, the video line is not shown.
   const noVideo = { ...body, support: { ...body.support, videos: 0 } };
@@ -285,7 +285,11 @@ test('landing page: course cards lead visitors to the free lesson when the cours
   const page = read('pages/index.tsx');
   assert.match(page, /const \{ listPublicPreviews \} = require\('@\/lib\/lesson-preview'\)/, 'pre-rendered with the catalogue');
   assert.match(page, /previews: \{\} \}, revalidate: 1/, 'no database at build time');
-  assert.match(page, /\{!isAuthenticated && previewLesson && !course\.enrolled \? \(/);
+  assert.match(page, /\) : !isAuthenticated && previewLesson && !course\.enrolled \? \(/);
+  // A free course skips the preview: one "Open course" straight to sign-up, listed first.
+  assert.match(page, /\{free && !course\.enrolled \? \(\s*<Link href=\{courseHref\}[^>]*data-testid="landing-free-open"/);
+  assert.match(page, /free \? `\$\{signupHref\(`\/courses\/\$\{courseId\}`\)\}&role=student`/);
+  assert.match(page, /\{freeFirst\(courses\)\.map\(\(course\) => \(/);
   assert.match(page, /const previewHref = `\/courses\/\$\{courseId\}\/preview`;/);
   assert.match(page, /data-testid="landing-preview-link"[^>]*>\s*Read a free lesson/);
   assert.match(page, /previewLesson=\{previews\[String\(course\._id \|\| course\.id\)\] \|\| null\}/);

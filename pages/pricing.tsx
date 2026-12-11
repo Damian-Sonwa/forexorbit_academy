@@ -30,11 +30,14 @@ const included = [
 const free = [
   { title: 'Your account', text: 'Signing up needs no card.' },
   { title: 'Enrolling', text: 'Enroll in any course at no charge.' },
+  { title: 'A free course', text: 'How to Spot Forex Scams is free from start to finish, quizzes included.' },
   { title: 'Free previews', text: 'Selected courses offer free preview lessons, so you can judge them before you pay.' },
+  { title: 'Offline reading', text: 'Save any lesson you can open and read it later without a connection.' },
   { title: 'Demo lessons', text: 'Lessons marked as demo are always free.' },
   { title: 'The demo desk', text: 'Practise with virtual money. The desk never places a real order.' },
   { title: 'Community rooms', text: 'Ask questions in the room that matches your level.' },
   { title: 'Booking a consultation', text: 'The booking flow has no charge.' },
+  { title: 'Inviting friends', text: 'Share your invite link: each friend who finishes a first lesson earns you points, and the first earns the Ambassador badge.' },
 ];
 
 const steps = [
@@ -81,7 +84,7 @@ export default function Pricing() {
         <title>Pricing | ForexOrbit Academy</title>
         <meta
           name="description"
-          content={`ForexOrbit Academy pricing: ${COURSE_PRICE_LABEL} once per course plus the Paystack service fee. Free previews on selected courses, demo lessons, the demo desk, and the community are free.`}
+          content={`ForexOrbit Academy pricing: ${COURSE_PRICE_LABEL} once per course plus the Paystack service fee. A free scam-awareness course, free previews on selected courses, demo lessons, offline reading, the demo desk, and the community are free.`}
         />
       </Head>
 

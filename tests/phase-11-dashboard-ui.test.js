@@ -250,12 +250,12 @@ test('format helpers: signs without arithmetic, labels, relative time', () => {
 // Overview structure: tabs, limits, disclosures
 // ---------------------------------------------------------------------------
 
-test('page structure: four tabs, one panel at a time, synced to ?tab=', () => {
+test('page structure: five tabs, one panel at a time, synced to ?tab=', () => {
   const page = read('pages/dashboard.tsx');
   assert.match(page, /role="tablist"/);
   assert.match(page, /aria-selected=\{tab === id\}/);
-  assert.match(page, /const TABS: Array<\[Tab, string\]> = \[\['overview', 'Overview'\], \['learning', 'Learning'\], \['assessments', 'Assessments'\], \['practice', 'Practice'\]\];/);
-  for (const id of ['overview', 'learning', 'assessments', 'practice']) assert.match(page, new RegExp(`\\{tab === '${id}' && \\(\\s*<div role="tabpanel" id="panel-${id}"`), id);
+  assert.match(page, /const TABS: Array<\[Tab, string\]> = \[\['overview', 'Overview'\], \['learning', 'Learning'\], \['assessments', 'Assessments'\], \['practice', 'Practice'\], \['community', 'Invite & community'\]\];/);
+  for (const id of ['overview', 'learning', 'assessments', 'practice', 'community']) assert.match(page, new RegExp(`\\{tab === '${id}' && \\(\\s*<div role="tabpanel" id="panel-${id}"`), id);
   assert.match(page, /isTab\(router\.query\.tab\) \? router\.query\.tab : 'overview'/, 'unknown ?tab= values fall back to the overview');
   assert.match(page, /shallow: true/, 'switching tabs does not refetch the page');
 });
@@ -267,7 +267,11 @@ test('overview: short lists, no duplicate Continue, secondary items in disclosur
   assert.ok(!page.includes('notifications-disclosure') && !page.includes('NotificationsPanel'), 'notifications are in the header bell, not repeated on the dashboard');
   for (const id of ['more-activity', 'reminders-disclosure', 'milestones-disclosure', 'recent-results-disclosure', 'score-trend-disclosure']) assert.ok(page.includes(`testId="${id}"`), id);
   const overview = page.slice(page.indexOf("{tab === 'overview'"), page.indexOf("{tab === 'learning'"));
-  for (const heavy of ['MyCourses', 'LearningActivity', 'Milestones items', 'PracticePanel', 'AssessmentSummary']) assert.ok(!overview.includes(heavy), `${heavy} is not on the overview`);
+  for (const heavy of ['MyCourses', 'LearningActivity', 'Milestones items', 'PracticePanel', 'AssessmentSummary', '<YourPath', '<MarketNow', '<InviteCard', '<TermOfDay', '<CommunityCard', '<ActivityList']) assert.ok(!overview.includes(heavy), `${heavy} is not on the overview`);
+  // First sight keeps what a student acts on; the rest is one shortcut away.
+  for (const keep of ['<KeyFigures', 'title="Up next"', 'title="Due soon"', '<PracticalTasksCard', '<RemindersPanel', 'data-testid="overview-shortcuts"']) assert.ok(overview.includes(keep), `${keep} stays on the overview`);
+  assert.match(page, /\{ key: 'invite', Icon: Gift, label: 'Invite friends'[^}]*onClick: \(\) => openTab\('community'\) \}/);
+  assert.match(page, /\{ key: 'saved', Icon: CloudDownload, label: 'Saved lessons'[^}]*href: '\/saved' \}/);
 });
 
 test('key figures: four figures from the overview and this week', () => {

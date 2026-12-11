@@ -21,6 +21,8 @@ export interface Course {
   prerequisites?: string;
   estimatedHours?: number;
   modules?: Array<{ id: string; title: string }>;
+  /** Every lesson is a free preview, so the whole course is free (lib/free-courses.js). */
+  free?: boolean;
   /** Lifecycle state (lib/course-lifecycle.js). */
   status?: 'draft' | 'in_review' | 'published' | 'archived';
   /** Changes this member may make; staff only. */
