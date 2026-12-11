@@ -36,8 +36,12 @@ class ApiClient {
 
     // Handle auth errors
     this.client.interceptors.response.use(
-      (response) => response,
+      (response) => {
+        lastServerContactAt = Date.now();
+        return response;
+      },
       (error) => {
+        if (error && error.response) lastServerContactAt = Date.now();
         const safe = messageFromUnknown(error);
         if (safe && error && typeof error === 'object') {
           error.message = safe;
@@ -124,6 +128,16 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient();
+
+/**
+ * When this tab last heard back from the API (any answer). Each such request carried the session
+ * cookie and so kept the session's idle window open; the activity keep-alive in hooks/useAuth.tsx
+ * uses it to avoid sending a request when one was made recently.
+ */
+let lastServerContactAt = 0;
+export function lastServerContact(): number {
+  return lastServerContactAt;
+}
 
 export function isUnauthorizedError(err: unknown): boolean {
   return (err as { response?: { status?: number } } | null)?.response?.status === 401;

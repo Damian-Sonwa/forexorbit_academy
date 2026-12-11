@@ -1,15 +1,17 @@
 /**
  * Sign-in / sign-up / password pages. A calm two-column layout: on large screens a short, structured
  * account of what ForexOrbit is (three real features and the education-only note) beside the form;
- * on phones and tablets the form alone, centred. No illustration: the form is the focus. The auth
- * backdrop (body[data-surface='auth']) supplies the grid and glow; one faint orbit ring sits behind
- * the left column.
+ * on phones and tablets the form alone, centred. No illustration: the form is the focus. Behind
+ * everything, the homepage's topographic contours (HeroContours), masked so they read around the
+ * edges and soften behind the form (styles/landing.css, .lx-auth-contours); the auth backdrop
+ * (body[data-surface='auth']) supplies the glow and a quieter grid.
  */
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { BookOpen, LineChart, MessageSquareText } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import ThemeToggle from '@/components/ThemeToggle';
+import HeroContours from '@/components/landing/HeroContours';
 
 export const authFieldClass =
   'input mt-1.5 !text-base';
@@ -39,7 +41,11 @@ export function AuthFrame({
   switcher: ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-col text-ink">
+    <div className="relative isolate flex min-h-screen flex-col text-ink">
+      {/* The homepage's contour lines, fixed behind the page (decorative). */}
+      <div aria-hidden className="lx-auth-contours pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <HeroContours />
+      </div>
       <header className="flex items-center justify-between gap-4 px-5 pt-5 sm:px-10 sm:pt-6 lg:px-12">
         <Link href="/" aria-label="FX Orbit Academy home" className="inline-flex transition-opacity duration-200 hover:opacity-85">
           <BrandLogo priority className="h-8 sm:h-10" />
@@ -50,10 +56,6 @@ export function AuthFrame({
       <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-5 py-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_30rem] lg:gap-20 lg:px-12 lg:py-12">
         {/* What ForexOrbit is: large screens only, so phones go straight to the form. */}
         <section aria-label="About ForexOrbit Academy" className="relative hidden lg:block">
-          <svg aria-hidden className="pointer-events-none absolute -left-24 -top-16 h-[30rem] w-[42rem] text-primary-500 opacity-[0.18]" viewBox="0 0 640 460" fill="none">
-            <ellipse cx="320" cy="230" rx="300" ry="150" transform="rotate(-14 320 230)" stroke="currentColor" />
-            <ellipse className="auth-orbit-drift" cx="320" cy="230" rx="250" ry="112" transform="rotate(-14 320 230)" stroke="currentColor" strokeDasharray="0.1 8" strokeLinecap="round" strokeWidth="1.4" />
-          </svg>
           <div className="relative max-w-md">
             <p className="page-kicker">Forex education</p>
             <h2 className="mt-4 font-display text-[2.5rem] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">

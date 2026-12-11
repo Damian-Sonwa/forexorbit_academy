@@ -6,6 +6,8 @@ export const BUILDER_LESSON_LIMIT: number;
 export type BuilderLesson = {
   id: string;
   title: string;
+  tagline: string;
+  titleSize: 'standard' | 'large' | 'display';
   moduleId: string | null;
   order: number;
   blocks: Block[];
@@ -45,6 +47,7 @@ export type BuilderCourse = {
   assets: BuilderAsset[];
   curriculumVersion: number | null;
   readiness: Readiness;
+  textPreview: import('./lesson-preview').PreviewStatus;
   permissions: { editContent: boolean; transitions: string[]; reassign: boolean; delete: boolean };
   truncated: boolean;
 };

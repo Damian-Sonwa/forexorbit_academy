@@ -684,7 +684,8 @@ test('role: the sign-up page starts with nothing chosen; both buttons wait for a
   assert.match(page, /if \(!role\) \{\s*setError\('Choose Student or Instructor first\.'\);/);
   assert.match(page, /router\.query\.role === 'instructor'\) setRole\('instructor'\)/, 'Apply to teach still preselects Instructor');
   assert.equal(page.includes('<select'), false, 'the old dropdown is gone');
-  assert.match(read('hooks/useAuth.tsx'), /signup = async \(email: string, password: string, name: string, role: string\)/);
+  // `next` (optional): the course a visitor previewed, carried through email verification.
+  assert.match(read('hooks/useAuth.tsx'), /signup = async \(email: string, password: string, name: string, role: string, next\?: string \| null\)/);
   const tsc = require('typescript');
   const React = require('react');
   const { renderToStaticMarkup } = require('react-dom/server');

@@ -10,7 +10,8 @@
  */
 
 import { useState, useEffect, useCallback, useRef, createContext, useContext, ReactNode } from 'react';
-import { apiClient, isUnauthorizedError } from '@/lib/api-client';
+import { apiClient, isUnauthorizedError, lastServerContact } from '@/lib/api-client';
+import { KEEPALIVE_CHECK_MS, shouldKeepAlive } from '@/lib/session-keepalive';
 import { sessionChangeSettled } from '@/lib/session-change';
 import { clearEarly } from '@/lib/early-requests';
 
@@ -101,7 +102,7 @@ interface AuthContextType {
   loading: boolean;
   /** Resolves to the signed-in profile (including its onboarding state). */
   login: (email: string, password: string) => Promise<User>;
-  signup: (email: string, password: string, name: string, role: string) => Promise<SignupResult>;
+  signup: (email: string, password: string, name: string, role: string, next?: string | null) => Promise<SignupResult>;
   /** Ends this browser's session on the server and in every open tab. */
   logout: () => Promise<void>;
   /** Re-reads /auth/me into the shared user (after a profile or photo change). */
@@ -187,6 +188,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // An active person is not idle: while signed in, clicks, keys, scrolling and touches keep the
+  // session open on pages that make no requests (lib/session-keepalive.ts). Nothing is stored.
+  useEffect(() => {
+    if (!user?.id) return;
+    let lastInteractionAt = Date.now();
+    const mark = () => { lastInteractionAt = Date.now(); };
+    const events: (keyof WindowEventMap)[] = ['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'];
+    for (const name of events) window.addEventListener(name, mark, { passive: true });
+    const timer = window.setInterval(() => {
+      if (shouldKeepAlive({ visible: document.visibilityState === 'visible', lastInteractionAt, lastServerContactAt: lastServerContact(), now: Date.now() })) {
+        void apiClient.get('/auth/me').catch(() => undefined);
+      }
+    }, KEEPALIVE_CHECK_MS);
+    return () => {
+      for (const name of events) window.removeEventListener(name, mark);
+      window.clearInterval(timer);
+    };
+  }, [user?.id]);
+
   // One shared profile for every component. It is refreshed when the tab becomes visible again
   // (throttled), which also notices a session that ended while the tab was in the background.
   useEffect(() => {
@@ -254,7 +274,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // The role is the person's explicit choice: there is no default (the server refuses a missing one).
-  const signup = async (email: string, password: string, name: string, role: string) => {
+  const signup = async (email: string, password: string, name: string, role: string, next?: string | null) => {
     // Normalize email (trim + lowercase)
     const normalizedEmail = email.trim().toLowerCase();
 
@@ -263,6 +283,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
       name,
       role,
+      ...(next ? { next } : {}),
     });
 
     // Students are approved and signed in at once (the server set the cookie). Instructors wait for

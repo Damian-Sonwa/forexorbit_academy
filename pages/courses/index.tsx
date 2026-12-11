@@ -3,7 +3,8 @@
  * List all available courses
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { apiClient } from '@/lib/api-client';
 import { BookOpen } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -13,6 +14,13 @@ import { CourseCardSkeleton, LoadingStatus } from '@/components/loading';
 import { useCourses } from '@/hooks/useCourses';
 
 export default function CoursesPage() {
+  // Courses with a free text preview (public; titles only), for the "Read a free lesson" links.
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+  useEffect(() => {
+    apiClient.get<{ previews: Array<{ courseId: string; lessonTitle: string }> }>('/courses/previews')
+      .then((r) => setPreviews(Object.fromEntries((r.previews || []).map((p) => [p.courseId, p.lessonTitle]))))
+      .catch(() => setPreviews({}));
+  }, []);
   const [filters, setFilters] = useState({ category: '', difficulty: '', search: '' });
   const { courses, loading, error, enroll, unenroll, refetch } = useCourses(filters);
 
@@ -108,6 +116,7 @@ export default function CoursesPage() {
                         course={course}
                         onEnroll={enroll}
                         onUnenroll={unenroll}
+                        previewLesson={previews[String(course._id || course.id)] || null}
                       />
                     ))}
                   </div>

@@ -7,6 +7,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getDb } from '@/lib/mongodb';
 import { loadPublicCatalog } from '@/lib/public-catalog';
+import { listPublicPreviews } from '@/lib/lesson-preview';
+import { publicCourseFilter } from '@/lib/course-lifecycle';
 import { robotsTxt, sitemapXml } from '@/lib/seo';
 import { appOriginConfig } from '@/lib/request-guard';
 
@@ -24,9 +26,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
   if (req.query.file === 'sitemap') {
     if (!origin) return res.status(404).end();
-    let courses: Array<{ id: string }> = [];
+    let courses: Array<{ id: string; preview?: boolean }> = [];
     try {
-      courses = (await loadPublicCatalog(await getDb())).map((c) => ({ id: c.id }));
+      const db = await getDb();
+      // Public courses, and their free text preview pages where one exists (lib/lesson-preview.js).
+      const [catalog, previews] = await Promise.all([loadPublicCatalog(db), listPublicPreviews(db, { publicFilter: publicCourseFilter() })]);
+      const withPreview = new Set(previews.map((p) => p.courseId));
+      courses = catalog.map((c) => ({ id: c.id, preview: withPreview.has(c.id) }));
     } catch {
       console.error(JSON.stringify({ event: 'sitemap', result: 'catalog_unavailable' }));
     }

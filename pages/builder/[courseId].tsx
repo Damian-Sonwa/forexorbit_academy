@@ -16,7 +16,7 @@ import { ArrowLeft, Eye, FileText, FolderOpen, LayoutList, Rocket, Settings2 } f
 import Header from '@/components/Header';
 import CurriculumPanel, { type OutlineLessonInfo } from '@/components/builder/CurriculumPanel';
 import LessonEditor from '@/components/builder/LessonEditor';
-import { DetailsPanel, FilesPanel, PublishPanel, STATUS_LABEL } from '@/components/builder/CoursePanels';
+import { DetailsPanel, FilesPanel, FreePreviewPanel, PublishPanel, STATUS_LABEL } from '@/components/builder/CoursePanels';
 import { copyBlocks } from '@/components/builder/BlockEditors';
 import type { LessonDraft } from '@/components/builder/useLessonAutosave';
 import { useAuth } from '@/hooks/useAuth';
@@ -155,7 +155,7 @@ export default function CourseBuilderPage() {
       }
       const source = copyOf ? data.lessons.find((l) => l.id === copyOf) : null;
       const body = source
-        ? { courseId, moduleId: target, title: `${source.title || 'Untitled lesson'} (copy)`.slice(0, 500), blocks: copyBlocks(source.blocks.filter((b) => b.type !== 'legacy')), isFreePreview: false }
+        ? { courseId, moduleId: target, title: `${source.title || 'Untitled lesson'} (copy)`.slice(0, 500), tagline: source.tagline, titleSize: source.titleSize, blocks: copyBlocks(source.blocks.filter((b) => b.type !== 'legacy')), isFreePreview: false }
         : { courseId, moduleId: target, title: 'Untitled lesson', blocks: [] };
       const created = await apiClient.post<{ id: string }>('/lessons', body);
       await load();
@@ -184,7 +184,7 @@ export default function CourseBuilderPage() {
   };
 
   const onLessonSaved = useCallback((lessonId: string, draft: LessonDraft, revision: number) => {
-    setData((d) => (d ? { ...d, lessons: d.lessons.map((l) => (l.id === lessonId ? { ...l, title: draft.title, blocks: draft.blocks, isFreePreview: draft.isFreePreview, revision, usesBlocks: true, kinds: lessonKinds({ blocks: draft.blocks }), minutes: readingMinutes({ blocks: draft.blocks, description: l.legacy.description, content: l.legacy.content }) } : l)) } : d));
+    setData((d) => (d ? { ...d, lessons: d.lessons.map((l) => (l.id === lessonId ? { ...l, title: draft.title, tagline: draft.tagline, titleSize: draft.titleSize, blocks: draft.blocks, isFreePreview: draft.isFreePreview, revision, usesBlocks: true, kinds: lessonKinds({ blocks: draft.blocks }), minutes: readingMinutes({ blocks: draft.blocks, description: l.legacy.description, content: l.legacy.content }) } : l)) } : d));
   }, []);
   const onDirtyChange = useCallback((lessonId: string, value: boolean) => setDirty((m) => (m[lessonId] === value ? m : { ...m, [lessonId]: value })), []);
   const onAssetAdded = useCallback((a: BuilderAsset) => setData((d) => (d ? { ...d, assets: [...d.assets.filter((x) => x.id !== a.id), a] } : d)), []);
@@ -331,6 +331,7 @@ export default function CourseBuilderPage() {
         {tab === 'details' && <DetailsPanel course={data.course} editable={editable} issues={readiness ? readiness.issues.filter((i) => i.area === 'details') : []} onConflict={() => void load()} onSaved={(d, updatedAt) => setData((x) => (x ? { ...x, course: { ...x.course, ...d, objectives: d.objectives.filter((o) => o.trim()), updatedAt } } : x))} />}
         {tab === 'files' && <FilesPanel courseId={courseId} assets={data.assets} editable={editable} onAdded={onAssetAdded} onRemoved={(id) => setData((d) => (d ? { ...d, assets: d.assets.filter((a) => a.id !== id) } : d))} />}
         {tab === 'publish' && readiness && <PublishPanel data={{ ...data, readiness }} onIssue={jumpTo} onChanged={() => void load()} />}
+        {tab === 'publish' && <FreePreviewPanel data={data} onChanged={() => void load()} />}
       </main>
 
       {deletingLesson && <DeleteLessonDialog lesson={deletingLesson} busy={busy} onCancel={() => setDeleting(null)} onConfirm={() => void confirmDeleteLesson(deletingLesson.id)} />}

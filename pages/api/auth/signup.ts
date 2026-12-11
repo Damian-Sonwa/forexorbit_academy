@@ -25,6 +25,7 @@ import { clientAddress } from '@/lib/client-ip';
 import { checkSignupFields } from '@/lib/signup-input';
 import { newVerification, reissueVerification } from '@/lib/email-verification';
 import { sendEmailVerificationEmail, sendExistingAccountNotice } from '@/lib/email';
+import { safeNextPath } from '@/lib/login-redirect';
 
 const signupLimiter = createAuthLimiter(SIGNUP_RULES);
 
@@ -68,6 +69,8 @@ export default async function handler(
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     // No default role: the person must choose Student or Instructor (lib/account-approval.js decideSignupRole).
     const { email, password, name, role } = body;
+    // Where the new student was heading (for example a course they previewed); internal paths only.
+    const next = safeNextPath(body.next);
 
     if (!email || !password || !name) {
       return res.status(400).json({ error: 'Name, email, and password are required' });
@@ -138,6 +141,7 @@ export default async function handler(
       token: verification.token,
       expiresAt: verification.fields.expiresAt,
       idempotencyKey: `email-verification/${userId.toString()}/${verification.fields.tokenHash.slice(0, 16)}`,
+      next,
     });
     console.log(JSON.stringify({ event: 'signup', verificationEmail: sent.ok ? 'sent' : 'not_sent' }));
 

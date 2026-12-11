@@ -138,13 +138,15 @@ export async function sendPasswordResetEmail(
 }
 
 /** The verification page with the token in the fragment (never sent to a server or logged). */
-export function buildEmailVerificationUrl(appBaseUrl: string, token: string): string {
-  return `${appBaseUrl}/verify-email#token=${encodeURIComponent(token)}`;
+export function buildEmailVerificationUrl(appBaseUrl: string, token: string, next?: string | null): string {
+  // `next`: where a new student was heading (a course they previewed); an internal path only.
+  const safe = typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : null;
+  return `${appBaseUrl}/verify-email#token=${encodeURIComponent(token)}${safe ? `&next=${encodeURIComponent(safe)}` : ''}`;
 }
 
 /** Emails an address-verification link. `idempotencyKey` must identify the link (one key per link). */
 export async function sendEmailVerificationEmail(
-  input: { to: string; name?: unknown; token: string; expiresAt: Date; idempotencyKey: string },
+  input: { to: string; name?: unknown; token: string; expiresAt: Date; idempotencyKey: string; next?: string | null },
   { env = process.env, timeoutMs = EMAIL_SEND_TIMEOUT_MS }: SendOptions = {}
 ): Promise<EmailResult> {
   const config = readEmailConfig(env);
@@ -155,7 +157,7 @@ export async function sendEmailVerificationEmail(
   const hours = Math.max(1, Math.round((input.expiresAt.getTime() - Date.now()) / 3600000));
   const message = emailVerificationEmail({
     name: input.name,
-    verifyUrl: buildEmailVerificationUrl(config.appBaseUrl, input.token),
+    verifyUrl: buildEmailVerificationUrl(config.appBaseUrl, input.token, input.next),
     resendUrl: `${config.appBaseUrl}/verify-email`,
     expiresInHours: hours,
   });

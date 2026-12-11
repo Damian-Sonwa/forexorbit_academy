@@ -241,6 +241,14 @@ test('page: the owner\'s hero and community images, light, recorded, and never p
   assert.equal(fs.existsSync(path.join(ROOT, 'public', 'images', 'young-trader-forex.webp')), false, 'the full-size auth illustration is gone');
   assert.match(read('components/landing/TwoWaysIn.tsx'), /young-trader-240\.webp[\s\S]*loading="lazy"/);
   assert.equal(read('components/auth/AuthFrame.tsx').includes('<img'), false, 'auth pages have no illustration');
+  // December 2026: the sign-in pages share the homepage contours, decorative and masked away from the form.
+  const frame = read('components/auth/AuthFrame.tsx');
+  assert.match(frame, /<div aria-hidden className="lx-auth-contours pointer-events-none fixed inset-0 -z-10 overflow-hidden">\s*<HeroContours \/>/);
+  assert.doesNotMatch(frame, /auth-orbit-drift|<ellipse/, 'the old orbit ring is gone');
+  const css = read('styles/landing.css');
+  assert.ok(css.includes('.lx-auth-contours .lx-contours {'), 'auth composition');
+  assert.ok(css.includes('radial-gradient(19rem 31rem at 69.5% 60%'), 'a calm oval behind the form card');
+  assert.match(css, /@media \(max-width: 1023px\) \{\s*.lx-auth-contours .lx-contours \{/, 'a phone composition');
   // The hero image loads first; the community image loads lazily; both have real alt text.
   const scene = read('components/landing/HeroScene.tsx');
   const community = read('components/landing/Community.tsx');

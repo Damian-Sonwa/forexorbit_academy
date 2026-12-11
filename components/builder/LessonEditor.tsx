@@ -5,13 +5,13 @@
  */
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, CloudOff, Eye, History, Loader2, PenLine } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CloudOff, Eye, History, Loader2, PenLine, Type } from 'lucide-react';
 import { AddBlockMenu, BlockEditor, BlockFrame, copyBlocks, emptyBlock, pendingImages } from '@/components/builder/BlockEditors';
 import ActivitiesPanel from '@/components/builder/ActivitiesPanel';
 import AiAssistantPanel from '@/components/builder/AiAssistantPanel';
 import { lessonAsText, wordCount } from '@/lib/lesson-generation';
 import LessonPreview, { PreviewBanner, type PreviewQuiz } from '@/components/course/LessonPreview';
-import { useLessonAutosave, type LessonDraft, type SaveStatus } from '@/components/builder/useLessonAutosave';
+import { useLessonAutosave, type LessonDraft, type SaveStatus, type TitleSize } from '@/components/builder/useLessonAutosave';
 import { apiClient } from '@/lib/api-client';
 import { newId, type Block, type BlockType, type DeltaOp, type ReadinessIssue } from '@/lib/course-content';
 import type { BuilderAsset, BuilderLesson } from '@/lib/course-curriculum';
@@ -32,6 +32,114 @@ export function SaveIndicator({ status, savedAt, onSave }: { status: SaveStatus;
       {m.text}
       {onSave && (status === 'dirty' || status === 'retrying') && <button type="button" className="ml-1 font-semibold text-primary-600 hover:underline dark:text-primary-400" onClick={onSave}>Save now</button>}
     </span>
+  );
+}
+
+const TITLE_SIZES: Array<[TitleSize, string]> = [['standard', 'Standard'], ['large', 'Large'], ['display', 'Extra large']];
+/** The editor shows the title at the size students will see (styles/globals.css .lesson-title*). */
+const TITLE_SIZE_CLASS: Record<TitleSize, string> = {
+  standard: 'text-[1.375rem] leading-snug sm:text-[1.75rem] sm:leading-tight',
+  large: 'text-[1.75rem] leading-tight sm:text-[2.25rem] sm:leading-[1.12]',
+  display: 'text-[2rem] leading-[1.1] sm:text-[2.875rem] sm:leading-[1.05]',
+};
+const TAGLINE_MAX = 160;
+
+/**
+ * The lesson's heading, framed like the content blocks below it: the headline (at the size the
+ * author picks, shown as students will see it), a one-line tagline that tells the reader why the
+ * lesson matters to them, and the free-preview switch. Saved with the lesson (autosave).
+ */
+function HeadingCard({ titleId, titleInput, draft, editable, kicker, onChange }: {
+  titleId: string;
+  titleInput: React.RefObject<HTMLTextAreaElement>;
+  draft: LessonDraft;
+  editable: boolean;
+  kicker: string;
+  onChange: (next: LessonDraft) => void;
+}) {
+  const taglineId = useId();
+  const taglineInput = useRef<HTMLTextAreaElement>(null);
+  // The headline and tagline wrap instead of scrolling sideways (phones); each box grows with it.
+  useEffect(() => {
+    for (const el of [titleInput.current, taglineInput.current]) {
+      if (!el) continue;
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight}px`;
+    }
+  }, [draft.title, draft.tagline, draft.titleSize, titleInput]);
+  const hint = !editable
+    ? 'The heading cannot be changed while the course is in review or live.'
+    : !draft.title.trim()
+      ? 'A title is needed before publishing. Saved automatically.'
+      : !draft.tagline.trim()
+        ? 'Tip: speak to the reader, e.g. “Why your stop-loss keeps getting hit, and where to place it instead.”'
+        : 'Saved automatically. Students see the heading at the top of the lesson.';
+  return (
+    <section className="rounded-2xl border border-line bg-surface-1 transition-colors focus-within:border-primary-500/60" aria-label="Lesson heading" data-testid="lesson-heading">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-1.5">
+        <Type className="h-3.5 w-3.5 text-ink-subtle" aria-hidden />
+        <span className="text-2xs font-semibold uppercase tracking-[0.12em] text-ink-subtle">Lesson heading</span>
+        <div role="radiogroup" aria-label="Headline size" className="ml-auto inline-flex rounded-lg border border-line bg-surface-2 p-0.5">
+          {TITLE_SIZES.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={draft.titleSize === value}
+              disabled={!editable}
+              onClick={() => onChange({ ...draft, titleSize: value })}
+              className={`rounded-md px-2 py-0.5 text-2xs font-semibold transition-colors disabled:cursor-not-allowed ${draft.titleSize === value ? 'bg-surface-1 text-ink shadow-sm' : 'text-ink-subtle hover:text-ink'}`}
+              data-testid={`title-size-${value}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="px-4 pb-4 pt-3 sm:px-5 sm:pb-5">
+        <p className="page-kicker mb-2">{kicker}</p>
+        <label htmlFor={titleId} className="sr-only">Lesson title</label>
+        <textarea
+          id={titleId}
+          ref={titleInput}
+          rows={1}
+          className={`block w-full resize-none overflow-hidden border-0 bg-transparent p-0 font-display font-semibold tracking-[-0.025em] text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-0 ${TITLE_SIZE_CLASS[draft.titleSize]}`}
+          placeholder="Name this lesson"
+          maxLength={500}
+          value={draft.title}
+          readOnly={!editable}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+          onChange={(e) => onChange({ ...draft, title: e.target.value.replace(/\s*\n\s*/g, ' ') })}
+          data-testid="lesson-title"
+        />
+        <label htmlFor={taglineId} className="sr-only">Tagline</label>
+        <textarea
+          id={taglineId}
+          ref={taglineInput}
+          rows={1}
+          className="mt-2.5 block w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-base leading-relaxed text-ink-muted placeholder:text-ink-subtle focus:outline-none focus:ring-0 sm:text-lg"
+          placeholder="Add a tagline: why this lesson matters to the reader"
+          maxLength={TAGLINE_MAX}
+          value={draft.tagline}
+          readOnly={!editable}
+          onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+          onChange={(e) => onChange({ ...draft, tagline: e.target.value.replace(/\s*\n\s*/g, ' ') })}
+          data-testid="lesson-tagline-input"
+        />
+        <div className="mt-4 flex flex-wrap items-start gap-x-4 gap-y-2 border-t border-line pt-3 text-xs text-ink-subtle">
+          <p className="min-w-0 flex-1 leading-relaxed">{hint}</p>
+          {editable && (
+            <span className={`num shrink-0 ${draft.tagline.length > TAGLINE_MAX - 20 ? 'text-amber-700 dark:text-amber-300' : ''}`} aria-label={`Tagline ${draft.tagline.length} of ${TAGLINE_MAX} characters`}>
+              {draft.tagline.length}/{TAGLINE_MAX}
+            </span>
+          )}
+        </div>
+        <label className="mt-3 inline-flex items-center gap-2 text-sm text-ink-muted">
+          <input type="checkbox" className="h-4 w-4 accent-[var(--fo-brand)]" checked={draft.isFreePreview} disabled={!editable} onChange={(e) => onChange({ ...draft, isFreePreview: e.target.checked })} />
+          Free preview (anyone signed in can open this lesson before buying the course)
+        </label>
+      </div>
+    </section>
   );
 }
 
@@ -64,7 +172,7 @@ type Props = {
 
 export default function LessonEditor(props: Props) {
   const { courseId, lesson, editable, view } = props;
-  const initial = useMemo<LessonDraft>(() => ({ title: lesson.title, blocks: lesson.blocks, isFreePreview: lesson.isFreePreview }), [lesson.id, lesson.revision]); // eslint-disable-line react-hooks/exhaustive-deps
+  const initial = useMemo<LessonDraft>(() => ({ title: lesson.title, tagline: lesson.tagline || '', titleSize: lesson.titleSize || 'standard', blocks: lesson.blocks, isFreePreview: lesson.isFreePreview }), [lesson.id, lesson.revision]); // eslint-disable-line react-hooks/exhaustive-deps
   const auto = useLessonAutosave({
     lessonId: lesson.id,
     initial,
@@ -75,7 +183,7 @@ export default function LessonEditor(props: Props) {
   const { draft, update } = auto;
   const dirty = auto.status !== 'saved';
   const titleId = useId();
-  const titleInput = useRef<HTMLInputElement>(null);
+  const titleInput = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (!props.renameRequest || view !== 'edit') return;
     titleInput.current?.scrollIntoView({ block: 'center' });
@@ -166,6 +274,8 @@ export default function LessonEditor(props: Props) {
             courseId={courseId}
             lesson={lesson}
             title={draft.title}
+            tagline={draft.tagline}
+            titleSize={draft.titleSize}
             blocks={draft.blocks}
             position={props.position}
             total={props.total}
@@ -179,26 +289,14 @@ export default function LessonEditor(props: Props) {
         </>
       ) : (
         <div className="space-y-6">
-          <div>
-            <p className="page-kicker mb-2">Lesson {props.position} of {props.total}{props.moduleTitle ? ` · ${props.moduleTitle}` : ''}</p>
-            <label htmlFor={titleId} className="label">Lesson title</label>
-            <input
-              id={titleId}
-              ref={titleInput}
-              className="input !py-2 font-display !text-lg font-semibold tracking-[-0.02em] sm:!text-xl"
-              placeholder="Name this lesson"
-              maxLength={500}
-              value={draft.title}
-              readOnly={!editable}
-              onChange={(e) => update({ ...draft, title: e.target.value })}
-              data-testid="lesson-title"
-            />
-            <p className="mt-1.5 text-xs text-ink-subtle">{editable ? `${draft.title.trim() ? '' : 'A title is needed before publishing. '}Saved automatically. Students see it in the course outline.` : 'The title cannot be changed while the course is in review or live.'}</p>
-            <label className="mt-3 inline-flex items-center gap-2 text-sm text-ink-muted">
-              <input type="checkbox" className="h-4 w-4 accent-[var(--fo-brand)]" checked={draft.isFreePreview} disabled={!editable} onChange={(e) => update({ ...draft, isFreePreview: e.target.checked })} />
-              Free preview (anyone signed in can open this lesson before buying the course)
-            </label>
-          </div>
+          <HeadingCard
+            titleId={titleId}
+            titleInput={titleInput}
+            draft={draft}
+            editable={editable}
+            kicker={`Lesson ${props.position} of ${props.total}${props.moduleTitle ? ` · ${props.moduleTitle}` : ''}`}
+            onChange={update}
+          />
 
           <AiAssistantPanel
             courseId={courseId}

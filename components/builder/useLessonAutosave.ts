@@ -16,7 +16,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiClient } from '@/lib/api-client';
 import type { Block } from '@/lib/course-content';
 
-export type LessonDraft = { title: string; blocks: Block[]; isFreePreview: boolean };
+export type TitleSize = 'standard' | 'large' | 'display';
+export type LessonDraft = { title: string; tagline: string; titleSize: TitleSize; blocks: Block[]; isFreePreview: boolean };
 export type SaveStatus = 'saved' | 'dirty' | 'saving' | 'retrying' | 'invalid' | 'conflict';
 type Backup = LessonDraft & { revision: number; at: string };
 
@@ -46,7 +47,7 @@ function writeBackup(lessonId: string, backup: Backup | null) {
 }
 
 function same(a: LessonDraft, b: LessonDraft) {
-  return a.title === b.title && a.isFreePreview === b.isFreePreview && JSON.stringify(a.blocks) === JSON.stringify(b.blocks);
+  return a.title === b.title && a.tagline === b.tagline && a.titleSize === b.titleSize && a.isFreePreview === b.isFreePreview && JSON.stringify(a.blocks) === JSON.stringify(b.blocks);
 }
 
 function errorOf(err: unknown): { status: number; code?: string; error?: string; revision?: number } {
@@ -102,7 +103,7 @@ export function useLessonAutosave({ lessonId, initial, revision, enabled, onSave
     inflight.current = true;
     setStatus('saving');
     try {
-      const res = await apiClient.put<{ revision: number }>(`/lessons/${lessonId}`, { title: snapshot.title, blocks: snapshot.blocks, isFreePreview: snapshot.isFreePreview, baseRevision: revisionRef.current });
+      const res = await apiClient.put<{ revision: number }>(`/lessons/${lessonId}`, { title: snapshot.title, tagline: snapshot.tagline, titleSize: snapshot.titleSize, blocks: snapshot.blocks, isFreePreview: snapshot.isFreePreview, baseRevision: revisionRef.current });
       revisionRef.current = res.revision;
       savedRef.current = snapshot;
       attempt.current = 0;
@@ -162,8 +163,11 @@ export function useLessonAutosave({ lessonId, initial, revision, enabled, onSave
   const restore = useCallback(() => {
     if (!recovered) return;
     const { title, blocks, isFreePreview } = recovered;
+    // A backup from before taglines existed has neither field.
+    const tagline = typeof recovered.tagline === 'string' ? recovered.tagline : '';
+    const titleSize: TitleSize = recovered.titleSize === 'large' || recovered.titleSize === 'display' ? recovered.titleSize : 'standard';
     setRecovered(null);
-    update({ title, blocks, isFreePreview });
+    update({ title, tagline, titleSize, blocks, isFreePreview });
   }, [recovered, update]);
 
   const discardRecovered = useCallback(() => { setRecovered(null); writeBackup(lessonId, null); }, [lessonId]);

@@ -15,7 +15,7 @@ const { createServer } = require('http');
 const { parse } = require('url');
 const next = require('next');
 const { Server } = require('socket.io');
-const { readSessionCookie, resolveSession } = require('./lib/session-core');
+const { readSessionCookie, resolveSession, resolveSocketSession, touchSession } = require('./lib/session-core');
 const { decideOnboardingGate } = require('./lib/onboarding-gate');
 const { appOriginConfig, decideSocketOrigin, trustedOrigins } = require('./lib/request-guard');
 const { registerSessionSocketServer } = require('./lib/session-sockets');
@@ -133,14 +133,27 @@ app.prepare().then(async () => {
   // Lets API routes disconnect the sockets of a session they end (lib/session-sockets.js).
   registerSessionSocketServer(io);
 
-  // Sockets authenticate with the same HttpOnly session cookie as HTTP (lib/session-core.js). The
-  // id is never rotated over a socket (no cookie can be set there); HTTP requests rotate it.
+  // Sockets authenticate with the same HttpOnly session cookie as HTTP (lib/session-core.js): once,
+  // strictly, when they open (a rotated-away cookie cannot open a socket). The id is never rotated
+  // over a socket (no cookie can be set there); HTTP requests rotate it every 15 minutes, so later
+  // checks follow the rotation to the family's current session (resolveSocketSession). Re-checking
+  // the original token instead read as token reuse after 30 s and revoked the session: active
+  // people were signed out about every 15 minutes.
   const SOCKET_SESSION_RECHECK_MS = 30 * 1000;
   async function checkSocketSession(socket) {
     const { getDb } = require('./lib/mongodb');
-    const result = await resolveSession(await getDb(), socket.data.sessionToken, { rotate: false });
+    const result = await resolveSocketSession(await getDb(), socket.data.sessionId);
     socket.data.sessionCheckedAt = Date.now();
+    if (result.ok) socket.data.sessionId = result.sessionId;
     return result;
+  }
+  /** An event the person sent counts as activity for the idle timeout (written at most once a minute). */
+  const SOCKET_TOUCH_MS = 60 * 1000;
+  function touchSocketSession(socket) {
+    if (Date.now() - (socket.data.touchedAt || 0) < SOCKET_TOUCH_MS) return;
+    socket.data.touchedAt = Date.now();
+    const { getDb } = require('./lib/mongodb');
+    getDb().then((db) => touchSession(db, socket.data.sessionId)).catch(() => undefined);
   }
   function endSocketSession(socket) {
     socket.emit('session_ended');
@@ -154,8 +167,10 @@ app.prepare().then(async () => {
         communicationMetrics.count('socketRefused');
         return next(new Error('Authentication error'));
       }
-      socket.data.sessionToken = token;
-      const result = await checkSocketSession(socket);
+      // The cookie itself is checked strictly here (reuse detection applies); later checks use the id.
+      const { getDb } = require('./lib/mongodb');
+      const result = await resolveSession(await getDb(), token, { rotate: false });
+      socket.data.sessionCheckedAt = Date.now();
       if (!result.ok) {
         communicationMetrics.count('socketRefused');
         return next(new Error('Authentication error'));
@@ -167,6 +182,7 @@ app.prepare().then(async () => {
         return next(new Error('Onboarding required'));
       }
       socket.data.user = result.user;
+      socket.data.sessionId = result.session._id;
       socket.data.sessionFamilyId = result.session.familyId;
       next();
     } catch (error) {
@@ -180,10 +196,16 @@ app.prepare().then(async () => {
   // socket on a timer, so a revocation made by another server instance still takes effect.
   io.on('connection', (socket) => {
     socket.use((packet, next) => {
-      if (Date.now() - (socket.data.sessionCheckedAt || 0) < SOCKET_SESSION_RECHECK_MS) return next();
+      if (Date.now() - (socket.data.sessionCheckedAt || 0) < SOCKET_SESSION_RECHECK_MS) {
+        touchSocketSession(socket);
+        return next();
+      }
       checkSocketSession(socket)
         .then((result) => {
-          if (result.ok) return next();
+          if (result.ok) {
+            touchSocketSession(socket);
+            return next();
+          }
           endSocketSession(socket);
           return next(new Error('Authentication error'));
         })

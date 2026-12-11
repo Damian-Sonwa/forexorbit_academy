@@ -324,3 +324,74 @@ export function PublishPanel({ data, onIssue, onChanged }: { data: BuilderCourse
     </div>
   );
 }
+
+/**
+ * Free text preview (lib/lesson-preview.js): what a visitor can read without an account. The
+ * preview is cut from the saved lesson each time it is served, so edits flow through; this panel
+ * shows the current result, switches it on or off and can pin the source lesson. It is public only
+ * while the course is published. Saved through the course details route (same permissions).
+ */
+export function FreePreviewPanel({ data, onChanged }: { data: BuilderCourse; onChanged: () => void }) {
+  const status = data.textPreview;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const editable = data.permissions.editContent;
+  const published = data.course.status === 'published';
+  const save = async (next: { enabled: boolean; lessonId: string | null }) => {
+    setBusy(true); setError(null);
+    try { await apiClient.put(`/courses/${data.course.id}`, { textPreview: next }); onChanged(); }
+    catch (err) { setError(errorText(err, 'The preview setting could not be saved.')); }
+    finally { setBusy(false); }
+  };
+  if (!status) return null;
+  const { setting } = status;
+  return (
+    <section className="mt-8 rounded-2xl border border-line bg-surface-1 p-5 sm:p-6" aria-labelledby="free-preview-title" data-testid="free-preview-panel">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="free-preview-title" className="font-display text-lg font-semibold text-ink">Free lesson preview</h2>
+          <p className="mt-1 max-w-xl text-sm text-ink-muted">Visitors can read the opening of one lesson without an account, then sign up to continue. Cut from the saved lesson, so your edits appear automatically.</p>
+        </div>
+        <label className="inline-flex items-center gap-2 text-sm font-medium text-ink">
+          <input type="checkbox" className="h-4 w-4 accent-[var(--fo-brand)]" checked={setting.enabled} disabled={!editable || busy} onChange={(e) => void save({ ...setting, enabled: e.target.checked })} data-testid="free-preview-enabled" />
+          Show a free preview
+        </label>
+      </div>
+
+      {setting.enabled && (
+        <div className="mt-5 space-y-4">
+          <label className="block text-sm">
+            <span className="font-medium text-ink-muted">Preview lesson</span>
+            <select className="input mt-1.5 w-full sm:max-w-md" value={setting.lessonId || ''} disabled={!editable || busy} onChange={(e) => void save({ enabled: true, lessonId: e.target.value || null })} data-testid="free-preview-lesson">
+              <option value="">Automatic: the first suitable lesson</option>
+              {data.lessons.map((l) => <option key={l.id} value={l.id}>{l.title || 'Untitled lesson'}</option>)}
+            </select>
+          </label>
+          {status.ok ? (
+            <div className="flex items-start gap-3 rounded-xl border border-emerald-500/35 bg-emerald-500/[0.06] px-4 py-3 text-sm" data-testid="free-preview-status">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+              <div className="min-w-0 text-ink-muted">
+                <p className="font-semibold text-ink">“{status.lessonTitle}”: {status.previewWords} of {status.totalWords} words</p>
+                <p className="mt-0.5">{status.endsAfter ? `Ends after “${status.endsAfter}”.` : 'Shows the lesson’s opening.'}{status.upcoming[0] ? ` Starts again for students at “${status.upcoming[0]}”.` : ''}</p>
+                {published
+                  ? <a href={`/courses/${data.course.id}/preview`} target="_blank" rel="noreferrer" className="mt-1 inline-block font-semibold text-primary-700 hover:underline dark:text-primary-300">Open the public preview</a>
+                  : <p className="mt-1 text-xs text-ink-subtle">Public once the course is published.</p>}
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-start gap-3 rounded-xl border border-amber-500/45 bg-amber-500/[0.07] px-4 py-3 text-sm" data-testid="free-preview-status">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+              <div className="min-w-0 text-ink-muted">
+                <p className="font-semibold text-ink">Needs review: no preview is shown</p>
+                <p className="mt-0.5">{status.reason}</p>
+                {status.checked.filter((c) => !c.ok).map((c) => <p key={c.lessonId} className="mt-0.5 text-xs">“{c.title || 'Untitled lesson'}”: {c.reason}</p>)}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {!editable && <p className="mt-4 text-xs text-ink-subtle">The setting can be changed while the course is a draft (admins: at any time).</p>}
+      {error && <p className="mt-3 text-sm text-red-600" role="alert">{error}</p>}
+    </section>
+  );
+}

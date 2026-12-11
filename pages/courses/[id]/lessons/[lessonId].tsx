@@ -290,7 +290,7 @@ export default function LessonPage() {
   return shell(
     <>
       {/* Lesson header (shared with the builder preview) */}
-      <LessonHeader title={displayTitleHtml} position={navigation.position} total={navigation.total} moduleTitle={moduleTitle} />
+      <LessonHeader title={displayTitleHtml} tagline={(lesson as { tagline?: string } | null)?.tagline} titleSize={(lesson as { titleSize?: string } | null)?.titleSize} position={navigation.position} total={navigation.total} moduleTitle={moduleTitle} />
 
       <ContentAdInterstitial
         storageKey={`fo-ad-int-lesson-${String(lessonId)}`}

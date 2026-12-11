@@ -57,6 +57,8 @@ export default function Signup() {
   // Only that value is honoured; the server decides what each role may do.
   useEffect(() => {
     if (router.isReady && router.query.role === 'instructor') setRole('instructor');
+    // Coming from a free lesson preview: Student is preselected (the person can still change it).
+    if (router.isReady && router.query.role === 'student') setRole('student');
   }, [router.isReady, router.query.role]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -95,7 +97,7 @@ export default function Signup() {
     setLoading(true);
 
     try {
-      const result = await signup(normalizedEmail, password, name, role);
+      const result = await signup(normalizedEmail, password, name, role, nextPath);
 
       if (result.verificationRequired) {
         setVerifyEmail(normalizedEmail);

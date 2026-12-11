@@ -486,3 +486,36 @@
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Sign-in pages (components/auth/AuthFrame.tsx, .lx-auth-contours): the same contours behind the whole page, composed
+   like the homepage hero. Desktop: quiet behind the copy on the left, full strength around the form
+   on the right, where the contours' "rise" bends around the card, with a calm oval exactly behind
+   the card so no line crosses a field; faded at the very bottom. Phones and tablets: the form spans
+   the width, so the lines show above it (behind the logo) and below it, faint behind the fields.
+   Lighter in the light theme, where orange on cream reads stronger. */
+.lx-auth-contours .lx-contours {
+  opacity: 0.5;
+  mask-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.14) 32%, #000 56%),
+    radial-gradient(19rem 31rem at 69.5% 60%, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.06) 72%, #000 100%),
+    linear-gradient(180deg, #000 80%, transparent 100%);
+  -webkit-mask-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.14) 32%, #000 56%),
+    radial-gradient(19rem 31rem at 69.5% 60%, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.06) 72%, #000 100%),
+    linear-gradient(180deg, #000 80%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+.lx-auth-contours .lx-contours:is(.dark *) {
+  opacity: 0.62;
+}
+@media (max-width: 1023px) {
+  .lx-auth-contours .lx-contours {
+    opacity: 0.5;
+    mask-image: linear-gradient(180deg, #000 0%, #000 7%, rgba(0, 0, 0, 0.1) 22%, rgba(0, 0, 0, 0.1) 78%, #000 94%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 7%, rgba(0, 0, 0, 0.1) 22%, rgba(0, 0, 0, 0.1) 78%, #000 94%);
+  }
+  .lx-auth-contours .lx-contours:is(.dark *) {
+    opacity: 0.6;
+  }
+}

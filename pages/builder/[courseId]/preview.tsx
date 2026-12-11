@@ -130,6 +130,8 @@ export default function CoursePreviewPage() {
                   courseId={courseId}
                   lesson={lesson}
                   title={lesson.title}
+                  tagline={lesson.tagline}
+                  titleSize={lesson.titleSize}
                   blocks={lesson.blocks}
                   position={position}
                   total={order.length}

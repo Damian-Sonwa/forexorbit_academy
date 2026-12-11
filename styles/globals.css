@@ -162,8 +162,9 @@
     mask-image: radial-gradient(1200px 760px at 18% 0%, #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 82%);
   }
 
-  /* Auth: the ring is drawn around the illustration (AuthFrame). The grid fades from the middle. */
+  /* Auth: the contours (AuthFrame) carry the artwork, so the grid steps back and fades from the middle. */
   body[data-surface='auth']::before {
+    opacity: 0.5;
     -webkit-mask-image: radial-gradient(900px 620px at 50% 30%, #000 0%, transparent 78%);
     mask-image: radial-gradient(900px 620px at 50% 30%, #000 0%, transparent 78%);
   }
@@ -250,6 +251,17 @@
    */
   .lesson-title {
     @apply font-display font-semibold text-ink break-words text-[1.375rem] leading-snug tracking-[-0.02em] sm:text-[1.75rem] sm:leading-tight;
+  }
+  /* The author's headline size (course builder): large and display, for lessons that open a topic. */
+  .lesson-title-large {
+    @apply text-[1.75rem] leading-tight tracking-[-0.025em] sm:text-[2.25rem] sm:leading-[1.12];
+  }
+  .lesson-title-display {
+    @apply text-[2rem] leading-[1.1] tracking-[-0.03em] sm:text-[2.875rem] sm:leading-[1.05];
+  }
+  /* One line under the title that tells the reader why the lesson matters to them. */
+  .lesson-tagline {
+    @apply mt-2.5 max-w-2xl text-base leading-relaxed text-ink-muted sm:mt-3 sm:text-lg;
   }
   .lesson-h2,
   .rich-html-readable :where(h1, h2) {

@@ -47,6 +47,11 @@ export function resolveSession(db: Db, token: string, options?: { now?: Date; ro
   | { ok: true; user: SessionAccount; session: SessionRecord; token: string | null }
   | SessionRefusal
 >;
+export function resolveSocketSession(db: Db, sessionId: string, options?: { now?: Date }): Promise<
+  | { ok: true; user: SessionAccount; session: SessionRecord; sessionId: string }
+  | SessionRefusal
+>;
+export function touchSession(db: Db, sessionId: string, now?: Date): Promise<void>;
 export function revokeFamily(db: Db, familyId: string, reason: string, now?: Date): Promise<number>;
 export function revokeSessionById(db: Db, id: string, reason: string, now?: Date): Promise<number>;
 export function revokeUserSessions(db: Db, userId: string, reason: string, now?: Date): Promise<number>;

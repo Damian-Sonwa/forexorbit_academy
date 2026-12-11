@@ -379,7 +379,9 @@ test('source: the verification email uses Resend through the shared mailer, the 
   const fs = require('node:fs');
   const path = require('node:path');
   const email = fs.readFileSync(path.join(__dirname, '..', 'lib/email.ts'), 'utf8');
-  assert.match(email, /export function buildEmailVerificationUrl\(appBaseUrl: string, token: string\): string \{\n  return `\$\{appBaseUrl\}\/verify-email#token=\$\{encodeURIComponent\(token\)\}`;/);
+  // The token stays in the fragment (never sent to a server); an optional course path may follow it.
+  assert.match(email, /export function buildEmailVerificationUrl\(appBaseUrl: string, token: string, next\?: string \| null\): string \{/);
+  assert.match(email, /return `\$\{appBaseUrl\}\/verify-email#token=\$\{encodeURIComponent\(token\)\}\$\{safe \? `&next=\$\{encodeURIComponent\(safe\)\}` : ''\}`;/);
   assert.match(email, /kind: 'email_verification'/);
   const { loadModule: lm } = require('./helpers/ts-loader');
   const T = lm('lib/email-templates.ts');

@@ -225,3 +225,14 @@ test('help, legal and onboarding: real contact options; no personal email; no de
   assert.equal(supportMailto('A & B'), `mailto:${SUPPORT}?subject=A%20%26%20B`);
   assert.equal(feedbackMailto(), `mailto:${FEEDBACK}?subject=Product%20feedback`);
 });
+
+test('sidebar: the menu keeps its scroll position across pages and shows the active item; instructor Dashboard lights up only on the dashboard', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'components', 'Sidebar.tsx'), 'utf8');
+  assert.match(src, /let menuScrollTop = 0;/, 'kept outside the component, so a new page reuses it');
+  assert.match(src, /<nav ref=\{menuRef\} onScroll=\{\(e\) => \{ menuScrollTop = e\.currentTarget\.scrollTop; \}\}/);
+  assert.match(src, /menu\.scrollTop = menuScrollTop;/, 'restored before paint');
+  assert.match(src, /querySelector<HTMLElement>\('\[aria-current="page"\]'\)/, 'the active item is brought into view');
+  assert.doesNotMatch(src, /scrollIntoView/, 'only the menu scrolls, never the page');
+  assert.match(src, /isActive = router\.pathname === '\/instructor\/dashboard' && !router\.query\.section;/);
+  assert.match(src, /isActive = router\.pathname === '\/instructor\/dashboard' && router\.query\.section === 'courses';/);
+});

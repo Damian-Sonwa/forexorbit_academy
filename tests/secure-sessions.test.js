@@ -487,7 +487,11 @@ test('socket server: cookie handshake, origin check, no rotation, per-event and 
   assert.match(server, /origin: allowedOrigins,/);
   assert.doesNotMatch(server, /if \(!origin\) return callback\(null, true\)/, 'no-Origin connections are no longer waved through');
   assert.match(server, /readSessionCookie\(socket\.handshake\.headers\.cookie\)/);
-  assert.match(server, /resolveSession\(await getDb\(\), socket\.data\.sessionToken, \{ rotate: false \}\)/);
+  // The cookie is checked strictly (no rotation, reuse detection) when the socket opens; later
+  // checks follow HTTP's rotation by session id (tests/session-continuity.test.js). Re-presenting
+  // the original token signed active people out about every 15 minutes.
+  assert.match(server, /resolveSession\(await getDb\(\), token, \{ rotate: false \}\)/);
+  assert.match(server, /resolveSocketSession\(await getDb\(\), socket\.data\.sessionId\)/);
   assert.match(server, /socket\.use\(\(packet, next\) => \{/);
   assert.match(server, /setInterval\(async \(\) => \{\s*for \(const socket of io\.of\('\/'\)\.sockets\.values\(\)\) \{\s*try \{/, 'every socket on every tick');
   assert.match(server, /registerSessionSocketServer\(io\);/);

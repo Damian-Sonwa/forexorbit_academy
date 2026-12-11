@@ -14,7 +14,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useAuth } from '@/hooks/useAuth';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isNavHrefDisabled } from '@/lib/config/features';
 
 interface SidebarProps {
@@ -119,6 +119,16 @@ const CloseIcon = ({ className }: { className?: string }) => (
 //     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 9l-7 7-7-7" />
 //   </svg>
 // );
+
+/**
+ * Every page renders its own Sidebar, so each navigation mounted a fresh menu scrolled to the top:
+ * clicking an item low in a long menu (admin, Super Admin) jumped the menu back to "Dashboard" and
+ * hid the item just chosen. The menu's scroll position is kept here, in this tab's memory, and
+ * restored before paint; if the active item would still be out of view, the menu scrolls just
+ * enough to show it.
+ */
+let menuScrollTop = 0;
+const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export default function Sidebar({ }: SidebarProps) {
   // courseId, lessons, currentLessonId parameters reserved for future use
@@ -245,6 +255,21 @@ export default function Sidebar({ }: SidebarProps) {
   // };
 
   const navItems = getNavItems();
+  const menuRef = useRef<HTMLElement | null>(null);
+
+  useBeforePaint(() => {
+    const menu = menuRef.current;
+    if (!menu) return;
+    menu.scrollTop = menuScrollTop;
+    const active = menu.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!active) return;
+    const m = menu.getBoundingClientRect();
+    const a = active.getBoundingClientRect();
+    // Scroll the menu only (never the page) by the smallest amount that shows the active item.
+    if (a.top < m.top) menu.scrollTop -= m.top - a.top + 12;
+    else if (a.bottom > m.bottom) menu.scrollTop += a.bottom - m.bottom + 12;
+    menuScrollTop = menu.scrollTop;
+  }, [router.asPath, navItems.length, isCollapsed]);
   // Profile fields come from the shared auth context (one /auth/me read per session, refreshed
   // on tab focus and after profile changes) rather than a per-page fetch and 5-second polling.
   const profilePhoto = user?.profilePhoto;
@@ -368,7 +393,7 @@ export default function Sidebar({ }: SidebarProps) {
         </div>
 
         {/* Navigation, along the orbit track */}
-        <nav className="relative min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Sections">
+        <nav ref={menuRef} onScroll={(e) => { menuScrollTop = e.currentTarget.scrollTop; }} className="relative min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label="Sections">
           {!isCollapsed && <span aria-hidden className="pointer-events-none absolute bottom-6 left-[1.6rem] top-6 w-px bg-[linear-gradient(180deg,transparent,var(--fo-line-strong)_8%,var(--fo-line-strong)_92%,transparent)]" />}
           <ul className="relative space-y-0.5">
             {navItems.map((item, index) => {
@@ -380,9 +405,10 @@ export default function Sidebar({ }: SidebarProps) {
               let isActive = false;
               if (baseHref === '/instructor/dashboard') {
                 if (hasSection && sectionParam === 'courses') {
-                  isActive = router.query.section === 'courses';
+                  isActive = router.pathname === '/instructor/dashboard' && router.query.section === 'courses';
                 } else if (!hasSection) {
-                  isActive = !router.query.section;
+                  // Only on the dashboard itself; it used to light up on every instructor page.
+                  isActive = router.pathname === '/instructor/dashboard' && !router.query.section;
                 }
               } else {
                 isActive = isActiveRoute(baseHref, (item as any).tab);

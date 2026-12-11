@@ -24,10 +24,12 @@ export function PreviewBanner({ children }: { children?: React.ReactNode }) {
   );
 }
 
-export default function LessonPreview({ courseId, lesson, title, blocks, position, total, moduleTitle, quiz, resolveAsset, assetNames, prev, next }: {
+export default function LessonPreview({ courseId, lesson, title, tagline, titleSize, blocks, position, total, moduleTitle, quiz, resolveAsset, assetNames, prev, next }: {
   courseId: string;
   lesson: BuilderLesson;
   title: string;
+  tagline?: string;
+  titleSize?: string;
   blocks: Block[];
   position: number;
   total: number;
@@ -41,7 +43,7 @@ export default function LessonPreview({ courseId, lesson, title, blocks, positio
   const legacyLesson = { _id: lesson.id, description: lesson.legacy.description, content: lesson.legacy.content };
   return (
     <article className="lesson-column" data-testid="lesson-preview">
-      <LessonHeader title={title} position={position} total={total} moduleTitle={moduleTitle} />
+      <LessonHeader title={title} tagline={tagline} titleSize={titleSize} position={position} total={total} moduleTitle={moduleTitle} />
       <div className="mb-9">
         <LessonBlocks lesson={legacyLesson} blocks={blocks} mode="preview" resolveAsset={resolveAsset} assetNames={assetNames} />
       </div>

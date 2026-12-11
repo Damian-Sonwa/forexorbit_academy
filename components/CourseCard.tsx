@@ -18,10 +18,12 @@ interface CourseCardProps {
   course: Course;
   onEnroll?: (courseId: string) => void | Promise<void>;
   onUnenroll?: (courseId: string) => void | Promise<void>;
+  /** The course has a free text preview (lib/lesson-preview.js): link to it, with its lesson title. */
+  previewLesson?: string | null;
 }
 
 
-export default function CourseCard({ course, onEnroll, onUnenroll }: CourseCardProps) {
+export default function CourseCard({ course, onEnroll, onUnenroll, previewLesson = null }: CourseCardProps) {
   const { isAuthenticated } = useAuth();
   const courseId = course._id || course.id || '';
   const progress = Math.max(0, Math.min(100, Math.round(course.progress ?? 0)));
@@ -103,6 +105,11 @@ export default function CourseCard({ course, onEnroll, onUnenroll }: CourseCardP
             </>
           )}
         </div>
+        {previewLesson && !course.enrolled && (
+          <Link href={`/courses/${courseId}/preview`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 hover:underline dark:text-primary-300" data-testid="course-card-preview">
+            Read a free lesson: <span className="truncate font-medium text-ink-muted">{previewLesson}</span>
+          </Link>
+        )}
         {actionError ? <p role="alert" className="mt-2 text-sm text-down">{actionError}</p> : null}
       </div>
     </article>
