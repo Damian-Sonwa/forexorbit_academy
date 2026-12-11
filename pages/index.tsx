@@ -63,10 +63,13 @@ function CatalogEntry({
   course,
   isAuthenticated,
   onEnroll,
+  previewLesson = null,
 }: {
   course: Course;
   isAuthenticated: boolean;
   onEnroll: (courseId: string) => void | Promise<void>;
+  /** Title of the lesson in the course's free text preview (lib/lesson-preview.js), if it has one. */
+  previewLesson?: string | null;
 }) {
   const courseId = course._id || course.id || '';
   const [enrolling, setEnrolling] = useState(false);
@@ -84,6 +87,7 @@ function CatalogEntry({
     }
   };
   const courseHref = isAuthenticated ? `/courses/${courseId}` : loginHref(`/courses/${courseId}`);
+  const previewHref = `/courses/${courseId}/preview`;
   const [titleOnCover, setTitleOnCover] = useState(() => coverCarriesTitle(course));
   const description = previewText(course.description);
   const lessonCount = course.lessons?.length;
@@ -104,7 +108,16 @@ function CatalogEntry({
         </h3>
         {description ? <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--fo-text-muted)]">{description}</p> : null}
         <div className="mt-auto pt-6">
-          {isAuthenticated && !course.enrolled ? (
+          {/* Visitors: a course with a free preview leads with it (no account needed to read). */}
+          {!isAuthenticated && previewLesson && !course.enrolled ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Link href={previewHref} className="lx-btn lx-btn-primary !min-h-[2.75rem]" data-testid="landing-preview-link">
+                Read a free lesson
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link href={courseHref} className="text-sm font-semibold text-[var(--fo-text-muted)] underline-offset-4 hover:text-[var(--fo-text)] hover:underline">Open course</Link>
+            </div>
+          ) : isAuthenticated && !course.enrolled ? (
             <button type="button" onClick={() => void enroll()} disabled={enrolling} className="lx-btn lx-btn-primary !min-h-[2.75rem]">
               {enrolling ? 'Enrolling…' : 'Enroll'}
             </button>
@@ -113,6 +126,11 @@ function CatalogEntry({
               {course.enrolled ? 'Continue' : 'Open course'}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
+          )}
+          {previewLesson && !course.enrolled && (
+            <p className="mt-3 text-xs text-[var(--fo-text-subtle)]">
+              Free preview: {isAuthenticated ? <Link href={previewHref} className="font-semibold text-[var(--fo-brand-strong)] hover:underline">{previewLesson}</Link> : <span className="font-medium text-[var(--fo-text-muted)]">{previewLesson}</span>}
+            </p>
           )}
           {enrollError ? <p role="alert" className="mt-2 text-sm text-[var(--fo-down)]">{enrollError}</p> : null}
         </div>
@@ -183,10 +201,12 @@ const FAQ = [
 /** How often the pre-rendered catalog is refreshed in the background (seconds). */
 const CATALOG_REVALIDATE_SECONDS = 60;
 
-export const getStaticProps: GetStaticProps<{ initialCourses: Course[] }> = async () => {
+type Previews = Record<string, string>;
+
+export const getStaticProps: GetStaticProps<{ initialCourses: Course[]; previews: Previews }> = async () => {
   // No database at build time: the first request after a deploy fills the catalog.
   if (process.env.NEXT_PHASE === 'phase-production-build') {
-    return { props: { initialCourses: [] }, revalidate: 1 };
+    return { props: { initialCourses: [], previews: {} }, revalidate: 1 };
   }
   // Errors propagate on purpose: Next.js then keeps serving the last good page.
   // require() for the database: this compilation resolves @/lib/mongodb to the CommonJS
@@ -198,8 +218,15 @@ export const getStaticProps: GetStaticProps<{ initialCourses: Course[] }> = asyn
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { getDb } = require('@/lib/mongodb') as typeof import('@/lib/mongodb');
   const { loadPublicCatalog } = await import('@/lib/public-catalog');
-  const initialCourses = (await loadPublicCatalog(await getDb())) as Course[];
-  return { props: { initialCourses }, revalidate: CATALOG_REVALIDATE_SECONDS };
+  const db = await getDb();
+  const initialCourses = (await loadPublicCatalog(db)) as Course[];
+  // Free text previews (titles only): CommonJS like lib/mongodb, so require() for the same reason.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { listPublicPreviews } = require('@/lib/lesson-preview') as typeof import('@/lib/lesson-preview');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { publicCourseFilter } = require('@/lib/course-lifecycle') as typeof import('@/lib/course-lifecycle');
+  const previews: Previews = Object.fromEntries((await listPublicPreviews(db, { publicFilter: publicCourseFilter() })).map((p) => [p.courseId, p.lessonTitle]));
+  return { props: { initialCourses, previews }, revalidate: CATALOG_REVALIDATE_SECONDS };
 };
 
 const NAV: Array<[string, string]> = [
@@ -211,7 +238,15 @@ const NAV: Array<[string, string]> = [
   ['/community', 'Community'],
 ];
 
-export default function Home({ initialCourses = [] }: { initialCourses?: Course[] }) {
+export default function Home({ initialCourses = [], previews: initialPreviews = {} }: { initialCourses?: Course[]; previews?: Previews }) {
+  // Pre-rendered with the page; read once in the browser if the page was built without them.
+  const [previews, setPreviews] = useState<Previews>(initialPreviews);
+  useEffect(() => {
+    if (Object.keys(initialPreviews).length) return;
+    apiClient.get<{ previews: Array<{ courseId: string; lessonTitle: string }> }>('/courses/previews')
+      .then((r) => setPreviews(Object.fromEntries((r.previews || []).map((x) => [x.courseId, x.lessonTitle]))))
+      .catch(() => undefined);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const { isAuthenticated } = useAuth();
   const [filters, setFilters] = useState({ category: '', difficulty: '', search: '' });
   const { courses, loading, enroll } = useCourses(filters, { initialCourses });
@@ -529,7 +564,7 @@ export default function Home({ initialCourses = [] }: { initialCourses?: Course[
             ) : (
               <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {courses.map((course) => (
-                  <CatalogEntry key={course._id || course.id} course={course} isAuthenticated={isAuthenticated} onEnroll={enroll} />
+                  <CatalogEntry key={course._id || course.id} course={course} isAuthenticated={isAuthenticated} onEnroll={enroll} previewLesson={previews[String(course._id || course.id)] || null} />
                 ))}
               </div>
             )}

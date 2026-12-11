@@ -253,3 +253,13 @@ test('rendering: label, lesson, the opening, what follows and the sign-up, at de
   // One layout for every width: reading column then outline on phones, side by side from lg.
   assert.match(html, /lg:grid lg:grid-cols-\[minmax\(0,1fr\)_18\.5rem\]/);
 });
+
+test('landing page: course cards lead visitors to the free lesson when the course has one', () => {
+  const page = read('pages/index.tsx');
+  assert.match(page, /const \{ listPublicPreviews \} = require\('@\/lib\/lesson-preview'\)/, 'pre-rendered with the catalogue');
+  assert.match(page, /previews: \{\} \}, revalidate: 1/, 'no database at build time');
+  assert.match(page, /\{!isAuthenticated && previewLesson && !course\.enrolled \? \(/);
+  assert.match(page, /const previewHref = `\/courses\/\$\{courseId\}\/preview`;/);
+  assert.match(page, /data-testid="landing-preview-link"[^>]*>\s*Read a free lesson/);
+  assert.match(page, /previewLesson=\{previews\[String\(course\._id \|\| course\.id\)\] \|\| null\}/);
+});
