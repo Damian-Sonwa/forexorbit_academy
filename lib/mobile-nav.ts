@@ -176,3 +176,8 @@ export function moreItemActive(href: string, r: NavRoute): boolean {
   }
   return [...want.entries()].every(([k, v]) => q(r, k) === v);
 }
+
+/** Pages where the bar steps aside while reading (it returns on scroll up and at the end). */
+export function isReadingRoute(pathname: string): boolean {
+  return pathname === '/courses/[id]/lessons/[lessonId]';
+}

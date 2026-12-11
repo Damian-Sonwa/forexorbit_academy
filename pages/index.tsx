@@ -33,7 +33,7 @@ import MethodPath from '@/components/landing/MethodPath';
 import Lab from '@/components/landing/Lab';
 import DeskPreview from '@/components/landing/DeskPreview';
 import DeviceMock from '@/components/landing/DeviceMock';
-import { ArrowRight, ArrowUpRight, BookOpen, Check, ChevronDown, Menu, Plus, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Check, ChevronDown, CreditCard, Menu, Plus, Wallet, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCourses, type Course } from '@/hooks/useCourses';
 import { apiClient } from '@/lib/api-client';
@@ -383,10 +383,19 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
                   Or try the chart lab first <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </a>
               </div>
-              <ul className="lx-enter mt-7 grid grid-cols-3 gap-2 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2" style={{ ['--d' as string]: '0.32s' }}>
-                {[['No card needed', 'No card'], ['Virtual-funds practice desk', 'Virtual funds'], ['Reviewed by instructors', 'Instructor reviews']].map(([item, short]) => (
-                  <li key={item} className="flex flex-col items-center gap-1.5 rounded-2xl border border-[var(--fo-line)] bg-[color-mix(in_srgb,var(--fo-surface-1)_60%,transparent)] px-2 py-3 text-center text-xs font-medium leading-tight text-[var(--fo-text-muted)] backdrop-blur sm:flex-row sm:gap-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-left sm:text-sm sm:font-normal sm:backdrop-blur-none">
-                    <span aria-hidden className="h-1.5 w-1.5 rotate-45 bg-[var(--fo-brand)]" />
+              {/* Phones: three black cards (the same in both themes), each with a hairline border, a
+                  soft lift, a faint orange edge and an icon. From sm up: a quiet inline row. */}
+              <ul className="lx-enter mt-7 grid grid-cols-3 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2" style={{ ['--d' as string]: '0.32s' }} data-testid="hero-benefits">
+                {([['No card needed', 'No card', CreditCard], ['Virtual-funds practice desk', 'Virtual funds', Wallet], ['Reviewed by instructors', 'Instructor reviews', BadgeCheck]] as const).map(([item, short, Icon]) => (
+                  <li
+                    key={item}
+                    className="relative flex h-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/[0.08] bg-[linear-gradient(160deg,#1f1a16_0%,#0d0b09_72%)] px-2 pb-3.5 pt-4 text-center text-[0.75rem] font-semibold leading-tight text-[#f3efe9] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.06)] sm:flex-row sm:gap-2 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-none sm:p-0 sm:text-left sm:text-sm sm:font-normal sm:text-[var(--fo-text-muted)] sm:shadow-none"
+                  >
+                    <span aria-hidden className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#ff7012]/70 to-transparent sm:hidden" />
+                    <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#ff7012]/[0.14] text-[#ff8a3d] ring-1 ring-[#ff7012]/30 sm:hidden">
+                      <Icon className="h-4 w-4" strokeWidth={2} />
+                    </span>
+                    <span aria-hidden className="hidden h-1.5 w-1.5 rotate-45 bg-[var(--fo-brand)] sm:block" />
                     <span className="sm:hidden">{short}</span>
                     <span className="hidden sm:inline">{item}</span>
                   </li>

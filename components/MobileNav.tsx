@@ -16,7 +16,7 @@ import {
   MessagesSquare, ScrollText, Settings, ShieldCheck, Trophy, UserCircle2, Users, Award, Video, Wallet, X, Gauge,
 } from 'lucide-react';
 import { isNavHrefDisabled } from '@/lib/config/features';
-import { mobileNavFor, moreItemActive, type NavIcon, type NavRoute } from '@/lib/mobile-nav';
+import { isReadingRoute, mobileNavFor, moreItemActive, type NavIcon, type NavRoute } from '@/lib/mobile-nav';
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   home: Home, learning: BookOpen, assessments: ClipboardCheck, practice: LineChart, overview: Gauge, courses: GraduationCap,
@@ -69,6 +69,30 @@ export default function MobileNav({ role, badges = {}, name, email, photo, level
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = previous; };
   }, [open, close]);
 
+  // Reading mode (lesson pages): the bar slides away while the reader scrolls down through the
+  // lesson and comes back when they scroll up, reach the end of the lesson, or tab to it.
+  const reading = isReadingRoute(router.pathname);
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    setTucked(false);
+    if (!reading) return;
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const atEnd = y + window.innerHeight >= document.documentElement.scrollHeight - 48;
+      if (y < 80 || atEnd) setTucked(false);
+      else if (y > last + 8) setTucked(true);
+      else if (y < last - 8) setTucked(false);
+      if (Math.abs(y - last) > 8) last = y;
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); if (frame) cancelAnimationFrame(frame); };
+  }, [reading, router.asPath]);
+  const hidden = reading && tucked && !open;
+
   const primaryActive = nav.primary.find((item) => item.match(route))?.key;
   const moreActive = !primaryActive;
 
@@ -76,8 +100,10 @@ export default function MobileNav({ role, badges = {}, name, email, photo, level
     <>
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[color-mix(in_srgb,var(--fo-shell)_92%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[color-mix(in_srgb,var(--fo-shell)_92%,transparent)] pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 ease-out motion-reduce:transition-none lg:hidden ${hidden ? 'translate-y-full' : 'translate-y-0'}`}
+        onFocus={() => setTucked(false)}
         data-testid="mobile-nav"
+        data-reading={reading ? (hidden ? 'hidden' : 'shown') : undefined}
       >
         <ul className="mx-auto grid h-16 max-w-xl grid-cols-5">
           {nav.primary.map((item) => {

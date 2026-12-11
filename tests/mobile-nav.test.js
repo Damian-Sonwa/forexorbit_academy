@@ -105,7 +105,7 @@ test('one navigation per screen size: bar below lg, sidebar and area strips from
   assert.match(sidebar, /hidden flex-col border-r border-line[\s\S]*lg:flex/, 'the sidebar is desktop-only');
   assert.ok(!sidebar.includes('>Menu</span>') && !sidebar.includes('setIsOpen'), 'the floating Menu button and drawer are gone');
   const bar = read('components/MobileNav.tsx');
-  assert.match(bar, /className="fixed inset-x-0 bottom-0 z-40[^"]*pb-\[env\(safe-area-inset-bottom\)\][^"]*lg:hidden"/);
+  assert.match(bar, /className=\{`fixed inset-x-0 bottom-0 z-40[^`]*pb-\[env\(safe-area-inset-bottom\)\][^`]*lg:hidden/);
   assert.match(bar, /role="dialog"\s+aria-modal="true"/);
   assert.match(bar, /if \(e\.key === 'Escape'\) close\(\);/);
   assert.match(bar, /isNavHrefDisabled\(item\.href\)/, '"Soon" items stay disabled');
@@ -128,4 +128,15 @@ test('content never sits under the bar: reserved height, safe area, sticky foote
   assert.match(read('pages/ai-assistant.tsx'), /h-\[calc\(100dvh-var\(--fo-bottom-nav\)\)\]/);
   assert.match(read('pages/instructor/practical-tasks/new.tsx'), /sticky bottom-\[var\(--fo-bottom-nav\)\]/);
   assert.match(read('pages/settings/communication.tsx'), /sticky bottom-\[calc\(var\(--fo-bottom-nav\)\+0\.75rem\)\]/);
+});
+
+test('reading mode: on lesson pages the bar steps aside while scrolling down and returns on scroll up, at the end, or on focus', () => {
+  assert.equal(M.isReadingRoute('/courses/[id]/lessons/[lessonId]'), true);
+  for (const p of ['/dashboard', '/courses', '/courses/[id]', '/courses/[id]/preview', '/saved']) assert.equal(M.isReadingRoute(p), false, p);
+  const bar = read('components/MobileNav.tsx');
+  assert.match(bar, /if \(y < 80 \|\| atEnd\) setTucked\(false\);\s*else if \(y > last \+ 8\) setTucked\(true\);\s*else if \(y < last - 8\) setTucked\(false\);/);
+  assert.match(bar, /const hidden = reading && tucked && !open;/, 'never hidden while More is open');
+  assert.match(bar, /onFocus=\{\(\) => setTucked\(false\)\}/, 'keyboard focus brings it back');
+  assert.match(bar, /motion-reduce:transition-none/);
+  assert.match(bar, /window\.addEventListener\('scroll', onScroll, \{ passive: true \}\);/);
 });
