@@ -391,8 +391,8 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
                     key={item}
                     className="relative flex h-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/[0.08] bg-[linear-gradient(160deg,#1C2938_0%,#111B27_72%)] px-2 pb-3.5 pt-4 text-center text-[0.75rem] font-semibold leading-tight text-[#F3EEE5] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.06)] sm:flex-row sm:gap-2 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-none sm:p-0 sm:text-left sm:text-sm sm:font-normal sm:text-[var(--fo-text-muted)] sm:shadow-none"
                   >
-                    <span aria-hidden className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#C87542]/70 to-transparent sm:hidden" />
-                    <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#C87542]/[0.14] text-[#D68D5E] ring-1 ring-[#C87542]/30 sm:hidden">
+                    <span aria-hidden className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#F18F10]/70 to-transparent sm:hidden" />
+                    <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#F18F10]/[0.14] text-[#F5A540] ring-1 ring-[#F18F10]/30 sm:hidden">
                       <Icon className="h-4 w-4" strokeWidth={2} />
                     </span>
                     <span aria-hidden className="hidden h-1.5 w-1.5 rotate-45 bg-[var(--fo-brand)] sm:block" />
@@ -661,7 +661,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
             </div>
 
             <div className="lx-panel lx-reveal flex flex-col p-7 sm:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E2A67E]">Start free</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F7B260]">Start free</p>
               <h2 className="lx-serif mt-4 text-[1.75rem] leading-[1.2] sm:text-[2.25rem]">Pay per course, once. Everything else is free.</h2>
               <ul className="mt-8 space-y-3.5 text-[0.9375rem]">
                 {FREE.map((item) => (
@@ -707,12 +707,12 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
         {/* ---------------------------------------------------------------- Closing */}
         <section className="relative overflow-hidden px-4 py-24 sm:px-6 lg:py-32">
           <div className="lx-panel lx-reveal relative mx-auto max-w-6xl overflow-hidden px-6 py-16 text-center sm:px-12 sm:py-24">
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_22rem_at_50%_0%,rgba(200,117,66,0.28),transparent_70%)]" />
+            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_22rem_at_50%_0%,rgba(241,143,16,0.28),transparent_70%)]" />
             <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[46rem] w-[46rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.05]" />
             <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
             <div className="relative">
               <h2 className="lx-serif mx-auto max-w-3xl text-[2.25rem] leading-[1.12] sm:text-5xl">
-                Be early to the next lesson, <em className="text-[#E2A67E]">not the next rumour.</em>
+                Be early to the next lesson, <em className="text-[#F7B260]">not the next rumour.</em>
               </h2>
               <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed lx-panel-muted">
                 Create a free account, tell us where you are starting, and open your first lesson today.

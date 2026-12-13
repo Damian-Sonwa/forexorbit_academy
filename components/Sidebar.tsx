@@ -312,7 +312,7 @@ export default function Sidebar({ navBadges }: SidebarProps) {
             className={`group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 transition-colors hover:bg-tint ${isCollapsed ? 'lg:justify-center lg:p-1' : ''}`}
             title={isCollapsed ? displayName : undefined}
           >
-            <span className="flex-shrink-0 rounded-full bg-[conic-gradient(from_200deg,#C87542,#D8C3A5,#9E552B,#C87542)] p-[1.5px]">
+            <span className="flex-shrink-0 rounded-full bg-[conic-gradient(from_200deg,#F18F10,#D8C3A5,#9A5300,#F18F10)] p-[1.5px]">
               <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary-500 ring-2 ring-[var(--fo-shell)]">
                 {profilePhoto ? (
                   <img
@@ -420,7 +420,7 @@ export default function Sidebar({ navBadges }: SidebarProps) {
                         <span
                           aria-hidden
                           className={`absolute left-[0.95rem] top-1/2 h-2 w-2 -translate-y-1/2 rounded-full transition-all duration-300 ease-orbit
-                            ${isActive ? 'scale-100 bg-primary-500 shadow-[0_0_0_3px_var(--fo-shell),0_0_10px_2px_rgba(200,117,66,0.65)]' : 'scale-75 bg-[var(--fo-line-strong)] shadow-[0_0_0_3px_var(--fo-shell)] group-hover:scale-90 group-hover:bg-primary-500/60'}`}
+                            ${isActive ? 'scale-100 bg-primary-500 shadow-[0_0_0_3px_var(--fo-shell),0_0_10px_2px_rgba(241,143,16,0.65)]' : 'scale-75 bg-[var(--fo-line-strong)] shadow-[0_0_0_3px_var(--fo-shell)] group-hover:scale-90 group-hover:bg-primary-500/60'}`}
                         />
                       )}
                       <Icon className={`h-[18px] w-[18px] flex-shrink-0 transition-colors ${isActive ? 'text-primary-600 dark:text-primary-400' : 'text-current'}`} />

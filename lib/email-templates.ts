@@ -4,7 +4,7 @@
  */
 
 const BRAND = 'ForexOrbit Academy';
-const ACCENT = '#9E552B';
+const ACCENT = '#9A5300';
 
 export type RenderedEmail = { subject: string; html: string; text: string };
 

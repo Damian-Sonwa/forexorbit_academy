@@ -16,8 +16,8 @@ export default function Skyline({ progress }: { progress: number }) {
         const down = close < open;
         return (
           <g key={x} className="onb-lit" opacity={i < Math.round(progress * CLOSES.length) ? 0.6 : 0.18}>
-            <line x1={x} x2={x} y1={top - 9} y2={bottom + 10} stroke={down ? '#fff' : '#E2A67E'} strokeWidth="2" />
-            <rect x={x - 8} y={top} width="16" height={bottom - top} rx="2" fill={down ? '#fff' : '#D68D5E'} />
+            <line x1={x} x2={x} y1={top - 9} y2={bottom + 10} stroke={down ? '#fff' : '#F7B260'} strokeWidth="2" />
+            <rect x={x - 8} y={top} width="16" height={bottom - top} rx="2" fill={down ? '#fff' : '#F5A540'} />
           </g>
         );
       })}

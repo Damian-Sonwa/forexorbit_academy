@@ -245,7 +245,7 @@ export default function SetupGuide({ onNavigate }: SetupGuideProps) {
                 className="flex min-h-[56px] w-full items-center gap-4 px-2.5 py-2.5 text-left"
               >
                 <span
-                  className={`relative z-[1] flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold num ring-4 ring-[var(--fo-surface-1)] transition-all ${open ? 'bg-primary-500 text-neutral-950 shadow-[0_0_12px_rgba(200,117,66,0.55)]' : 'border border-[var(--fo-line-strong)] bg-surface-1 text-ink-muted'}`}
+                  className={`relative z-[1] flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold num ring-4 ring-[var(--fo-surface-1)] transition-all ${open ? 'bg-primary-500 text-neutral-950 shadow-[0_0_12px_rgba(241,143,16,0.55)]' : 'border border-[var(--fo-line-strong)] bg-surface-1 text-ink-muted'}`}
                   aria-hidden
                 >
                   {step.id}

@@ -7,7 +7,7 @@ export default function CandleMeter({ filled, total, className = '' }: { filled:
       {Array.from({ length: total }, (_, i) => {
         const [y, h] = METER[i % METER.length];
         const on = i < filled;
-        const color = i % 3 === 2 ? '#FFFFFF' : '#C87542';
+        const color = i % 3 === 2 ? '#FFFFFF' : '#F18F10';
         return (
           <g key={i} opacity={on ? 1 : 0.5}>
             <line x1={i * 12 + 6} x2={i * 12 + 6} y1={Math.max(0.5, y - 2.5)} y2={y + h + 2.5} stroke={on ? color : '#A6A29B'} strokeWidth="1.2" />

@@ -204,12 +204,12 @@
   --fo-text: #f3eee5;
   --fo-text-muted: #b9b3a9;
   --fo-text-subtle: #a6a29b;
-  --fo-brand-strong: #e2a67e;
-  --fo-brand-tint: rgba(200, 117, 66, 0.16);
+  --fo-brand-strong: #F7B260;
+  --fo-brand-tint: rgba(241, 143, 16, 0.16);
   --fo-up: #3cc48f;
   --fo-down: #f2656f;
   --fo-warn: #e8b84a;
-  --fo-focus: #e2a67e;
+  --fo-focus: #F7B260;
   --fo-bg: #111b27;
 }
 .lx-panel-muted {
@@ -243,7 +243,7 @@
 .lx-btn-primary {
   background: var(--fo-action);
   color: var(--fo-on-action);
-  box-shadow: 0 10px 26px -16px rgba(200, 117, 66, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: 0 10px 26px -16px rgba(241, 143, 16, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .lx-btn-primary:hover {
   background: var(--fo-action-hover);

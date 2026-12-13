@@ -29,7 +29,7 @@ export default function StudentPass({ form, step, total, className = '' }: { for
           <span className="text-xs font-medium text-[#D8C3A5]">Student pass</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#C87542] font-display text-xl font-semibold text-[#111B27]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F18F10] font-display text-xl font-semibold text-[#111B27]">
             {form.profilePhoto ? <img src={form.profilePhoto} alt="" className="h-full w-full object-cover" /> : name.charAt(0).toUpperCase()}
           </span>
           <span className={`min-w-0 flex-1 truncate font-display text-lg font-semibold tracking-tight ${form.fullName.trim() ? '' : 'opacity-50'}`}>{name}</span>

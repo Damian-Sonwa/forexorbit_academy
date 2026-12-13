@@ -56,7 +56,7 @@ export default function HeroVisual() {
             <span className="font-semibold tracking-wide">EUR/USD</span>
             <span className="lx-panel-muted">Break and retest</span>
           </span>
-          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#E2A67E]">
+          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#F7B260]">
             Lesson illustration · not live prices
           </span>
         </figcaption>
@@ -103,7 +103,7 @@ export default function HeroVisual() {
             x2={W - 16}
             y1={y(LEVEL)}
             y2={y(LEVEL)}
-            stroke="#D68D5E"
+            stroke="#F5A540"
             strokeWidth="1.5"
             strokeDasharray="1"
             opacity="0.9"
@@ -125,12 +125,12 @@ export default function HeroVisual() {
           {/* entry with its orbit */}
           <g className="lx-fade" style={{ ['--d' as string]: '2.3s' }}>
             <circle cx={ex} cy={ey} r="22" fill="none" stroke="rgba(255,138,51,0.55)" strokeWidth="1.25" strokeDasharray="3 6" className="lx-spin" />
-            <circle cx={ex} cy={ey} r="7" fill="#C87542" className="lx-pulse" opacity="0.5" />
-            <circle cx={ex} cy={ey} r="5" fill="#C87542" stroke="#111B27" strokeWidth="2" />
+            <circle cx={ex} cy={ey} r="7" fill="#F18F10" className="lx-pulse" opacity="0.5" />
+            <circle cx={ex} cy={ey} r="5" fill="#F18F10" stroke="#111B27" strokeWidth="2" />
           </g>
 
           {/* Labels last, so they sit above the candles; the halo separates them from what is behind. */}
-          <text {...HALO} x="24" y={y(LEVEL) - 9} fontSize="14" fontWeight="600" fill="#E2A67E" className="lx-fade" style={{ ['--d' as string]: '1.5s' }}>
+          <text {...HALO} x="24" y={y(LEVEL) - 9} fontSize="14" fontWeight="600" fill="#F7B260" className="lx-fade" style={{ ['--d' as string]: '1.5s' }}>
             Resistance becomes support
           </text>
           <g className="lx-fade" style={{ ['--d' as string]: '1.9s' }}>

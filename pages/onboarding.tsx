@@ -237,14 +237,14 @@ export default function Onboarding() {
                 {finished ? (
                   <>
                     {nextPath ? (
-                      <Link href={nextPath} className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#82451F] hover:bg-[#FBF5EF]">Continue where you were</Link>
+                      <Link href={nextPath} className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#7E4400] hover:bg-[#FFF7EC]">Continue where you were</Link>
                     ) : (
-                      <Link href="/dashboard" className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#82451F] hover:bg-[#FBF5EF]">Open dashboard</Link>
+                      <Link href="/dashboard" className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#7E4400] hover:bg-[#FFF7EC]">Open dashboard</Link>
                     )}
                     <Link href={nextPath ? '/dashboard' : '/courses'} className="btn btn-lg min-h-[3.25rem] !rounded-full border border-white/50 !px-8 hover:bg-white/10">{nextPath ? 'Open dashboard' : 'Browse courses'}</Link>
                   </>
                 ) : (
-                  <button type="button" onClick={() => { focusHeading.current = true; setStarted(true); }} className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#82451F] hover:bg-[#FBF5EF]">Get started<ArrowRight className="h-4 w-4" aria-hidden /></button>
+                  <button type="button" onClick={() => { focusHeading.current = true; setStarted(true); }} className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#7E4400] hover:bg-[#FFF7EC]">Get started<ArrowRight className="h-4 w-4" aria-hidden /></button>
                 )}
               </div>
             </div>
@@ -283,7 +283,7 @@ export default function Onboarding() {
                 const open = loadState === 'ready' && !here && n <= reached;
                 const inner = (
                   <>
-                    <span className="block h-1 overflow-hidden rounded-full bg-[#E9E5DD]">{n <= step && <span className="onb-grow block h-full rounded-full bg-[#C87542]" />}</span>
+                    <span className="block h-1 overflow-hidden rounded-full bg-[#E9E5DD]">{n <= step && <span className="onb-grow block h-full rounded-full bg-[#F18F10]" />}</span>
                     <span aria-hidden className={`mt-2.5 hidden truncate text-[0.8125rem] md:block ${here ? 'font-semibold text-ink' : 'text-ink-muted'}`}>{name}</span>
                     <span className="sr-only">{`${name}${n < step ? ', complete' : ''}`}</span>
                   </>

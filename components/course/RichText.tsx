@@ -13,10 +13,10 @@ const SIZE: Record<string, string> = { small: 'text-[0.875em]', large: 'text-[1.
 /*
  * Keys are the author palette values stored in lesson content (lib/course-content.js TEXT_COLORS /
  * TEXT_HIGHLIGHTS) and must not change, or saved lessons would lose their formatting. Only the
- * rendered colour follows the brand: the old orange key renders in Burnished Copper.
+ * rendered colour follows the brand: the old orange key renders in Carrot Orange.
  */
 const COLOR: Record<string, string> = {
-  '#c24e00': 'text-[#9E552B] dark:text-[#E2A67E]',
+  '#c24e00': 'text-[#9A5300] dark:text-[#F7B260]',
   '#a16207': 'text-[#8a5406] dark:text-[#f4c04f]',
   '#172b45': 'text-[#172b45] dark:text-[#a9c4e6]',
   '#1d4ed8': 'text-[#1d4ed8] dark:text-[#8ab4ff]',
@@ -26,7 +26,7 @@ const COLOR: Record<string, string> = {
 };
 const HIGHLIGHT: Record<string, string> = {
   '#fff3c4': 'bg-[#fff3c4] dark:bg-[#f4c04f]/25',
-  '#ffe3cc': 'bg-[#F6E7DA] dark:bg-[#D68D5E]/25',
+  '#ffe3cc': 'bg-[#FEEBD2] dark:bg-[#F5A540]/25',
   '#dcebfa': 'bg-[#dcebfa] dark:bg-[#8ab4ff]/25',
   '#d9f5e3': 'bg-[#d9f5e3] dark:bg-[#6bd18f]/25',
   '#fde0e0': 'bg-[#fde0e0] dark:bg-[#f79a9a]/25',

@@ -292,7 +292,7 @@ export default function Pricing() {
           </div>
         </section>
 
-        <section className="bg-brand-navy bg-[radial-gradient(circle_at_center,rgba(200,117,66,0.16)_0%,transparent_62%)] py-20">
+        <section className="bg-brand-navy bg-[radial-gradient(circle_at_center,rgba(241,143,16,0.16)_0%,transparent_62%)] py-20">
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
             <h2 className="font-display text-3xl font-bold sm:text-4xl">Enroll free. Pay only for the courses you want in full.</h2>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

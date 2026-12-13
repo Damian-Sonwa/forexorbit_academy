@@ -37,7 +37,7 @@ const columns = [
 export default function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-line bg-surface-3 text-ink dark:bg-brand-darker">
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(200,117,66,0.55)_30%,rgba(200,117,66,0.55)_70%,transparent)]" />
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(241,143,16,0.55)_30%,rgba(241,143,16,0.55)_70%,transparent)]" />
       <svg aria-hidden className="pointer-events-none absolute -left-40 -top-24 h-[420px] w-[760px] text-primary-500 opacity-[0.14]" viewBox="0 0 760 420" fill="none">
         <ellipse cx="380" cy="210" rx="360" ry="150" transform="rotate(-10 380 210)" stroke="currentColor" />
         <ellipse cx="380" cy="210" rx="300" ry="112" transform="rotate(-10 380 210)" stroke="currentColor" strokeDasharray="2 9" />

@@ -15,13 +15,13 @@ export default function DeviceMock() {
           <p className="text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-[#A6A29B]">Continue learning</p>
           <div className="mt-2 rounded-2xl border border-white/[0.07] bg-white/[0.04] p-3.5">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#C87542]/15 text-[#E2A67E]"><BookOpen className="h-4 w-4" /></span>
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F18F10]/15 text-[#F7B260]"><BookOpen className="h-4 w-4" /></span>
               <div className="min-w-0">
                 <p className="text-[0.8125rem] font-semibold leading-snug">Support and resistance: where price reacts</p>
                 <p className="mt-0.5 text-[0.6875rem] text-[#A6A29B]">Lesson 4 of 9 · 8 min</p>
               </div>
             </div>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[44%] rounded-full bg-[#C87542]" /></div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full w-[44%] rounded-full bg-[#F18F10]" /></div>
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -31,7 +31,7 @@ export default function DeviceMock() {
               <p className="text-[0.8125rem] font-semibold">Plan a trade</p>
             </div>
             <div className="rounded-2xl border border-white/[0.07] bg-white/[0.04] p-3">
-              <MessagesSquare className="h-4 w-4 text-[#E2A67E]" />
+              <MessagesSquare className="h-4 w-4 text-[#F7B260]" />
               <p className="mt-2 text-[0.6875rem] text-[#A6A29B]">Beginner room</p>
               <p className="text-[0.8125rem] font-semibold">Ask a question</p>
             </div>

@@ -156,7 +156,7 @@ export default function Header() {
   return (
     <header className="glass-bar sticky top-0 z-[60] text-ink">
       {/* The brand light along the bottom hairline, under the logo. */}
-      <span aria-hidden className="pointer-events-none absolute -bottom-px left-0 h-px w-72 bg-[linear-gradient(90deg,transparent,rgba(200,117,66,0.85)_45%,transparent)]" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-px left-0 h-px w-72 bg-[linear-gradient(90deg,transparent,rgba(241,143,16,0.85)_45%,transparent)]" />
       <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-4">
           <Link
@@ -168,7 +168,7 @@ export default function Header() {
           </Link>
           {workspace && (
             <span className="hidden items-center gap-2 border-l border-line pl-4 text-xs font-medium text-ink-subtle md:inline-flex" data-testid="workspace-label">
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary-500 shadow-[0_0_8px_rgba(200,117,66,0.8)]" />
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary-500 shadow-[0_0_8px_rgba(241,143,16,0.8)]" />
               {workspace}
             </span>
           )}
@@ -246,7 +246,7 @@ export default function Header() {
                               >
                                 <span
                                   aria-hidden
-                                  className={`mt-1.5 h-2 w-2 flex-shrink-0 rounded-full ${!notification.read ? 'bg-primary-500 shadow-[0_0_8px_rgba(200,117,66,0.7)]' : 'bg-[var(--fo-line-strong)]'}`}
+                                  className={`mt-1.5 h-2 w-2 flex-shrink-0 rounded-full ${!notification.read ? 'bg-primary-500 shadow-[0_0_8px_rgba(241,143,16,0.7)]' : 'bg-[var(--fo-line-strong)]'}`}
                                 />
                                 <span className="min-w-0 flex-1">
                                   <span className="block break-words text-sm font-medium text-ink">{notification.title}</span>
@@ -295,7 +295,7 @@ export default function Header() {
                   aria-haspopup="true"
                   data-testid="header-account"
                 >
-                  <span className="rounded-full bg-[conic-gradient(from_200deg,#C87542,#D8C3A5,#9E552B,#C87542)] p-[1.5px]">
+                  <span className="rounded-full bg-[conic-gradient(from_200deg,#F18F10,#D8C3A5,#9A5300,#F18F10)] p-[1.5px]">
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-500 text-sm font-bold text-neutral-950 ring-2 ring-[var(--fo-shell)]">
                       {user?.profilePhoto ? <img src={user.profilePhoto} alt="" className="h-full w-full rounded-full object-cover" /> : user?.name?.charAt(0).toUpperCase()}
                     </span>

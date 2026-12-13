@@ -44,8 +44,8 @@ export default function OrbitProgress({ value, size = 64, stroke = 4, label, cen
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="overflow-visible">
         <defs>
           <linearGradient id={`orbit-arc-${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={done ? '#3cc48f' : '#E2A67E'} />
-            <stop offset="100%" stopColor={done ? '#0F7A55' : '#C87542'} />
+            <stop offset="0%" stopColor={done ? '#3cc48f' : '#F7B260'} />
+            <stop offset="100%" stopColor={done ? '#0F7A55' : '#F18F10'} />
           </linearGradient>
         </defs>
         {/* track, with a dashed outer echo: the orbit */}
@@ -67,8 +67,8 @@ export default function OrbitProgress({ value, size = 64, stroke = 4, label, cen
         )}
         {pct > 0 && pct < 100 && (
           <>
-            <circle cx={nx} cy={ny} r={stroke + 2.5} fill={done ? '#3cc48f' : '#C87542'} opacity={0.25} />
-            <circle cx={nx} cy={ny} r={stroke / 2 + 1.2} fill="#FBF5EF" stroke={done ? '#3cc48f' : '#C87542'} strokeWidth={1.5} />
+            <circle cx={nx} cy={ny} r={stroke + 2.5} fill={done ? '#3cc48f' : '#F18F10'} opacity={0.25} />
+            <circle cx={nx} cy={ny} r={stroke / 2 + 1.2} fill="#FFF7EC" stroke={done ? '#3cc48f' : '#F18F10'} strokeWidth={1.5} />
           </>
         )}
       </svg>

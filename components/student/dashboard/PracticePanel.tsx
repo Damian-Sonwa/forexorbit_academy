@@ -35,7 +35,7 @@ export default function PracticePanel({ trading, charts }: { trading: TradingSec
       {banner}
       {o && (
         <div className="lx-panel p-4 sm:p-5">
-          <p className="readout-label mb-3 text-[#E2A67E]">Active practice account · virtual funds</p>
+          <p className="readout-label mb-3 text-[#F7B260]">Active practice account · virtual funds</p>
           <MetricGrid>
             <Metric label="Balance" value={`${o.account.balance}`} hint="USD, after closed trades" testId="fig-balance" />
             <Metric label="Equity" value={o.account.equity ?? '-'} hint={o.account.equity ? 'USD, at the latest simulated quote' : 'no quote while the market is closed'} testId="fig-equity" />

@@ -10,29 +10,30 @@ module.exports = {
     extend: {
       colors: {
         /**
-         * Midnight & Copper brand palette (docs/audits/FOREXORBIT_PREMIUM_BRAND_COLOUR_MIGRATION.md).
-         * Core: Midnight Navy #111B27, Warm Ivory #F6F1E8, Burnished Copper #C87542, Champagne Sand #D8C3A5.
+         * Midnight & Carrot brand palette (docs/audits/FOREXORBIT_PREMIUM_BRAND_COLOUR_MIGRATION.md).
+         * Core: Midnight Navy #111B27, Warm Ivory #F6F1E8, Carrot Orange #F18F10, Champagne Sand #D8C3A5.
          *
-         * primary / orange = the Burnished Copper scale (500 is the brand copper).
-         *   400/500 are fills carrying Midnight Navy text (500 + #111B27 = 5.0:1, 400 = 6.5:1) and copper
-         *   on dark surfaces (400 on #1C2836 = 5.5:1). 600/700 carry white text (600 = 5.5:1) and are the
-         *   copper for text on light surfaces (600 on #F6F1E8 = 4.9:1).
+         * primary / orange = the Carrot Orange scale (500 is the brand carrot).
+         *   400/500 are fills carrying Midnight Navy text (500 + #111B27 = 7.2:1, 400 = 8.5:1) and the
+         *   orange on dark surfaces (400 on #1C2938 = 7.3:1). 600/700 carry white text (600 = 5.8:1) and
+         *   are the orange for text on light surfaces (600 on #F6F1E8 = 5.2:1). 500 itself is too light
+         *   for text or thin lines on light surfaces (2.4:1 on white).
          * gray / neutral / secondary = one warm neutral ramp from ivory to Midnight Navy, built on the
          *   supporting neutrals (200 #E9E5DD soft neutral, 400 #A6A29B muted grey, 700 #292D33 deep
          *   charcoal, 950 #111B27 Midnight Navy). Prefer the semantic tokens below for new UI.
          */
         primary: {
-          50: '#FBF5EF',
-          100: '#F6E7DA',
-          200: '#EDCDB3',
-          300: '#E2A67E',
-          400: '#D68D5E',
-          500: '#C87542',
-          600: '#9E552B',
-          700: '#82451F',
-          800: '#64351A',
-          900: '#452413',
-          950: '#28150B',
+          50: '#FFF7EC',
+          100: '#FEEBD2',
+          200: '#FCD3A3',
+          300: '#F7B260',
+          400: '#F5A540',
+          500: '#F18F10',
+          600: '#9A5300',
+          700: '#7E4400',
+          800: '#5F3300',
+          900: '#3F2200',
+          950: '#241300',
         },
         secondary: {
           50: '#FAF7F1',
@@ -61,17 +62,17 @@ module.exports = {
           900: '#450A0A',
         },
         orange: {
-          50: '#FBF5EF',
-          100: '#F6E7DA',
-          200: '#EDCDB3',
-          300: '#E2A67E',
-          400: '#D68D5E',
-          500: '#C87542',
-          600: '#9E552B',
-          700: '#82451F',
-          800: '#64351A',
-          900: '#452413',
-          950: '#28150B',
+          50: '#FFF7EC',
+          100: '#FEEBD2',
+          200: '#FCD3A3',
+          300: '#F7B260',
+          400: '#F5A540',
+          500: '#F18F10',
+          600: '#9A5300',
+          700: '#7E4400',
+          800: '#5F3300',
+          900: '#3F2200',
+          950: '#241300',
         },
         gray: {
           50: '#FAF7F1',
@@ -109,7 +110,7 @@ module.exports = {
         brand: {
           navy: '#111B27',
           ivory: '#F6F1E8',
-          copper: '#C87542',
+          carrot: '#F18F10',
           sand: '#D8C3A5',
           dark: '#111B27',
           darker: '#0B121B',
@@ -151,9 +152,9 @@ module.exports = {
         down: 'var(--fo-down)',
         caution: 'var(--fo-warn)',
         'level-basic': {
-          DEFAULT: '#C87542',
-          light: '#FBF5EF',
-          dark: '#82451F',
+          DEFAULT: '#F18F10',
+          light: '#FFF7EC',
+          dark: '#7E4400',
         },
         'level-intermediate': {
           DEFAULT: '#D8C3A5',
@@ -194,7 +195,7 @@ module.exports = {
         raised: '0 1px 2px rgba(17, 27, 39, 0.06), 0 12px 32px -12px rgba(17, 27, 39, 0.2)',
         panel: 'var(--fo-shadow-panel)',
         lift: 'var(--fo-shadow-lift)',
-        glow: '0 0 0 1px rgba(200, 117, 66, 0.35), 0 8px 24px -12px rgba(200, 117, 66, 0.35)',
+        glow: '0 0 0 1px rgba(241, 143, 16, 0.35), 0 8px 24px -12px rgba(241, 143, 16, 0.35)',
       },
       animation: {
         'spin-slow': 'spin 3s linear infinite',

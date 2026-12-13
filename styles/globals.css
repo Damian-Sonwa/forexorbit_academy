@@ -1,7 +1,7 @@
 /**
- * ForexOrbit Academy — "Orbit Instrument" layout language in the Midnight & Copper palette.
+ * ForexOrbit Academy — "Orbit Instrument" layout language in the Midnight & Carrot palette.
  *
- * Surfaces: Warm Ivory (light) and Midnight Navy (dark). One accent: Burnished Copper, for actions,
+ * Surfaces: Warm Ivory (light) and Midnight Navy (dark). One accent: Carrot Orange, for actions,
  * active and selected states, progress and focus. Champagne Sand is the border and detail colour.
  * Market colours (green up / red down) are separate tokens and never use the brand accent.
  *
@@ -19,8 +19,8 @@
 
 :root {
   /*
-   * Midnight & Copper tokens: light theme (Warm Ivory foundation).
-   * Core brand: Midnight Navy #111B27, Warm Ivory #F6F1E8, Burnished Copper #C87542,
+   * Midnight & Carrot tokens: light theme (Warm Ivory foundation).
+   * Core brand: Midnight Navy #111B27, Warm Ivory #F6F1E8, Carrot Orange #F18F10,
    * Champagne Sand #D8C3A5. Supporting: #FFFFFF, #E9E5DD, #A6A29B, #292D33.
    * Components read these semantic tokens; no component defines its own brand colour.
    */
@@ -40,24 +40,24 @@
   --fo-text: #111b27;
   --fo-text-muted: #4a4e55;
   --fo-text-subtle: #6b675f;
-  /* Brand accent. --fo-brand is the copper itself (fills, icons, rules); --fo-brand-strong is the
-     copper used for text on the theme's surfaces (4.9:1 on ivory). */
-  --fo-brand: #c87542;
-  --fo-brand-strong: #9e552b;
-  --fo-brand-tint: rgba(200, 117, 66, 0.1);
+  /* Brand accent. --fo-brand is the carrot orange itself (fills, icons, rules); --fo-brand-strong is the
+     carrot used for text on the theme's surfaces (5.2:1 on ivory). */
+  --fo-brand: #F18F10;
+  --fo-brand-strong: #9A5300;
+  --fo-brand-tint: rgba(241, 143, 16, 0.1);
   --fo-sand: #d8c3a5;
-  --fo-glow: rgba(200, 117, 66, 0.06);
+  --fo-glow: rgba(241, 143, 16, 0.06);
   /* Actions, selection, focus, progress, disabled. */
-  --fo-action: #c87542;
-  --fo-action-hover: #d68d5e;
+  --fo-action: #F18F10;
+  --fo-action-hover: #F5A540;
   --fo-on-action: #111b27;
-  --fo-accent-line: #c87542;
-  --fo-selected: rgba(200, 117, 66, 0.12);
-  --fo-focus: #9e552b;
-  --fo-progress: #c87542;
+  --fo-accent-line: #F18F10;
+  --fo-selected: rgba(241, 143, 16, 0.12);
+  --fo-focus: #9A5300;
+  --fo-progress: #F18F10;
   --fo-disabled-bg: #e9e5dd;
   --fo-disabled-text: #6b675f;
-  /* Status. Warning is gold, not orange, so it is never mistaken for the copper accent. */
+  /* Status. Warning is gold, not orange, so it is never mistaken for the carrot accent. */
   --fo-success: #0f7a55;
   --fo-warn: #8a6100;
   --fo-danger: #b4323b;
@@ -67,14 +67,14 @@
   --fo-down: #b4323b;
   --fo-neutral-level: #6b675f;
   --fo-grid: rgba(17, 27, 39, 0.04);
-  --fo-orbit: rgba(158, 85, 43, 0.14);
+  --fo-orbit: rgba(154, 83, 0, 0.14);
   --fo-highlight: rgba(255, 255, 255, 0.9);
   --fo-shadow-panel: 0 1px 0 rgba(17, 27, 39, 0.03), 0 12px 32px -22px rgba(17, 27, 39, 0.22);
   --fo-shadow-lift: 0 1px 0 rgba(17, 27, 39, 0.04), 0 22px 48px -26px rgba(17, 27, 39, 0.3);
 
   /* Legacy names, kept for components that read them; all derive from the tokens above. */
   --color-primary: var(--fo-brand-strong);
-  --color-primary-hover: #82451f;
+  --color-primary-hover: #7E4400;
   --color-primary-accent: var(--fo-brand);
   --color-bg: var(--fo-bg);
   --color-dark: var(--fo-text);
@@ -97,7 +97,7 @@
 }
 
 .dark {
-  /* Midnight & Copper tokens: dark theme (Midnight Navy foundation), the default. Depth comes from
+  /* Midnight & Carrot tokens: dark theme (Midnight Navy foundation), the default. Depth comes from
      four steps of navy (shell, page, cards, raised), not from black. */
   --fo-bg: #111b27;
   --fo-shell: #0e1721;
@@ -113,18 +113,18 @@
   --fo-text: #f3eee5;
   --fo-text-muted: #b9b3a9;
   --fo-text-subtle: #a6a29b;
-  --fo-brand: #c87542;
-  --fo-brand-strong: #e2a67e;
-  --fo-brand-tint: rgba(200, 117, 66, 0.14);
+  --fo-brand: #F18F10;
+  --fo-brand-strong: #F7B260;
+  --fo-brand-tint: rgba(241, 143, 16, 0.14);
   --fo-sand: #d8c3a5;
-  --fo-glow: rgba(200, 117, 66, 0.07);
-  --fo-action: #c87542;
-  --fo-action-hover: #d68d5e;
+  --fo-glow: rgba(241, 143, 16, 0.07);
+  --fo-action: #F18F10;
+  --fo-action-hover: #F5A540;
   --fo-on-action: #111b27;
-  --fo-accent-line: #d68d5e;
-  --fo-selected: rgba(200, 117, 66, 0.18);
-  --fo-focus: #e2a67e;
-  --fo-progress: #c87542;
+  --fo-accent-line: #F5A540;
+  --fo-selected: rgba(241, 143, 16, 0.18);
+  --fo-focus: #F7B260;
+  --fo-progress: #F18F10;
   --fo-disabled-bg: #243244;
   --fo-disabled-text: #a6a29b;
   --fo-success: #3cc48f;
@@ -135,7 +135,7 @@
   --fo-down: #f2656f;
   --fo-neutral-level: #a6a29b;
   --fo-grid: rgba(216, 195, 165, 0.035);
-  --fo-orbit: rgba(214, 141, 94, 0.12);
+  --fo-orbit: rgba(245, 165, 64, 0.12);
   --fo-highlight: rgba(246, 241, 232, 0.05);
   --fo-shadow-panel: inset 0 1px 0 var(--fo-highlight), 0 1px 0 rgba(5, 10, 16, 0.4), 0 18px 40px -26px rgba(5, 10, 16, 0.8);
   --fo-shadow-lift: inset 0 1px 0 rgba(246, 241, 232, 0.07), 0 1px 0 rgba(5, 10, 16, 0.45), 0 28px 60px -28px rgba(5, 10, 16, 0.9);
@@ -169,7 +169,7 @@
 
   /*
    * Signature background, two fixed layers behind everything:
-   *   body background  a faint copper light behind the brand, a sand fill opposite (kept very low)
+   *   body background  a faint carrot light behind the brand, a sand fill opposite (kept very low)
    *   ::before         the technical grid, fading out with distance from the light
    * (The decorative zig-zag price line that used to sit on ::after was removed.)
    * The area is set on <body data-surface> from the route (pages/_app.tsx): public, auth, learn,
@@ -211,7 +211,7 @@
   /* Practice: a cooler, denser instrument grid. */
   body[data-surface='practice'] {
     background-image:
-      radial-gradient(900px 520px at 6% -10%, rgba(200, 117, 66, 0.07), transparent 60%),
+      radial-gradient(900px 520px at 6% -10%, rgba(241, 143, 16, 0.07), transparent 60%),
       radial-gradient(1100px 700px at 100% 100%, rgba(216, 195, 165, 0.04), transparent 70%),
       linear-gradient(180deg, var(--fo-shell) 0%, var(--fo-bg) 40%);
   }
@@ -225,7 +225,7 @@
   /* Admin: neutral light, tighter grid. Calm for long work. */
   body[data-surface='admin'] {
     background-image:
-      radial-gradient(900px 480px at 0% -10%, rgba(200, 117, 66, 0.05), transparent 60%),
+      radial-gradient(900px 480px at 0% -10%, rgba(241, 143, 16, 0.05), transparent 60%),
       linear-gradient(180deg, var(--fo-shell) 0%, var(--fo-bg) 40%);
   }
 
@@ -410,13 +410,13 @@
   }
 
   ::selection {
-    background: rgba(200, 117, 66, 0.35);
+    background: rgba(241, 143, 16, 0.35);
     color: inherit;
   }
 
   /*
    * Buttons. One height scale (sm 32 / md 40 / lg 48), one radius, one focus ring.
-   * Primary is the copper fill with Midnight Navy text (5.0:1); secondary is a quiet surface; outline and ghost are
+   * Primary is the carrot fill with Midnight Navy text (7.2:1); secondary is a quiet surface; outline and ghost are
    * for secondary actions; danger-quiet keeps destructive actions available without shouting.
    */
   .btn {
@@ -444,10 +444,10 @@
 
   .btn-primary:hover {
     background-color: var(--fo-action-hover);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 0 rgba(17, 27, 39, 0.12), 0 10px 24px -16px rgba(200, 117, 66, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 0 rgba(17, 27, 39, 0.12), 0 10px 24px -16px rgba(241, 143, 16, 0.6);
   }
 
-  /* Disabled stays readable: a neutral fill and text, not a faded copper. */
+  /* Disabled stays readable: a neutral fill and text, not a faded orange. */
   .btn-primary:disabled {
     background-color: var(--fo-disabled-bg);
     color: var(--fo-disabled-text);
@@ -668,7 +668,7 @@
   }
 
   .input:focus {
-    border-color: var(--fo-brand);
+    border-color: var(--fo-focus);
     box-shadow: 0 0 0 3px var(--fo-brand-tint), inset 0 1px 2px rgba(0, 0, 0, 0.12);
   }
 
@@ -1143,6 +1143,14 @@
   color: var(--fo-brand-strong);
 }
 
+/*
+ * Carrot 400/500 are fill colours: as text on light surfaces they are only 2.4:1. In the light theme
+ * they render in the deep carrot (5.2:1), except inside the panels that stay navy in both themes.
+ */
+html:not(.dark) :where(.text-primary-400, .text-primary-500, .text-orange-400, .text-orange-500):not(:where(.lx-panel *, .lx-panel, .studio-night *, .onb-field *, .onb-pass *)) {
+  color: var(--fo-brand-strong);
+}
+
 /* Orange text written for light surfaces (600/700) is too dark on the dark theme's surfaces. */
 .dark :where(.text-primary-600, .text-primary-700) {
   color: var(--fo-brand-strong);
@@ -1179,7 +1187,7 @@ html:not(.dark) .landing-shell .hover\:text-white:hover {
 }
 
 html:not(.dark) .landing-shell [class*='radial-gradient'] {
-  background-image: radial-gradient(circle at center, rgba(200, 117, 66, 0.1), transparent 70%);
+  background-image: radial-gradient(circle at center, rgba(241, 143, 16, 0.1), transparent 70%);
 }
 
 

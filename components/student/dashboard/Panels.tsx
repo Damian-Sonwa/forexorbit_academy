@@ -147,7 +147,7 @@ export function ContinueCard({ data }: { data: StudentDashboard }) {
     const allDone = data.overview.enrolled > 0 && data.overview.completedCourses === data.overview.enrolled;
     return (
       <div className="lx-panel flex flex-col justify-center p-6 sm:p-7" data-testid="continue-empty">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E2A67E]">{data.overview.enrolled ? 'Continue learning' : 'Where to begin'}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#F7B260]">{data.overview.enrolled ? 'Continue learning' : 'Where to begin'}</p>
         <h2 className="lx-serif mt-3 text-2xl leading-[1.2] text-ink">
           {data.overview.enrolled === 0 ? 'Choose a course, then open its first lesson' : allDone ? 'You have finished the lessons in your courses' : 'Nothing to resume right now'}
         </h2>
@@ -165,7 +165,7 @@ export function ContinueCard({ data }: { data: StudentDashboard }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E2A67E]">Continue · {txt(c.courseTitle)}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F7B260]">Continue · {txt(c.courseTitle)}</p>
           <h2 className="lx-serif mt-2 text-xl leading-snug text-ink">{txt(c.lessonTitle) || 'Unlock the course to continue'}</h2>
         </div>
         <div className="mt-5 flex items-center gap-4">

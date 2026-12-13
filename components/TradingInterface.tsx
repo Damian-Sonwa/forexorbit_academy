@@ -552,7 +552,7 @@ export default function TradingInterface({ initialInstrument, panel = 'trade' }:
               <p className="mt-1 text-xs text-ink-subtle">Simulated ranks, no evidence of real trading skill. {board?.minimumTrades ?? 5} closed trades to qualify.</p>
             </div>
             <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm font-medium text-ink">
-              <input type="checkbox" className="h-5 w-5 accent-[#C87542]" checked={account.leaderboardOptIn} disabled={busy} onChange={(e) => { const optIn = e.target.checked; void act(() => apiClient.put('/trading/leaderboard', { optIn }), optIn ? 'You joined the leaderboard.' : 'You left the leaderboard.', 'That could not be saved.'); }} />
+              <input type="checkbox" className="h-5 w-5 accent-[#F18F10]" checked={account.leaderboardOptIn} disabled={busy} onChange={(e) => { const optIn = e.target.checked; void act(() => apiClient.put('/trading/leaderboard', { optIn }), optIn ? 'You joined the leaderboard.' : 'You left the leaderboard.', 'That could not be saved.'); }} />
               Show me, under a random name
             </label>
           </div>
