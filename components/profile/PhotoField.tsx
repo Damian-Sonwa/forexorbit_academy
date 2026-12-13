@@ -58,7 +58,7 @@ export default function PhotoField({ photo, name, onChange }: { photo: string; n
   const shown = preview || photo;
   return (
     <div className="flex items-center gap-4">
-      <span className={`flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#1C2938] font-display text-2xl font-semibold text-[#F7B260] transition-opacity ${busy ? 'opacity-60' : ''}`}>
+      <span className={`flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#1C2938] font-display text-2xl font-semibold text-[#FFA53A] transition-opacity ${busy ? 'opacity-60' : ''}`}>
         {shown ? <img src={shown} alt="Your profile photo" className="h-full w-full object-cover" /> : <span aria-hidden>{name.trim().charAt(0).toUpperCase() || <Camera className="h-6 w-6" />}</span>}
       </span>
       <div className="min-w-0">

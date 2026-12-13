@@ -237,14 +237,14 @@ export default function Onboarding() {
                 {finished ? (
                   <>
                     {nextPath ? (
-                      <Link href={nextPath} className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#7E4400] hover:bg-[#FFF7EC]">Continue where you were</Link>
+                      <Link href={nextPath} className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#993209] hover:bg-[#FFF7EC]">Continue where you were</Link>
                     ) : (
-                      <Link href="/dashboard" className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#7E4400] hover:bg-[#FFF7EC]">Open dashboard</Link>
+                      <Link href="/dashboard" className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#993209] hover:bg-[#FFF7EC]">Open dashboard</Link>
                     )}
                     <Link href={nextPath ? '/dashboard' : '/courses'} className="btn btn-lg min-h-[3.25rem] !rounded-full border border-white/50 !px-8 hover:bg-white/10">{nextPath ? 'Open dashboard' : 'Browse courses'}</Link>
                   </>
                 ) : (
-                  <button type="button" onClick={() => { focusHeading.current = true; setStarted(true); }} className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#7E4400] hover:bg-[#FFF7EC]">Get started<ArrowRight className="h-4 w-4" aria-hidden /></button>
+                  <button type="button" onClick={() => { focusHeading.current = true; setStarted(true); }} className="btn btn-lg min-h-[3.25rem] !rounded-full bg-[#ffffff] !px-8 text-[#993209] hover:bg-[#FFF7EC]">Get started<ArrowRight className="h-4 w-4" aria-hidden /></button>
                 )}
               </div>
             </div>

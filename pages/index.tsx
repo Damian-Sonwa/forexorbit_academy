@@ -6,7 +6,6 @@
  *   Who          one card for students, one for instructors (components/landing/TwoWaysIn)
  *   Method       understand → practise → get reviewed → track, as an uptrend (components/landing/MethodPath)
  *   Chart        the annotated lesson replay: what you will learn to read (components/landing/HeroVisual)
- *   Lab          position sizing and candle reading, no account needed (components/landing/Lab)
  *   Practice     the simulated desk and instructor reviews (components/landing/DeskPreview)
  *   Community    level rooms, questions, consultations (components/landing/Community)
  *   Courses      the real published catalogue, pre-rendered (getStaticProps), with search and filters
@@ -14,7 +13,7 @@
  *
  * Photos are supplied by the product owner (public/images/landing, docs/assets/landing-photo-credits.md):
  * illustrations, never named or quoted as students. No invented figures: the only numbers are the
- * catalogue's own counts and what the visitor types into the lab. Styles: styles/landing.css (.lx).
+ * catalogue's own counts. Styles: styles/landing.css (.lx).
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -30,7 +29,6 @@ import HeroScene from '@/components/landing/HeroScene';
 import TwoWaysIn from '@/components/landing/TwoWaysIn';
 import Community from '@/components/landing/Community';
 import MethodPath from '@/components/landing/MethodPath';
-import Lab from '@/components/landing/Lab';
 import DeskPreview from '@/components/landing/DeskPreview';
 import DeviceMock from '@/components/landing/DeviceMock';
 import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Check, ChevronDown, CreditCard, Menu, Plus, Wallet, X } from 'lucide-react';
@@ -264,7 +262,6 @@ export const getStaticProps: GetStaticProps<{ initialCourses: Course[]; previews
 const NAV: Array<[string, string]> = [
   ['#who', 'Instructors'],
   ['#method', 'Method'],
-  ['#lab', 'Lab'],
   ['#courses', 'Courses'],
   ['/pricing', 'Pricing'],
   ['/community', 'Community'],
@@ -378,9 +375,9 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
                 <Link href={accountHref} className="lx-btn lx-btn-primary !min-h-[3.25rem] !px-7">
                   {accountLabel} <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
-                <a href="#lab" className="lx-btn lx-btn-ghost !min-h-[3.25rem] !px-7 max-sm:!hidden">Try the lab first</a>
-                <a href="#lab" className="mx-auto inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-[var(--fo-text-muted)] underline-offset-4 hover:text-[var(--fo-text)] hover:underline sm:hidden">
-                  Or try the chart lab first <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                <a href="#courses" className="lx-btn lx-btn-ghost !min-h-[3.25rem] !px-7 max-sm:!hidden">Browse the courses</a>
+                <a href="#courses" className="mx-auto inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-[var(--fo-text-muted)] underline-offset-4 hover:text-[var(--fo-text)] hover:underline sm:hidden">
+                  Or browse the courses first <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </a>
               </div>
               {/* Phones: three black cards (the same in both themes), each with a hairline border, a
@@ -389,7 +386,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
                 {([['No card needed', 'No card', CreditCard], ['Virtual-funds practice desk', 'Virtual funds', Wallet], ['Reviewed by instructors', 'Instructor reviews', BadgeCheck]] as const).map(([item, short, Icon]) => (
                   <li
                     key={item}
-                    className="relative flex h-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/[0.08] bg-[linear-gradient(160deg,#1C2938_0%,#111B27_72%)] px-2 pb-3.5 pt-4 text-center text-[0.75rem] font-semibold leading-tight text-[#F3EEE5] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.06)] sm:flex-row sm:gap-2 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-none sm:p-0 sm:text-left sm:text-sm sm:font-normal sm:text-[var(--fo-text-muted)] sm:shadow-none"
+                    className="relative flex h-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/[0.08] bg-[linear-gradient(160deg,#16212E_0%,#0B121B_72%)] px-2 pb-3.5 pt-4 text-center text-[0.75rem] font-semibold leading-tight text-[#F3EEE5] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.06)] sm:flex-row sm:gap-2 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-none sm:p-0 sm:text-left sm:text-sm sm:font-normal sm:text-[var(--fo-text-muted)] sm:shadow-none"
                   >
                     <span aria-hidden className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#F18F10]/70 to-transparent sm:hidden" />
                     <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#F18F10]/[0.14] text-[#F5A540] ring-1 ring-[#F18F10]/30 sm:hidden">
@@ -472,22 +469,6 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
             </div>
             <div className="lx-reveal">
               <HeroVisual />
-            </div>
-          </div>
-        </section>
-
-        {/* ---------------------------------------------------------------- Lab */}
-        <section id="lab" className="scroll-mt-20 border-y border-[var(--fo-line)] bg-[var(--fo-shell)] py-24 lg:py-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <div className="lx-reveal mb-12 max-w-3xl">
-              <p className="lx-kicker">The lab</p>
-              <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">Two minutes of the thinking we teach.</h2>
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--fo-text-muted)]">
-                Size a trade from its stop, then read what a single candle is telling you. Both come from the first courses.
-              </p>
-            </div>
-            <div className="lx-reveal">
-              <Lab ctaHref={isAuthenticated ? '/courses' : '/signup?next=%2Fcourses'} />
             </div>
           </div>
         </section>
@@ -661,7 +642,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
             </div>
 
             <div className="lx-panel lx-reveal flex flex-col p-7 sm:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F7B260]">Start free</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFA53A]">Start free</p>
               <h2 className="lx-serif mt-4 text-[1.75rem] leading-[1.2] sm:text-[2.25rem]">Pay per course, once. Everything else is free.</h2>
               <ul className="mt-8 space-y-3.5 text-[0.9375rem]">
                 {FREE.map((item) => (
@@ -712,7 +693,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
             <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[32rem] w-[32rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
             <div className="relative">
               <h2 className="lx-serif mx-auto max-w-3xl text-[2.25rem] leading-[1.12] sm:text-5xl">
-                Be early to the next lesson, <em className="text-[#F7B260]">not the next rumour.</em>
+                Be early to the next lesson, <em className="text-[#FFA53A]">not the next rumour.</em>
               </h2>
               <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed lx-panel-muted">
                 Create a free account, tell us where you are starting, and open your first lesson today.

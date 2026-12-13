@@ -27,7 +27,7 @@ const STOP = 49;
 const TARGET = 64;
 
 /** A halo in the panel colour keeps labels legible where they cross a candle. */
-const HALO = { stroke: '#152030', strokeWidth: 5, strokeLinejoin: 'round' as const, paintOrder: 'stroke' };
+const HALO = { stroke: '#101925', strokeWidth: 5, strokeLinejoin: 'round' as const, paintOrder: 'stroke' };
 
 const W = 640;
 const H = 380;
@@ -56,7 +56,7 @@ export default function HeroVisual() {
             <span className="font-semibold tracking-wide">EUR/USD</span>
             <span className="lx-panel-muted">Break and retest</span>
           </span>
-          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#F7B260]">
+          <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#FFA53A]">
             Lesson illustration · not live prices
           </span>
         </figcaption>
@@ -126,11 +126,11 @@ export default function HeroVisual() {
           <g className="lx-fade" style={{ ['--d' as string]: '2.3s' }}>
             <circle cx={ex} cy={ey} r="22" fill="none" stroke="rgba(255,138,51,0.55)" strokeWidth="1.25" strokeDasharray="3 6" className="lx-spin" />
             <circle cx={ex} cy={ey} r="7" fill="#F18F10" className="lx-pulse" opacity="0.5" />
-            <circle cx={ex} cy={ey} r="5" fill="#F18F10" stroke="#111B27" strokeWidth="2" />
+            <circle cx={ex} cy={ey} r="5" fill="#F18F10" stroke="#0B121B" strokeWidth="2" />
           </g>
 
           {/* Labels last, so they sit above the candles; the halo separates them from what is behind. */}
-          <text {...HALO} x="24" y={y(LEVEL) - 9} fontSize="14" fontWeight="600" fill="#F7B260" className="lx-fade" style={{ ['--d' as string]: '1.5s' }}>
+          <text {...HALO} x="24" y={y(LEVEL) - 9} fontSize="14" fontWeight="600" fill="#FFA53A" className="lx-fade" style={{ ['--d' as string]: '1.5s' }}>
             Resistance becomes support
           </text>
           <g className="lx-fade" style={{ ['--d' as string]: '1.9s' }}>
@@ -146,7 +146,7 @@ export default function HeroVisual() {
             ['Reward', '2 × risk'],
             ['Planned', 'Before entry'],
           ].map(([label, value]) => (
-            <div key={label} className="bg-[#111B27] px-2 py-3 sm:py-3.5">
+            <div key={label} className="bg-[#0B121B] px-2 py-3 sm:py-3.5">
               <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-[#A6A29B]">{label}</dt>
               <dd className="lx-num mt-1 text-sm font-semibold text-[#F3EEE5] sm:text-base">{value}</dd>
             </div>

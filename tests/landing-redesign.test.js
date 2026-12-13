@@ -1,5 +1,5 @@
 /**
- * Landing page redesign (December 2026): the session clock's time logic, the lab's numbers, and
+ * Landing page redesign (December 2026): the session clock's time logic, the removed lab, and
  * guards on what the page claims. Pure functions; no network, no database.
  */
 
@@ -12,7 +12,6 @@ const { loadModule } = require('./helpers/ts-loader');
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const sessions = loadModule('lib/market-sessions.ts');
-const lab = loadModule('lib/landing-lab.ts');
 
 const at = (iso) => new Date(iso);
 const stateOf = (snap, id) => snap.sessions.find((s) => s.def.id === id);
@@ -64,44 +63,16 @@ test('sessions: helpers format plainly', () => {
   assert.equal(sessions.utcTime(at('2026-07-15T07:05:00Z')), '07:05');
 });
 
-test('lab: position size follows the stop and never risks more than the budget', () => {
-  assert.deepEqual(lab.positionSize({ balance: 5000, riskPercent: 1, stopPips: 25 }), {
-    riskBudget: 50, lots: 0.2, units: 20000, riskAtStop: 50, rewardAt2R: 100, tooSmall: false,
-  });
-  const odd = lab.positionSize({ balance: 10000, riskPercent: 1.5, stopPips: 33 });
-  assert.equal(odd.lots, 0.45, 'rounded down from 0.4545');
-  assert.ok(odd.riskAtStop <= odd.riskBudget);
-  assert.equal(lab.positionSize({ balance: 1000, riskPercent: 1, stopPips: 10 }).lots, 0.1, 'exact values are not lost to floating point');
-  assert.equal(lab.positionSize({ balance: 100, riskPercent: 0.25, stopPips: 150 }).tooSmall, true);
-  for (let i = 0; i < 500; i += 1) {
-    const input = { balance: 100 + i * 997, riskPercent: 0.25 + (i % 12) * 0.25, stopPips: 5 + (i * 7) % 146 };
-    const r = lab.positionSize(input);
-    assert.ok(r.riskAtStop <= r.riskBudget + 1e-9, JSON.stringify(input));
-    assert.ok(r.lots >= 0 && Number.isFinite(r.lots));
-  }
-  // Nonsense input is contained, never NaN.
-  const bad = lab.positionSize({ balance: Number.NaN, riskPercent: -5, stopPips: 0 });
-  assert.equal(bad.lots, 0);
-  assert.equal(bad.tooSmall, true);
-});
-
-test('lab: each example candle reads as its label says', () => {
-  const name = (id) => lab.readCandle(lab.CANDLE_PRESETS.find((p) => p.id === id).candle).name;
-  assert.equal(name('buyers'), 'Buyers in control');
-  assert.equal(name('rejection'), 'Rejection of lower prices');
-  assert.equal(name('doji'), 'Indecision');
-  assert.equal(name('sellers'), 'Sellers in control');
-  assert.equal(lab.readCandle({ open: 40, high: 92, low: 36, close: 48 }).name, 'Rejection of higher prices');
-  // Every preset's reading matches its label's idea (none silently reads as something else).
-  const expected = { buyers: 'Buyers in control', rejection: 'Rejection of lower prices', doji: 'Indecision', sellers: 'Sellers in control' };
-  for (const p of lab.CANDLE_PRESETS) assert.equal(lab.readCandle(p.candle).name, expected[p.id], p.id);
-  // A close dragged outside the range stretches the high or low.
-  assert.deepEqual(lab.normaliseCandle({ open: 50, high: 60, low: 40, close: 70 }), { open: 50, high: 70, low: 40, close: 70 });
+test('page: the lab section and its header link are gone', () => {
+  const page = read('pages/index.tsx');
+  assert.doesNotMatch(page, /id="lab"|href="#lab"|'#lab'/);
+  assert.doesNotMatch(page, /components\/landing\/Lab/);
+  assert.ok(!fs.existsSync(path.join(ROOT, 'components/landing/Lab.tsx')));
 });
 
 test('page: honest claims, a risk notice, and nothing for features that are switched off', () => {
   const page = read('pages/index.tsx');
-  const all = page + ['HeroVisual', 'GlossaryTicker', 'MethodPath', 'Lab', 'DeskPreview', 'DeviceMock'].map((c) => read(`components/landing/${c}.tsx`)).join('\n');
+  const all = page + ['HeroVisual', 'GlossaryTicker', 'MethodPath', 'DeskPreview', 'DeviceMock'].map((c) => read(`components/landing/${c}.tsx`)).join('\n');
   assert.match(page, /data-testid="risk-notice"/);
   assert.match(page, /education only/);
   assert.match(all, /virtual funds/i);

@@ -84,16 +84,16 @@ function LevelChart({ level }: { level: TradingLevel }) {
   const bars: number[][] = [[8, 44, 60, 38, 66], [24, 36, 50, 30, 56], [40, 40, 52, 34, 60, 1], [56, 26, 44, 20, 50], [72, 30, 42, 24, 48, 1], [88, 14, 32, 8, 38]];
   return (
     <svg viewBox="0 0 104 72" className="h-16 w-24 shrink-0 sm:h-20 sm:w-full" aria-hidden focusable="false">
-      {level === 'advanced' && <><rect x="2" y="50" width="100" height="10" fill="#D8C3A5" fillOpacity=".3" /><line x1="2" x2="102" y1="12" y2="12" stroke="#9A5300" strokeDasharray="3 3" /></>}
+      {level === 'advanced' && <><rect x="2" y="50" width="100" height="10" fill="#D8C3A5" fillOpacity=".3" /><line x1="2" x2="102" y1="12" y2="12" stroke="#BC3F0B" strokeDasharray="3 3" /></>}
       <g transform={level === 'beginner' ? 'translate(18 0)' : undefined}>
         {bars.slice(0, level === 'beginner' ? 3 : 6).map(([x, top, bottom, high, low, white]) => (
           <g key={x}>
-            <line x1={x + 5} x2={x + 5} y1={high} y2={low} stroke="#9A5300" strokeWidth="1.2" />
-            <rect x={x} y={top} width="10" height={bottom - top} rx="1.2" fill={white ? '#FFFFFF' : '#F18F10'} stroke="#9A5300" strokeWidth="1" />
+            <line x1={x + 5} x2={x + 5} y1={high} y2={low} stroke="#BC3F0B" strokeWidth="1.2" />
+            <rect x={x} y={top} width="10" height={bottom - top} rx="1.2" fill={white ? '#FFFFFF' : '#F18F10'} stroke="#BC3F0B" strokeWidth="1" />
           </g>
         ))}
       </g>
-      {level !== 'beginner' && <path d="M4 69 L99 36" stroke="#F7B260" strokeWidth="1.5" strokeLinecap="round" />}
+      {level !== 'beginner' && <path d="M4 69 L99 36" stroke="#FFA53A" strokeWidth="1.5" strokeLinecap="round" />}
       {level === 'advanced' && <path d="M12 54 C 34 46, 52 46, 66 38 S 88 28, 98 21" stroke="var(--fo-text)" strokeOpacity=".75" strokeWidth="1.3" fill="none" strokeLinecap="round" />}
     </svg>
   );
@@ -134,7 +134,7 @@ export function YearsField({ id, value, onChange, error }: { id: string; value: 
           {YEARS.map(([v, label, short], i) => (
             <label key={v} className="group relative flex min-h-[3.75rem] cursor-pointer flex-col items-center gap-2 rounded-lg pt-2 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#F18F10]">
               <input type="radio" name={name} checked={value === v} onChange={() => onChange(v)} aria-label={label} className="absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0" />
-              <span aria-hidden className={`h-4 w-4 rounded-full border-2 transition-colors duration-200 ${i === index ? 'border-[#9A5300] bg-[#F18F10] ring-4 ring-[rgba(241,143,16,0.22)]' : i < index ? 'border-[#9A5300] bg-[#F18F10]' : 'border-[var(--st-hollow)] bg-[var(--st-sheet)] group-hover:border-[#9A5300]'}`} />
+              <span aria-hidden className={`h-4 w-4 rounded-full border-2 transition-colors duration-200 ${i === index ? 'border-[#BC3F0B] bg-[#F18F10] ring-4 ring-[rgba(241,143,16,0.22)]' : i < index ? 'border-[#BC3F0B] bg-[#F18F10]' : 'border-[var(--st-hollow)] bg-[var(--st-sheet)] group-hover:border-[#BC3F0B]'}`} />
               <span aria-hidden className={`num whitespace-nowrap ${i === index ? 'font-semibold text-ink' : 'text-ink-muted'}`}>{short}</span>
             </label>
           ))}

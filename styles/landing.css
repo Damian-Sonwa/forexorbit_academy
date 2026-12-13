@@ -14,8 +14,8 @@
   --lx-serif: 'Poppins', 'Inter', system-ui, sans-serif;
   --lx-mono: 'Inter', system-ui, sans-serif;
   /* Instrument panels are Midnight Navy in both themes, like a device screen. */
-  --lx-panel-top: #172331;
-  --lx-panel-bottom: #111b27;
+  --lx-panel-top: #111a25;
+  --lx-panel-bottom: #0b121b;
   --lx-panel-line: rgba(216, 195, 165, 0.12);
   --lx-panel-text: #f3eee5;
   --lx-panel-muted: #a6a29b;
@@ -196,21 +196,21 @@
 /* Inside a panel, the app tokens take their dark values in both themes, so any component placed
    in one (text-ink, border-line, chips, progress rings, up/down) stays legible. */
 .lx-panel {
-  --fo-surface-1: #1c2938;
-  --fo-surface-2: #213044;
-  --fo-surface-3: #283a50;
+  --fo-surface-1: #16212e;
+  --fo-surface-2: #1b2736;
+  --fo-surface-3: #223041;
   --fo-line: rgba(216, 195, 165, 0.1);
   --fo-line-strong: rgba(216, 195, 165, 0.18);
   --fo-text: #f3eee5;
   --fo-text-muted: #b9b3a9;
   --fo-text-subtle: #a6a29b;
-  --fo-brand-strong: #F7B260;
+  --fo-brand-strong: #FFA53A;
   --fo-brand-tint: rgba(241, 143, 16, 0.16);
   --fo-up: #3cc48f;
   --fo-down: #f2656f;
   --fo-warn: #e8b84a;
-  --fo-focus: #F7B260;
-  --fo-bg: #111b27;
+  --fo-focus: #FFA53A;
+  --fo-bg: #0b121b;
 }
 .lx-panel-muted {
   color: var(--lx-panel-muted);

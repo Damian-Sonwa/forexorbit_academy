@@ -312,7 +312,7 @@ export default function Sidebar({ navBadges }: SidebarProps) {
             className={`group flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 transition-colors hover:bg-tint ${isCollapsed ? 'lg:justify-center lg:p-1' : ''}`}
             title={isCollapsed ? displayName : undefined}
           >
-            <span className="flex-shrink-0 rounded-full bg-[conic-gradient(from_200deg,#F18F10,#D8C3A5,#9A5300,#F18F10)] p-[1.5px]">
+            <span className="flex-shrink-0 rounded-full bg-[conic-gradient(from_200deg,#F18F10,#D8C3A5,#BC3F0B,#F18F10)] p-[1.5px]">
               <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary-500 ring-2 ring-[var(--fo-shell)]">
                 {profilePhoto ? (
                   <img

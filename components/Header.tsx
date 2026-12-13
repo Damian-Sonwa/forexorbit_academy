@@ -295,7 +295,7 @@ export default function Header() {
                   aria-haspopup="true"
                   data-testid="header-account"
                 >
-                  <span className="rounded-full bg-[conic-gradient(from_200deg,#F18F10,#D8C3A5,#9A5300,#F18F10)] p-[1.5px]">
+                  <span className="rounded-full bg-[conic-gradient(from_200deg,#F18F10,#D8C3A5,#BC3F0B,#F18F10)] p-[1.5px]">
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-500 text-sm font-bold text-neutral-950 ring-2 ring-[var(--fo-shell)]">
                       {user?.profilePhoto ? <img src={user.profilePhoto} alt="" className="h-full w-full rounded-full object-cover" /> : user?.name?.charAt(0).toUpperCase()}
                     </span>

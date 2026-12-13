@@ -41,9 +41,9 @@
   --fo-text-muted: #4a4e55;
   --fo-text-subtle: #6b675f;
   /* Brand accent. --fo-brand is the carrot orange itself (fills, icons, rules); --fo-brand-strong is the
-     carrot used for text on the theme's surfaces (5.2:1 on ivory). */
+     orange used for text and labels on the theme's surfaces: a vivid flame orange (4.8:1 on ivory). */
   --fo-brand: #F18F10;
-  --fo-brand-strong: #9A5300;
+  --fo-brand-strong: #BC3F0B;
   --fo-brand-tint: rgba(241, 143, 16, 0.1);
   --fo-sand: #d8c3a5;
   --fo-glow: rgba(241, 143, 16, 0.06);
@@ -53,7 +53,7 @@
   --fo-on-action: #111b27;
   --fo-accent-line: #F18F10;
   --fo-selected: rgba(241, 143, 16, 0.12);
-  --fo-focus: #9A5300;
+  --fo-focus: #BC3F0B;
   --fo-progress: #F18F10;
   --fo-disabled-bg: #e9e5dd;
   --fo-disabled-text: #6b675f;
@@ -67,14 +67,14 @@
   --fo-down: #b4323b;
   --fo-neutral-level: #6b675f;
   --fo-grid: rgba(17, 27, 39, 0.04);
-  --fo-orbit: rgba(154, 83, 0, 0.14);
+  --fo-orbit: rgba(188, 63, 11, 0.14);
   --fo-highlight: rgba(255, 255, 255, 0.9);
   --fo-shadow-panel: 0 1px 0 rgba(17, 27, 39, 0.03), 0 12px 32px -22px rgba(17, 27, 39, 0.22);
   --fo-shadow-lift: 0 1px 0 rgba(17, 27, 39, 0.04), 0 22px 48px -26px rgba(17, 27, 39, 0.3);
 
   /* Legacy names, kept for components that read them; all derive from the tokens above. */
   --color-primary: var(--fo-brand-strong);
-  --color-primary-hover: #7E4400;
+  --color-primary-hover: #993209;
   --color-primary-accent: var(--fo-brand);
   --color-bg: var(--fo-bg);
   --color-dark: var(--fo-text);
@@ -98,23 +98,23 @@
 
 .dark {
   /* Midnight & Carrot tokens: dark theme (Midnight Navy foundation), the default. Depth comes from
-     four steps of navy (shell, page, cards, raised), not from black. */
-  --fo-bg: #111b27;
-  --fo-shell: #0e1721;
-  --fo-surface-1: #172331;
-  --fo-surface-2: #1c2938;
-  --fo-surface-3: #243244;
+     four steps of deep navy (shell, page, cards, raised), darker than the light theme's Midnight Navy accents. */
+  --fo-bg: #0b121b;
+  --fo-shell: #080d14;
+  --fo-surface-1: #111a25;
+  --fo-surface-2: #16212e;
+  --fo-surface-3: #1d2938;
   --fo-line: rgba(216, 195, 165, 0.1);
   --fo-line-strong: rgba(216, 195, 165, 0.18);
-  --fo-glass-fill: rgba(23, 35, 49, 0.74);
-  --fo-glass-bar: rgba(14, 23, 33, 0.72);
+  --fo-glass-fill: rgba(17, 26, 37, 0.76);
+  --fo-glass-bar: rgba(8, 13, 20, 0.74);
   --fo-glass-edge: rgba(216, 195, 165, 0.12);
   --fo-glass-glint: rgba(246, 241, 232, 0.07);
   --fo-text: #f3eee5;
   --fo-text-muted: #b9b3a9;
   --fo-text-subtle: #a6a29b;
   --fo-brand: #F18F10;
-  --fo-brand-strong: #F7B260;
+  --fo-brand-strong: #FFA53A;
   --fo-brand-tint: rgba(241, 143, 16, 0.14);
   --fo-sand: #d8c3a5;
   --fo-glow: rgba(241, 143, 16, 0.07);
@@ -123,7 +123,7 @@
   --fo-on-action: #111b27;
   --fo-accent-line: #F5A540;
   --fo-selected: rgba(241, 143, 16, 0.18);
-  --fo-focus: #F7B260;
+  --fo-focus: #FFA53A;
   --fo-progress: #F18F10;
   --fo-disabled-bg: #243244;
   --fo-disabled-text: #a6a29b;
@@ -143,7 +143,7 @@
   --color-primary: var(--fo-brand-strong);
   --color-primary-hover: var(--fo-action-hover);
   --color-dark: var(--fo-text);
-  --color-navbar-bg: #0e1721;
+  --color-navbar-bg: #080d14;
   --color-nav-text: #ffffff;
   --color-nav-muted: #a6a29b;
   color-scheme: dark;
@@ -1145,7 +1145,7 @@
 
 /*
  * Carrot 400/500 are fill colours: as text on light surfaces they are only 2.4:1. In the light theme
- * they render in the deep carrot (5.2:1), except inside the panels that stay navy in both themes.
+ * they render in the label orange (4.8:1), except inside the panels that stay navy in both themes.
  */
 html:not(.dark) :where(.text-primary-400, .text-primary-500, .text-orange-400, .text-orange-500):not(:where(.lx-panel *, .lx-panel, .studio-night *, .onb-field *, .onb-pass *)) {
   color: var(--fo-brand-strong);

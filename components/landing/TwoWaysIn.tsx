@@ -96,8 +96,8 @@ export default function TwoWaysIn({ signedIn }: { signedIn: boolean }) {
         {/* Same top row as the students card: kicker left, a small compressed cut-out (15–26 KB) right. */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3 pt-1">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] text-[#F7B260]"><Presentation className="h-5 w-5" aria-hidden /></span>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F7B260]">For instructors</p>
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] text-[#FFA53A]"><Presentation className="h-5 w-5" aria-hidden /></span>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFA53A]">For instructors</p>
           </div>
           <img
             src="/images/landing/instructor-240.webp"
@@ -118,7 +118,7 @@ export default function TwoWaysIn({ signedIn }: { signedIn: boolean }) {
         {/* What an instructor sees: the builder and the grading queue. */}
         <div className="mt-6 grid grid-cols-2 gap-3" aria-hidden>
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4">
-            <PenLine className="h-4 w-4 text-[#F7B260]" />
+            <PenLine className="h-4 w-4 text-[#FFA53A]" />
             <p className="mt-2 text-xs text-[#A6A29B]">Course builder</p>
             <p className="text-sm font-semibold text-[#F3EEE5]">Lesson 5 · draft</p>
           </div>

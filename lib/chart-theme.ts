@@ -20,7 +20,7 @@ export const CHART_THEME = {
   dark: {
     grid: 'rgba(216,195,165,0.12)',
     axis: '#a6a29b',
-    tooltipBg: '#1c2938',
+    tooltipBg: '#16212e',
     tooltipBorder: 'rgba(216,195,165,0.2)',
     tooltipText: '#f3eee5',
     accent: '#F5A540',

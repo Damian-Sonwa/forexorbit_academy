@@ -15,8 +15,8 @@ module.exports = {
          *
          * primary / orange = the Carrot Orange scale (500 is the brand carrot).
          *   400/500 are fills carrying Midnight Navy text (500 + #111B27 = 7.2:1, 400 = 8.5:1) and the
-         *   orange on dark surfaces (400 on #1C2938 = 7.3:1). 600/700 carry white text (600 = 5.8:1) and
-         *   are the orange for text on light surfaces (600 on #F6F1E8 = 5.2:1). 500 itself is too light
+         *   orange on dark surfaces (400 on #1C2938 = 7.3:1). 600/700 carry white text (600 = 5.5:1) and
+         *   are the orange for text on light surfaces: 600 #BC3F0B, a vivid flame orange (4.8:1 on #F6F1E8). 500 itself is too light
          *   for text or thin lines on light surfaces (2.4:1 on white).
          * gray / neutral / secondary = one warm neutral ramp from ivory to Midnight Navy, built on the
          *   supporting neutrals (200 #E9E5DD soft neutral, 400 #A6A29B muted grey, 700 #292D33 deep
@@ -29,8 +29,8 @@ module.exports = {
           300: '#F7B260',
           400: '#F5A540',
           500: '#F18F10',
-          600: '#9A5300',
-          700: '#7E4400',
+          600: '#BC3F0B',
+          700: '#993209',
           800: '#5F3300',
           900: '#3F2200',
           950: '#241300',
@@ -44,8 +44,8 @@ module.exports = {
           500: '#6B675F',
           600: '#55524D',
           700: '#292D33',
-          800: '#1C2836',
-          900: '#162130',
+          800: '#16212E',
+          900: '#111A25',
           950: '#111B27',
         },
         /** Destructive / error accent. Kept separate from brand orange. */
@@ -68,8 +68,8 @@ module.exports = {
           300: '#F7B260',
           400: '#F5A540',
           500: '#F18F10',
-          600: '#9A5300',
-          700: '#7E4400',
+          600: '#BC3F0B',
+          700: '#993209',
           800: '#5F3300',
           900: '#3F2200',
           950: '#241300',
@@ -83,8 +83,8 @@ module.exports = {
           500: '#6B675F',
           600: '#55524D',
           700: '#292D33',
-          800: '#1C2836',
-          900: '#162130',
+          800: '#16212E',
+          900: '#111A25',
           950: '#111B27',
         },
         neutral: {
@@ -96,8 +96,8 @@ module.exports = {
           500: '#6B675F',
           600: '#55524D',
           700: '#292D33',
-          800: '#1C2836',
-          900: '#162130',
+          800: '#16212E',
+          900: '#111A25',
           950: '#111B27',
         },
         /** Header / footer chrome */
@@ -113,7 +113,7 @@ module.exports = {
           carrot: '#F18F10',
           sand: '#D8C3A5',
           dark: '#111B27',
-          darker: '#0B121B',
+          darker: '#070C12',
           deep: '#162130',
           bg: '#F6F1E8',
           surface: '#FFFFFF',
@@ -154,7 +154,7 @@ module.exports = {
         'level-basic': {
           DEFAULT: '#F18F10',
           light: '#FFF7EC',
-          dark: '#7E4400',
+          dark: '#993209',
         },
         'level-intermediate': {
           DEFAULT: '#D8C3A5',

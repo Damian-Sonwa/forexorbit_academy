@@ -16,7 +16,7 @@ const SIZE: Record<string, string> = { small: 'text-[0.875em]', large: 'text-[1.
  * rendered colour follows the brand: the old orange key renders in Carrot Orange.
  */
 const COLOR: Record<string, string> = {
-  '#c24e00': 'text-[#9A5300] dark:text-[#F7B260]',
+  '#c24e00': 'text-[#BC3F0B] dark:text-[#FFA53A]',
   '#a16207': 'text-[#8a5406] dark:text-[#f4c04f]',
   '#172b45': 'text-[#172b45] dark:text-[#a9c4e6]',
   '#1d4ed8': 'text-[#1d4ed8] dark:text-[#8ab4ff]',

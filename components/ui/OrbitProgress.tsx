@@ -44,7 +44,7 @@ export default function OrbitProgress({ value, size = 64, stroke = 4, label, cen
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="overflow-visible">
         <defs>
           <linearGradient id={`orbit-arc-${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor={done ? '#3cc48f' : '#F7B260'} />
+            <stop offset="0%" stopColor={done ? '#3cc48f' : '#FFA53A'} />
             <stop offset="100%" stopColor={done ? '#0F7A55' : '#F18F10'} />
           </linearGradient>
         </defs>
