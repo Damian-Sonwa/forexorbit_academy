@@ -88,7 +88,7 @@ export default function Pricing() {
         />
       </Head>
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-brand-navy/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-brand-charcoal/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
             href="/"
@@ -211,7 +211,7 @@ export default function Pricing() {
           </div>
         </section>
 
-        <section className="bg-brand-navy py-20 lg:py-24">
+        <section className="bg-brand-charcoal py-20 lg:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400">Free with an account</p>
             <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl">Most of ForexOrbit costs nothing.</h2>
@@ -250,7 +250,7 @@ export default function Pricing() {
           </div>
         </section>
 
-        <section className="bg-brand-navy py-20">
+        <section className="bg-brand-charcoal py-20">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
             <div className="rounded-2xl border border-primary-500/30 bg-primary-500/[0.06] p-6 self-start">
               <div className="flex items-center gap-2">
@@ -292,7 +292,7 @@ export default function Pricing() {
           </div>
         </section>
 
-        <section className="bg-brand-navy bg-[radial-gradient(circle_at_center,rgba(241,143,16,0.16)_0%,transparent_62%)] py-20">
+        <section className="bg-brand-charcoal bg-[radial-gradient(circle_at_center,rgba(241,143,16,0.16)_0%,transparent_62%)] py-20">
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
             <h2 className="font-display text-3xl font-bold sm:text-4xl">Enroll free. Pay only for the courses you want in full.</h2>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -308,7 +308,7 @@ export default function Pricing() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-brand-navy">
+      <footer className="border-t border-white/10 bg-brand-charcoal">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} ForexOrbit Academy</p>
           <nav className="flex flex-wrap gap-5">

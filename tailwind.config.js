@@ -15,7 +15,7 @@ module.exports = {
          *
          * primary / orange = the Carrot Orange scale (500 is the brand carrot).
          *   400/500 are fills carrying Midnight Navy text (500 + #111B27 = 7.2:1, 400 = 8.5:1) and the
-         *   orange on dark surfaces (400 on #1C2938 = 7.3:1). 600/700 carry white text (600 = 5.5:1) and
+         *   orange on dark surfaces (400 on #1B1D20 = 8.3:1). 600/700 carry white text (600 = 5.5:1) and
          *   are the orange for text on light surfaces: 600 #BC3F0B, a vivid flame orange (4.8:1 on #F6F1E8). 500 itself is too light
          *   for text or thin lines on light surfaces (2.4:1 on white).
          * gray / neutral / secondary = one warm neutral ramp from ivory to Midnight Navy, built on the
@@ -44,8 +44,8 @@ module.exports = {
           500: '#6B675F',
           600: '#55524D',
           700: '#292D33',
-          800: '#16212E',
-          900: '#111A25',
+          800: '#212327',
+          900: '#1B1D20',
           950: '#111B27',
         },
         /** Destructive / error accent. Kept separate from brand orange. */
@@ -83,8 +83,8 @@ module.exports = {
           500: '#6B675F',
           600: '#55524D',
           700: '#292D33',
-          800: '#16212E',
-          900: '#111A25',
+          800: '#212327',
+          900: '#1B1D20',
           950: '#111B27',
         },
         neutral: {
@@ -96,8 +96,8 @@ module.exports = {
           500: '#6B675F',
           600: '#55524D',
           700: '#292D33',
-          800: '#16212E',
-          900: '#111A25',
+          800: '#212327',
+          900: '#1B1D20',
           950: '#111B27',
         },
         /** Header / footer chrome */
@@ -109,12 +109,14 @@ module.exports = {
         /** The four core brand colours by name, for the rare place a fixed brand colour is right. */
         brand: {
           navy: '#111B27',
+          /** Dark charcoal: dark-theme page and the cards that stay dark in both themes. */
+          charcoal: '#141517',
           ivory: '#F6F1E8',
           carrot: '#F18F10',
           sand: '#D8C3A5',
           dark: '#111B27',
-          darker: '#070C12',
-          deep: '#162130',
+          darker: '#0C0D0F',
+          deep: '#1B1D20',
           bg: '#F6F1E8',
           surface: '#FFFFFF',
         },

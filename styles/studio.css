@@ -18,12 +18,12 @@ html:not(.dark) .studio {
 
 .dark .studio {
   --st-paper: transparent;
-  --st-sheet: #111a25;
+  --st-sheet: #1b1d20;
   --st-frost: rgba(216, 195, 165, 0.06);
   --st-frost-line: rgba(216, 195, 165, 0.13);
   --st-accent: #FFA53A;
   --st-danger: #f2656f;
-  --st-hollow: #55606f;
+  --st-hollow: #5a5d63;
   --st-pick: rgba(241, 143, 16, 0.14);
 }
 
@@ -32,17 +32,17 @@ html:not(.dark) .studio {
   background-color: var(--st-paper);
 }
 
-/* Navy panel: same in both themes. Horizontal rules are the price gridlines of a chart. */
+/* Charcoal panel: same in both themes. Horizontal rules are the price gridlines of a chart. */
 .studio-night {
   --night-muted: #b9b3a9;
   --night-line: rgba(216, 195, 165, 0.16);
   color: #f3eee5;
-  background-color: #111b27;
-  background-image: repeating-linear-gradient(180deg, transparent 0 55px, rgba(216, 195, 165, 0.05) 55px 56px), linear-gradient(168deg, #172331 0%, #111b27 70%);
+  background-color: #1b1d20;
+  background-image: repeating-linear-gradient(180deg, transparent 0 55px, rgba(216, 195, 165, 0.05) 55px 56px), linear-gradient(168deg, #232529 0%, #1b1d20 70%);
 }
 .dark .studio-night {
-  background-color: #080d14;
-  background-image: repeating-linear-gradient(180deg, transparent 0 55px, rgba(216, 195, 165, 0.04) 55px 56px), linear-gradient(168deg, #101925 0%, #080d14 70%);
+  background-color: #0f1012;
+  background-image: repeating-linear-gradient(180deg, transparent 0 55px, rgba(216, 195, 165, 0.04) 55px 56px), linear-gradient(168deg, #18191c 0%, #0f1012 70%);
 }
 .studio-night .night-muted { color: var(--night-muted); }
 .studio-night :where(a, button):focus-visible { outline-color: #FFA53A; }
@@ -159,7 +159,7 @@ input:checked ~ .studio-candle::after, [aria-current='page'] > .studio-candle::a
 }
 @media (prefers-reduced-transparency: reduce) {
   html:not(.dark) .studio { --st-frost: #f0ebe2; }
-  .dark .studio { --st-frost: #16212e; }
+  .dark .studio { --st-frost: #212327; }
 }
 
 /* The shared footer's light-theme grey is too heavy under warm paper. */
@@ -204,7 +204,7 @@ html:not(.dark) .studio.onb, .dark .studio.onb {
   position: relative;
   overflow: hidden;
   color: #ffffff;
-  background-color: #111b27;
+  background-color: #1b1d20;
   background-image: radial-gradient(90% 120% at 100% 0%, rgba(241, 143, 16, 0.16) 0%, transparent 60%);
 }
 .onb-field :where(a, button):focus-visible { outline-color: #ffffff; }
@@ -219,14 +219,14 @@ html:not(.dark) .studio.onb, .dark .studio.onb {
 .onb-sheet .studio-input:focus { background-color: #ffffff; }
 .onb-sheet .btn-secondary { color: #111b27; border-color: #d8c3a5; }
 
-/* The student pass: Midnight Navy with a Champagne Sand edge. */
+/* The student pass: dark charcoal with a Champagne Sand edge. */
 .onb-pass {
   position: relative;
   overflow: hidden;
   aspect-ratio: 1.586;
   border-radius: 1.25rem;
   color: #f3eee5;
-  background: radial-gradient(130% 120% at 100% 0%, rgba(241, 143, 16, 0.18) 0%, transparent 58%), linear-gradient(150deg, #1c2938 0%, #111b27 100%);
+  background: radial-gradient(130% 120% at 100% 0%, rgba(241, 143, 16, 0.18) 0%, transparent 58%), linear-gradient(150deg, #25282c 0%, #1b1d20 100%);
   box-shadow: inset 0 0 0 1.5px rgba(216, 195, 165, 0.6), 0 26px 50px -22px rgba(11, 18, 27, 0.75);
 }
 @keyframes onb-pass-in { from { opacity: 0; transform: translateY(26px) rotate(-7deg); } }

@@ -26,10 +26,10 @@ export default function Document() {
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
         />
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-        <meta name="theme-color" content="#0B121B" />
+        <meta name="theme-color" content="#141517" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var light=localStorage.getItem('theme')==='light';var root=document.documentElement;root.classList.toggle('dark',!light);var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',light?'#F6F1E8':'#0B121B');}catch(e){}})();`,
+            __html: `(function(){try{var light=localStorage.getItem('theme')==='light';var root=document.documentElement;root.classList.toggle('dark',!light);var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',light?'#F6F1E8':'#141517');}catch(e){}})();`,
           }}
         />
         <meta name="application-name" content="ForexOrbit Academy" />

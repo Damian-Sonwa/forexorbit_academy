@@ -257,7 +257,7 @@ export default function Certificates() {
               {certificates.map((cert) => (
                 <div key={cert._id} className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border-2 border-gray-200 dark:border-gray-700 p-4 hover:shadow-xl transition-all group">
                   {/* Enhanced Certificate Preview */}
-                  <div className="bg-neutral-950 rounded-xl p-6 mb-4 border-2 border-primary-300 dark:border-primary-700 relative overflow-hidden">
+                  <div className="bg-brand-charcoal rounded-xl p-6 mb-4 border-2 border-primary-300 dark:border-primary-700 relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
                     <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full -ml-12 -mb-12"></div>
                     <div className="text-center relative z-10">

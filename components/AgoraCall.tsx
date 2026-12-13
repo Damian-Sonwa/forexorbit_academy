@@ -495,7 +495,7 @@ export default function AgoraCall({ appId, channel, token, uid, callType, onCall
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           {/* Remote Video */}
           <div 
-            className="relative bg-gray-900 rounded-lg overflow-hidden" 
+            className="relative bg-brand-charcoal rounded-lg overflow-hidden" 
             style={{ minHeight: '300px', width: '100%' }}
           >
             {/* Explicit ID for remote video container - required for Agora playback */}
@@ -515,7 +515,7 @@ export default function AgoraCall({ appId, channel, token, uid, callType, onCall
 
           {/* Local Video - CRITICAL: Always render container, never conditionally mount/unmount */}
           <div 
-            className="relative bg-gray-900 rounded-lg overflow-hidden" 
+            className="relative bg-brand-charcoal rounded-lg overflow-hidden" 
             style={{ minHeight: '300px', width: '100%', position: 'relative' }}
           >
             {/* CRITICAL: Always render the container - never conditionally mount/unmount */}

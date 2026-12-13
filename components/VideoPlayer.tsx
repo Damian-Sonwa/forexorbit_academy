@@ -131,7 +131,7 @@ export default function VideoPlayer({ url, resumeKey = null, onProgress, onEnded
 
   if (!url) {
     return (
-      <div className="w-full aspect-video bg-gray-900 rounded-lg flex items-center justify-center">
+      <div className="w-full aspect-video bg-brand-charcoal rounded-lg flex items-center justify-center">
         <p className="text-gray-400">No video URL provided</p>
       </div>
     );
@@ -139,7 +139,7 @@ export default function VideoPlayer({ url, resumeKey = null, onProgress, onEnded
 
   return (
     <div data-testid="lesson-video">
-      <div className="relative w-full aspect-video bg-gray-900 rounded-lg overflow-hidden">
+      <div className="relative w-full aspect-video bg-brand-charcoal rounded-lg overflow-hidden">
         {!failed && (
           <ReactPlayer
             key={attempt}

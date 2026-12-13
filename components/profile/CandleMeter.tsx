@@ -11,7 +11,7 @@ export default function CandleMeter({ filled, total, className = '' }: { filled:
         return (
           <g key={i} opacity={on ? 1 : 0.5}>
             <line x1={i * 12 + 6} x2={i * 12 + 6} y1={Math.max(0.5, y - 2.5)} y2={y + h + 2.5} stroke={on ? color : '#A6A29B'} strokeWidth="1.2" />
-            <rect x={i * 12 + 2.5} y={y} width="7" height={h} rx="1.2" fill={on ? color : '#1C2938'} stroke={on ? color : '#A6A29B'} strokeWidth="1" />
+            <rect x={i * 12 + 2.5} y={y} width="7" height={h} rx="1.2" fill={on ? color : '#25282C'} stroke={on ? color : '#A6A29B'} strokeWidth="1" />
           </g>
         );
       })}

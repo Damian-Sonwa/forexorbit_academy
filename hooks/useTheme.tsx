@@ -22,7 +22,7 @@ function applyTheme(isDark: boolean) {
   const root = document.documentElement;
   root.classList.toggle('dark', isDark);
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.setAttribute('content', isDark ? '#0B121B' : '#F6F1E8');
+  if (themeColor) themeColor.setAttribute('content', isDark ? '#141517' : '#F6F1E8');
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

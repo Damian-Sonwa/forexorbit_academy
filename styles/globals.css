@@ -97,17 +97,17 @@
 }
 
 .dark {
-  /* Midnight & Carrot tokens: dark theme (Midnight Navy foundation), the default. Depth comes from
-     four steps of deep navy (shell, page, cards, raised), darker than the light theme's Midnight Navy accents. */
-  --fo-bg: #0b121b;
-  --fo-shell: #080d14;
-  --fo-surface-1: #111a25;
-  --fo-surface-2: #16212e;
-  --fo-surface-3: #1d2938;
+  /* Charcoal & Carrot tokens: dark theme (dark charcoal foundation), the default. Depth comes from
+     four steps of dark charcoal (shell, page, cards, raised), not from pure black. */
+  --fo-bg: #141517;
+  --fo-shell: #0f1012;
+  --fo-surface-1: #1b1d20;
+  --fo-surface-2: #212327;
+  --fo-surface-3: #292c31;
   --fo-line: rgba(216, 195, 165, 0.1);
   --fo-line-strong: rgba(216, 195, 165, 0.18);
-  --fo-glass-fill: rgba(17, 26, 37, 0.76);
-  --fo-glass-bar: rgba(8, 13, 20, 0.74);
+  --fo-glass-fill: rgba(27, 29, 32, 0.76);
+  --fo-glass-bar: rgba(15, 16, 18, 0.74);
   --fo-glass-edge: rgba(216, 195, 165, 0.12);
   --fo-glass-glint: rgba(246, 241, 232, 0.07);
   --fo-text: #f3eee5;
@@ -125,7 +125,7 @@
   --fo-selected: rgba(241, 143, 16, 0.18);
   --fo-focus: #FFA53A;
   --fo-progress: #F18F10;
-  --fo-disabled-bg: #243244;
+  --fo-disabled-bg: #292c31;
   --fo-disabled-text: #a6a29b;
   --fo-success: #3cc48f;
   --fo-warn: #e8b84a;
@@ -143,7 +143,7 @@
   --color-primary: var(--fo-brand-strong);
   --color-primary-hover: var(--fo-action-hover);
   --color-dark: var(--fo-text);
-  --color-navbar-bg: #080d14;
+  --color-navbar-bg: #0f1012;
   --color-nav-text: #ffffff;
   --color-nav-muted: #a6a29b;
   color-scheme: dark;
@@ -1161,9 +1161,9 @@ html:not(.dark) .landing-shell {
   color: var(--color-text);
 }
 
-/* Pricing and How it works: their Midnight Navy bands become light surfaces in the light theme. */
-html:not(.dark) .landing-shell .bg-brand-navy,
-html:not(.dark) .landing-shell .bg-brand-navy\/85 {
+/* Pricing and How it works: their charcoal bands become light surfaces in the light theme. */
+html:not(.dark) .landing-shell .bg-brand-charcoal,
+html:not(.dark) .landing-shell .bg-brand-charcoal\/85 {
   background-color: var(--color-surface);
 }
 
