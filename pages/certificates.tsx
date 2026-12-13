@@ -244,7 +244,7 @@ export default function Certificates() {
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">No Certificates Yet</h3>
                 <p className="text-gray-600 dark:text-gray-400 mb-6">Complete a course to earn your first certificate!</p>
-                <Link href="/courses" className="inline-flex items-center px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all">
+                <Link href="/courses" className="inline-flex items-center px-6 py-3 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all">
                   Browse Courses
                   <svg className="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -297,7 +297,7 @@ export default function Certificates() {
                   {/* Download Button */}
                   <button
                     onClick={() => handleDownload(cert._id)}
-                    className="w-full px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-bold shadow-lg hover:shadow-xl transition-all flex items-center justify-center"
+                    className="w-full px-6 py-3 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all flex items-center justify-center"
                   >
                     <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -350,7 +350,7 @@ export default function Certificates() {
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">Certificate Templates</h2>
               <button
                 onClick={() => setShowUploadForm(!showUploadForm)}
-                className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold transition-colors"
+                className="px-4 py-2 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-xl font-semibold transition-colors"
               >
                 {showUploadForm ? 'Cancel' : '+ Upload Template'}
               </button>
@@ -385,13 +385,13 @@ export default function Certificates() {
                 </div>
                 {uploadProgress > 0 && uploadProgress < 100 && (
                   <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
-                    <div className="bg-primary-600 h-2.5 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
+                    <div className="bg-primary-500 h-2.5 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
                   </div>
                 )}
                 <button
                   type="submit"
                   disabled={uploading || !selectedFile}
-                  className="w-full px-6 py-3 bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 text-white rounded-xl font-bold transition-colors"
+                  className="w-full px-6 py-3 bg-primary-500 hover:bg-primary-400 disabled:bg-gray-400 text-neutral-950 rounded-xl font-bold transition-colors"
                 >
                   {uploading ? `Uploading... ${uploadProgress}%` : 'Upload Certificate Template'}
                 </button>
@@ -549,7 +549,7 @@ export default function Certificates() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleDownload(cert._id)}
-                    className="flex-1 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold text-sm transition-colors"
+                    className="flex-1 px-4 py-2 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-xl font-semibold text-sm transition-colors"
                   >
                     Download
                   </button>

@@ -96,7 +96,7 @@ export default function CommunicationCentre() {
             <button key={id} type="button" role="tab" aria-selected={inbox === id} title={address} onClick={() => setQuery({ inbox: id === 'support' ? '' : id, status: '', assigned: '', unread: '', q: '', c: '' })}
               className={`flex min-h-[40px] items-center gap-2 rounded-lg px-4 text-sm font-medium ${inbox === id ? 'bg-surface-1 text-ink shadow-panel' : 'text-ink-muted hover:text-ink'}`}>
               {label}
-              {unreadOf(id) > 0 && <span className="num rounded-full bg-primary-600 px-1.5 text-[11px] font-semibold leading-5 text-white" aria-label={`${unreadOf(id)} unread`}>{unreadOf(id)}</span>}
+              {unreadOf(id) > 0 && <span className="num rounded-full bg-primary-500 px-1.5 text-[11px] font-semibold leading-5 text-neutral-950" aria-label={`${unreadOf(id)} unread`}>{unreadOf(id)}</span>}
             </button>
           ))}
         </div>

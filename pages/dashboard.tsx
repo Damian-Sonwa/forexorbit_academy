@@ -256,7 +256,7 @@ export default function Dashboard() {
               className="!min-h-[2.625rem] !px-5"
             >
               {label}
-              {id === 'assessments' && data.upcoming.total > 0 && <span className="ml-1.5 rounded-full bg-[var(--fo-brand)] px-1.5 py-px text-2xs font-semibold text-[#140a02] num">{data.upcoming.total}</span>}
+              {id === 'assessments' && data.upcoming.total > 0 && <span className="ml-1.5 rounded-full bg-[var(--fo-brand)] px-1.5 py-px text-2xs font-semibold text-action-on num">{data.upcoming.total}</span>}
             </button>
           ))}
         </div>

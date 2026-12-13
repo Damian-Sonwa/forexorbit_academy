@@ -41,7 +41,7 @@ export function PortalNav({ pathname, badges = {} }: { pathname: string; badges?
                 className={`flex min-h-[2.5rem] items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors ${active ? 'bg-surface-1 text-ink shadow-panel' : 'text-ink-muted hover:text-ink'}`}
               >
                 {item.label}
-                {typeof badge === 'number' && badge > 0 && <span className="rounded-full bg-[var(--fo-brand)] px-1.5 py-px text-2xs font-semibold text-[#140a02] num">{badge}</span>}
+                {typeof badge === 'number' && badge > 0 && <span className="rounded-full bg-[var(--fo-brand)] px-1.5 py-px text-2xs font-semibold text-action-on num">{badge}</span>}
               </Link>
             </li>
           );

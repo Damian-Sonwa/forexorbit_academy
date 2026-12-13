@@ -41,7 +41,7 @@ export function ContentAdInterstitial({ storageKey, enabled }: Props) {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="w-full rounded-xl bg-primary-600 py-3 text-sm font-semibold text-white hover:bg-primary-700"
+          className="w-full rounded-xl bg-primary-500 py-3 text-sm font-semibold text-neutral-950 hover:bg-primary-400"
         >
           Continue
         </button>

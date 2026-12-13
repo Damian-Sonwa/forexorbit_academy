@@ -115,12 +115,12 @@ export default function HowItWorks() {
         />
       </Head>
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07080c]/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-brand-navy/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
             href="/"
             aria-label="FX Orbit Academy home"
-            className="flex shrink-0 items-center rounded-md transition-opacity duration-200 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#faf8f4] dark:focus-visible:ring-offset-[#07080c]"
+            className="flex shrink-0 items-center rounded-md transition-opacity duration-200 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
             <BrandLogo priority className="h-8 sm:h-9" />
           </Link>
@@ -162,13 +162,13 @@ export default function HowItWorks() {
       </header>
 
       <main>
-        <section className="theme-section bg-[#faf8f4] text-[#171717]">
+        <section className="bg-canvas text-ink">
           <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-20">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary-700">How it works</p>
             <h1 className="mt-4 font-display text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">
               From your first lesson to <span className="text-primary-600">a routine you can repeat.</span>
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#525252] sm:text-lg">
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink-muted sm:text-lg">
               ForexOrbit pairs structured courses with a demo desk, level-based community rooms, and expert consultations. Here is the path a student follows, step by step.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -183,13 +183,13 @@ export default function HowItWorks() {
           </div>
         </section>
 
-        <section className="bg-[#07080c] py-20 lg:py-24">
+        <section className="bg-brand-navy py-20 lg:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400">For students</p>
             <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl">Six steps, in the order the app takes you through them.</h2>
             <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {studentSteps.map((step, index) => (
-                <li key={step.title} className="theme-section flex flex-col rounded-2xl border border-[#eadfce] bg-[#f6f3ec] p-6 text-[#1c1917] shadow-[0_10px_24px_-18px_rgba(0,0,0,0.45)]">
+                <li key={step.title} className="flex flex-col rounded-2xl border border-line bg-surface-3 p-6 text-ink shadow-[0_10px_24px_-18px_rgba(0,0,0,0.45)]">
                   <div className="flex items-center gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-500 text-neutral-950">
                       <step.icon className="h-5 w-5" aria-hidden />
@@ -197,8 +197,8 @@ export default function HowItWorks() {
                     <span className="text-sm font-semibold text-primary-700">Step {index + 1}</span>
                   </div>
                   <h3 className="mt-5 font-display text-xl font-bold">{step.title}</h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#525252]">{step.text}</p>
-                  <ul className="mt-4 space-y-2 border-t border-[#eadfce] pt-4 text-sm text-[#3f3a35]">
+                  <p className="mt-3 text-sm leading-relaxed text-ink-muted">{step.text}</p>
+                  <ul className="mt-4 space-y-2 border-t border-line pt-4 text-sm text-ink-muted">
                     {step.points.map((point) => (
                       <li key={point} className="flex gap-2">
                         <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-500" aria-hidden />
@@ -212,18 +212,18 @@ export default function HowItWorks() {
           </div>
         </section>
 
-        <section className="theme-section bg-[#ffffff] py-20 text-[#171717] lg:py-24">
+        <section className="bg-surface-1 py-20 text-ink lg:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <p className="text-center text-sm font-semibold uppercase tracking-[0.18em] text-primary-700">When you get stuck</p>
             <h2 className="mx-auto mt-4 max-w-2xl text-center font-display text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl">People to ask, at every level.</h2>
             <div className="mt-12 grid gap-5 md:grid-cols-3">
               {support.map((item) => (
-                <article key={item.title} className="flex flex-col rounded-2xl border border-[#e5e5e5] p-6 shadow-[0_10px_24px_-18px_rgba(23,23,23,0.28)]">
+                <article key={item.title} className="flex flex-col rounded-2xl border border-line p-6 shadow-[0_10px_24px_-18px_rgba(17,27,39,0.28)]">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-500 text-neutral-950">
                     <item.icon className="h-5 w-5" aria-hidden />
                   </span>
                   <h3 className="mt-5 font-display text-xl font-bold">{item.title}</h3>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-[#525252]">{item.text}</p>
+                  <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-muted">{item.text}</p>
                   <Link href={item.href} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-700 hover:underline">
                     {item.cta} <ArrowRight className="h-4 w-4" aria-hidden />
                   </Link>
@@ -233,7 +233,7 @@ export default function HowItWorks() {
           </div>
         </section>
 
-        <section className="bg-[#07080c] py-20">
+        <section className="bg-brand-navy py-20">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400">For instructors</p>
@@ -265,7 +265,7 @@ export default function HowItWorks() {
           </div>
         </section>
 
-        <section className="bg-[radial-gradient(circle_at_center,#4A2506_0%,#07080c_62%)] py-20">
+        <section className="bg-brand-navy bg-[radial-gradient(circle_at_center,rgba(200,117,66,0.16)_0%,transparent_62%)] py-20">
           <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
             <h2 className="font-display text-3xl font-bold sm:text-4xl">Your first lesson is ready when you are.</h2>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -281,7 +281,7 @@ export default function HowItWorks() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-[#07080c]">
+      <footer className="border-t border-white/10 bg-brand-navy">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} ForexOrbit Academy</p>
           <nav className="flex flex-wrap gap-5">

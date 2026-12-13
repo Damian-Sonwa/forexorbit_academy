@@ -1092,7 +1092,7 @@ export default function InstructorDashboard() {
               <h2 className="text-lg sm:text-xl font-bold text-ink">All Courses</h2>
               <button
                 onClick={() => void router.push('/builder/new')}
-                className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-semibold transition-colors"
+                className="px-3 py-1.5 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-lg text-sm font-semibold transition-colors"
                 title="Create New Course"
               >
                 + New
@@ -1577,7 +1577,7 @@ export default function InstructorDashboard() {
                 <button
                   type="submit"
                   disabled={submittingNews}
-                  className={`w-full sm:w-auto px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold transition-colors ${
+                  className={`w-full sm:w-auto px-6 py-3 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-xl font-semibold transition-colors ${
                     submittingNews ? 'opacity-50 cursor-not-allowed' : ''
                   }`}
                 >

@@ -352,7 +352,7 @@ export default function TradingInterface({ initialInstrument, panel = 'trade' }:
             const quote = market.instruments.find((i) => i.id === form.instrument);
             const price = side === 'buy' ? quote?.ask : quote?.bid;
             return (
-              <button key={side} type="button" data-side={side} aria-pressed={form.side === side} onClick={() => setForm({ ...form, side })} className={`min-h-[56px] rounded-xl border px-3 py-1.5 text-left transition-colors ${form.side === side ? (side === 'buy' ? 'border-primary-500 bg-primary-500 text-neutral-950' : 'border-ink bg-[var(--fo-text)] text-[var(--fo-surface-1)]') : 'border-line text-ink hover:border-line-strong'}`}>
+              <button key={side} type="button" data-side={side} aria-pressed={form.side === side} onClick={() => setForm({ ...form, side })} className={`min-h-[56px] rounded-xl border px-3 py-1.5 text-left transition-colors ${form.side === side ? (side === 'buy' ? 'chip-up shadow-[inset_0_0_0_1px_var(--fo-up)]' : 'chip-down shadow-[inset_0_0_0_1px_var(--fo-down)]') : 'border-line text-ink hover:border-line-strong'}`}>
                 <span className="block text-sm font-semibold">{side === 'buy' ? 'Buy' : 'Sell'}</span>
                 <span className="block text-xs num">{price || 'no price'}</span>
               </button>
@@ -440,7 +440,7 @@ export default function TradingInterface({ initialInstrument, panel = 'trade' }:
               {positions.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                   <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className={`chip ${p.side === 'buy' ? 'chip-brand' : ''}`}>{p.side === 'buy' ? 'Buy' : 'Sell'}</span>
+                    <span className={`chip ${p.side === 'buy' ? 'chip-up' : 'chip-down'}`}>{p.side === 'buy' ? 'Buy' : 'Sell'}</span>
                     <span className="font-display font-semibold text-ink">{pair(p.instrument)}</span>
                     <span className="break-words text-xs text-ink-subtle num">{p.units} at {p.entry} · stop {p.stopLoss}{p.takeProfit ? ` · target ${p.takeProfit}` : ''}</span>
                   </span>
@@ -460,7 +460,7 @@ export default function TradingInterface({ initialInstrument, panel = 'trade' }:
               {pendingOrders.map((o) => (
                 <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                   <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className={`chip ${o.side === 'buy' ? 'chip-brand' : ''}`}>{o.side === 'buy' ? 'Buy' : 'Sell'} {o.type}</span>
+                    <span className={`chip ${o.side === 'buy' ? 'chip-up' : 'chip-down'}`}>{o.side === 'buy' ? 'Buy' : 'Sell'} {o.type}</span>
                     <span className="font-display font-semibold text-ink">{pair(o.instrument)}</span>
                     <span className="break-words text-xs text-ink-subtle num">{o.units} at {o.price}{o.expiresAt ? ` · expires ${new Date(o.expiresAt).toUTCString()}` : ''}</span>
                   </span>
@@ -552,7 +552,7 @@ export default function TradingInterface({ initialInstrument, panel = 'trade' }:
               <p className="mt-1 text-xs text-ink-subtle">Simulated ranks, no evidence of real trading skill. {board?.minimumTrades ?? 5} closed trades to qualify.</p>
             </div>
             <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-sm font-medium text-ink">
-              <input type="checkbox" className="h-5 w-5 accent-[#ff7012]" checked={account.leaderboardOptIn} disabled={busy} onChange={(e) => { const optIn = e.target.checked; void act(() => apiClient.put('/trading/leaderboard', { optIn }), optIn ? 'You joined the leaderboard.' : 'You left the leaderboard.', 'That could not be saved.'); }} />
+              <input type="checkbox" className="h-5 w-5 accent-[#C87542]" checked={account.leaderboardOptIn} disabled={busy} onChange={(e) => { const optIn = e.target.checked; void act(() => apiClient.put('/trading/leaderboard', { optIn }), optIn ? 'You joined the leaderboard.' : 'You left the leaderboard.', 'That could not be saved.'); }} />
               Show me, under a random name
             </label>
           </div>

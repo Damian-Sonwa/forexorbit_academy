@@ -1117,7 +1117,7 @@ export default function AdminPanel() {
                           alt={instructor.name}
                           className="w-32 h-32 object-cover rounded-full mx-auto border-4 border-gray-200"
                           onError={(e) => {
-                            (e.target as HTMLImageElement).src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="48" fill="#9ca3af">${instructor.name.charAt(0)}</text></svg>`)}`;
+                            (e.target as HTMLImageElement).src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" fill="#E9E5DD"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="48" fill="#6B675F">${instructor.name.charAt(0)}</text></svg>`)}`;
                           }}
                         />
                       ) : (
@@ -1478,7 +1478,7 @@ export default function AdminPanel() {
                   <button
                     type="submit"
                     disabled={sendingCertificate}
-                    className={`px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold transition-colors ${
+                    className={`px-6 py-3 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-xl font-semibold transition-colors ${
                       sendingCertificate ? 'opacity-50 cursor-not-allowed' : ''
                     }`}
                   >
@@ -1981,7 +1981,7 @@ export default function AdminPanel() {
                                 });
                               }, 100);
                             }}
-                            className="px-3 py-1 bg-primary-600 hover:bg-primary-700 text-white rounded-md text-xs font-semibold transition-colors flex items-center space-x-1 shadow-sm"
+                            className="px-3 py-1 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-md text-xs font-semibold transition-colors flex items-center space-x-1 shadow-sm"
                             title="Edit this update"
                           >
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2170,7 +2170,7 @@ export default function AdminPanel() {
                 <button
                   type="submit"
                   disabled={submittingNews}
-                  className={`px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold transition-colors ${
+                  className={`px-6 py-3 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-xl font-semibold transition-colors ${
                     submittingNews ? 'opacity-50 cursor-not-allowed' : ''
                   }`}
                 >

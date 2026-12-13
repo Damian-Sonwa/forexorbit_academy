@@ -31,7 +31,7 @@ function Bullets({ items, tone }: { items: string[]; tone: 'light' | 'dark' }) {
       {items.map((t) => (
         <li key={t} className="flex items-start gap-3 text-[0.9375rem] leading-relaxed">
           <span aria-hidden className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rotate-45 bg-[var(--fo-brand)]" />
-          <span className={tone === 'light' ? 'text-[var(--fo-text-muted)]' : 'text-[#c9c2b8]'}>{t}</span>
+          <span className={tone === 'light' ? 'text-[var(--fo-text-muted)]' : 'text-[#B9B3A9]'}>{t}</span>
         </li>
       ))}
     </ul>
@@ -96,8 +96,8 @@ export default function TwoWaysIn({ signedIn }: { signedIn: boolean }) {
         {/* Same top row as the students card: kicker left, a small compressed cut-out (15–26 KB) right. */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3 pt-1">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] text-[#ffb27a]"><Presentation className="h-5 w-5" aria-hidden /></span>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#ffb27a]">For instructors</p>
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] text-[#E2A67E]"><Presentation className="h-5 w-5" aria-hidden /></span>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E2A67E]">For instructors</p>
           </div>
           <img
             src="/images/landing/instructor-240.webp"
@@ -112,20 +112,20 @@ export default function TwoWaysIn({ signedIn }: { signedIn: boolean }) {
             className="-mb-10 -mr-1 -mt-3 h-auto w-24 shrink-0 drop-shadow-[0_14px_24px_rgba(0,0,0,0.35)] sm:-mb-14 sm:-mr-2 sm:w-32"
           />
         </div>
-        <h3 id="for-instructors" className="lx-serif mt-5 max-w-[calc(100%-5.5rem)] text-[1.75rem] leading-[1.15] text-[#f3efe9] sm:max-w-none">Teach what you know</h3>
-        <p className="mt-2 text-[#c9c2b8]">For forex teachers and experienced traders: build your courses, set the work and review your students’ trades in one place.</p>
+        <h3 id="for-instructors" className="lx-serif mt-5 max-w-[calc(100%-5.5rem)] text-[1.75rem] leading-[1.15] text-[#F3EEE5] sm:max-w-none">Teach what you know</h3>
+        <p className="mt-2 text-[#B9B3A9]">For forex teachers and experienced traders: build your courses, set the work and review your students’ trades in one place.</p>
 
         {/* What an instructor sees: the builder and the grading queue. */}
         <div className="mt-6 grid grid-cols-2 gap-3" aria-hidden>
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4">
-            <PenLine className="h-4 w-4 text-[#ffb27a]" />
-            <p className="mt-2 text-xs text-[#9d968c]">Course builder</p>
-            <p className="text-sm font-semibold text-[#f3efe9]">Lesson 5 · draft</p>
+            <PenLine className="h-4 w-4 text-[#E2A67E]" />
+            <p className="mt-2 text-xs text-[#A6A29B]">Course builder</p>
+            <p className="text-sm font-semibold text-[#F3EEE5]">Lesson 5 · draft</p>
           </div>
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4">
             <ClipboardCheck className="h-4 w-4 text-[#7fe0b6]" />
-            <p className="mt-2 text-xs text-[#9d968c]">To grade</p>
-            <p className="text-sm font-semibold text-[#f3efe9]">Tasks and trade reviews</p>
+            <p className="mt-2 text-xs text-[#A6A29B]">To grade</p>
+            <p className="text-sm font-semibold text-[#F3EEE5]">Tasks and trade reviews</p>
           </div>
         </div>
 
@@ -134,7 +134,7 @@ export default function TwoWaysIn({ signedIn }: { signedIn: boolean }) {
           <Link href="/signup?role=instructor" className="lx-btn lx-btn-primary">
             Apply to teach <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
-          <p className="mt-3 text-xs text-[#9d968c]">Instructor accounts open once the academy approves them.</p>
+          <p className="mt-3 text-xs text-[#A6A29B]">Instructor accounts open once the academy approves them.</p>
         </div>
       </article>
     </div>

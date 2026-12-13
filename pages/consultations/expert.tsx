@@ -189,7 +189,7 @@ export default function ExpertConsultation() {
                 </li>
               ))}
             </ul>
-            <button type="submit" disabled={saving} className="rounded-full bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving ? 'Saving…' : 'Save availability'}</button>
+            <button type="submit" disabled={saving} className="rounded-full bg-primary-500 px-5 py-2.5 text-sm font-semibold text-neutral-950 disabled:opacity-60">{saving ? 'Saving…' : 'Save availability'}</button>
           </form>
 
           <section className="mt-8">
@@ -207,11 +207,11 @@ export default function ExpertConsultation() {
                   <div className="mt-3 flex flex-wrap gap-2">
                     {booking.lifecycle === 'PENDING_CONFIRMATION' ? (
                       <>
-                        <button type="button" className="rounded-full bg-primary-600 px-3 py-1.5 text-sm font-semibold text-white" onClick={() => act(booking._id, { action: 'accept' })}>Accept</button>
+                        <button type="button" className="rounded-full bg-primary-500 px-3 py-1.5 text-sm font-semibold text-neutral-950" onClick={() => act(booking._id, { action: 'accept' })}>Accept</button>
                         <button type="button" className="rounded-full border px-3 py-1.5 text-sm" onClick={() => act(booking._id, { action: 'decline' })}>Decline</button>
                       </>
                     ) : null}
-                    {booking.lifecycle === 'RESCHEDULE_REQUESTED' ? <button type="button" className="rounded-full bg-primary-600 px-3 py-1.5 text-sm font-semibold text-white" onClick={() => act(booking._id, { action: 'accept-reschedule' })}>Accept new time</button> : null}
+                    {booking.lifecycle === 'RESCHEDULE_REQUESTED' ? <button type="button" className="rounded-full bg-primary-500 px-3 py-1.5 text-sm font-semibold text-neutral-950" onClick={() => act(booking._id, { action: 'accept-reschedule' })}>Accept new time</button> : null}
                     {booking.lifecycle === 'CONFIRMED' ? (
                       <>
                         <button type="button" className="rounded-full border px-3 py-1.5 text-sm" onClick={() => act(booking._id, { action: 'complete' })}>Mark completed</button>

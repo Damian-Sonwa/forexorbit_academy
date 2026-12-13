@@ -1,14 +1,14 @@
 /**
- * ForexOrbit Academy — "Orbit Instrument" design system.
+ * ForexOrbit Academy — "Orbit Instrument" layout language in the Midnight & Copper palette.
  *
- * The academy is a precision instrument for learning the market: warm-charcoal night surfaces,
- * one light source (the brand orange, #FF7012), fine technical grids, and a single large orbital
- * arc that frames each area. Panels are lit from above (a hairline highlight on their top edge),
- * key panels carry instrument corner ticks, and numbers use tabular figures.
+ * Surfaces: Warm Ivory (light) and Midnight Navy (dark). One accent: Burnished Copper, for actions,
+ * active and selected states, progress and focus. Champagne Sand is the border and detail colour.
+ * Market colours (green up / red down) are separate tokens and never use the brand accent.
  *
  * Tokens are CSS variables (light and dark), exposed to Tailwind as bg-surface-1, border-line,
- * text-ink-muted, bg-tint, text-up/down ... Older utility classes are remapped further down so
- * every page follows the same surfaces.
+ * text-ink-muted, bg-tint, bg-action, text-up/down ... Older utility classes are remapped further
+ * down so every page follows the same surfaces. Full mapping and contrast figures:
+ * docs/audits/FOREXORBIT_PREMIUM_BRAND_COLOUR_MIGRATION.md
  */
 
 @tailwind base;
@@ -18,95 +18,134 @@
 /* Inter and Poppins are loaded from pages/_document.tsx. */
 
 :root {
-  /* Orbit Instrument tokens: light ("paper") theme. */
-  --fo-bg: #f6f3ee;
-  --fo-shell: #fbf9f6;
+  /*
+   * Midnight & Copper tokens: light theme (Warm Ivory foundation).
+   * Core brand: Midnight Navy #111B27, Warm Ivory #F6F1E8, Burnished Copper #C87542,
+   * Champagne Sand #D8C3A5. Supporting: #FFFFFF, #E9E5DD, #A6A29B, #292D33.
+   * Components read these semantic tokens; no component defines its own brand colour.
+   */
+  --fo-bg: #f6f1e8;
+  --fo-shell: #faf7f1;
   --fo-surface-1: #ffffff;
-  --fo-surface-2: #fdfbf8;
-  --fo-surface-3: #f3eee7;
-  --fo-line: rgba(40, 28, 16, 0.09);
-  --fo-line-strong: rgba(40, 28, 16, 0.16);
+  --fo-surface-2: #fcfaf6;
+  --fo-surface-3: #f0ebe2;
+  /* Borders: Champagne Sand, softened toward ivory for hairlines, full sand for emphasis. */
+  --fo-line: #e6dccb;
+  --fo-line-strong: #d8c3a5;
   /* Glass (headers, menus, pop-ups, auth panel, hero chips): translucent fill, light edge, inner glint. */
-  --fo-glass-fill: rgba(255, 255, 255, 0.72);
-  --fo-glass-bar: rgba(251, 249, 246, 0.66);
-  --fo-glass-edge: rgba(255, 255, 255, 0.75);
+  --fo-glass-fill: rgba(255, 255, 255, 0.78);
+  --fo-glass-bar: rgba(250, 247, 241, 0.8);
+  --fo-glass-edge: rgba(255, 255, 255, 0.8);
   --fo-glass-glint: rgba(255, 255, 255, 0.9);
-  --fo-text: #17130e;
-  --fo-text-muted: #5f574e;
-  --fo-text-subtle: #8a8178;
-  --fo-brand: #ff7012;
-  --fo-brand-strong: #c24e00;
-  --fo-brand-tint: rgba(255, 112, 18, 0.1);
-  --fo-glow: rgba(255, 112, 18, 0.1);
-  --fo-up: #0f8a5f;
-  --fo-down: #c2363f;
-  --fo-warn: #a35f00;
-  --fo-grid: rgba(40, 28, 16, 0.045);
-  --fo-orbit: rgba(194, 78, 0, 0.16);
+  --fo-text: #111b27;
+  --fo-text-muted: #4a4e55;
+  --fo-text-subtle: #6b675f;
+  /* Brand accent. --fo-brand is the copper itself (fills, icons, rules); --fo-brand-strong is the
+     copper used for text on the theme's surfaces (4.9:1 on ivory). */
+  --fo-brand: #c87542;
+  --fo-brand-strong: #9e552b;
+  --fo-brand-tint: rgba(200, 117, 66, 0.1);
+  --fo-sand: #d8c3a5;
+  --fo-glow: rgba(200, 117, 66, 0.06);
+  /* Actions, selection, focus, progress, disabled. */
+  --fo-action: #c87542;
+  --fo-action-hover: #d68d5e;
+  --fo-on-action: #111b27;
+  --fo-accent-line: #c87542;
+  --fo-selected: rgba(200, 117, 66, 0.12);
+  --fo-focus: #9e552b;
+  --fo-progress: #c87542;
+  --fo-disabled-bg: #e9e5dd;
+  --fo-disabled-text: #6b675f;
+  /* Status. Warning is gold, not orange, so it is never mistaken for the copper accent. */
+  --fo-success: #0f7a55;
+  --fo-warn: #8a6100;
+  --fo-danger: #b4323b;
+  --fo-info: #2f5f8a;
+  /* Market meaning (candles, P&L, buy/sell): always green/red, never the brand accent. */
+  --fo-up: #0f7a55;
+  --fo-down: #b4323b;
+  --fo-neutral-level: #6b675f;
+  --fo-grid: rgba(17, 27, 39, 0.04);
+  --fo-orbit: rgba(158, 85, 43, 0.14);
   --fo-highlight: rgba(255, 255, 255, 0.9);
-  --fo-shadow-panel: 0 1px 0 rgba(40, 28, 16, 0.04), 0 12px 32px -20px rgba(40, 28, 16, 0.22);
-  --fo-shadow-lift: 0 1px 0 rgba(40, 28, 16, 0.05), 0 22px 48px -24px rgba(40, 28, 16, 0.3);
+  --fo-shadow-panel: 0 1px 0 rgba(17, 27, 39, 0.03), 0 12px 32px -22px rgba(17, 27, 39, 0.22);
+  --fo-shadow-lift: 0 1px 0 rgba(17, 27, 39, 0.04), 0 22px 48px -26px rgba(17, 27, 39, 0.3);
 
-  /* Legacy names, kept for components that read them. */
-  --color-primary: #c24e00;
-  --color-primary-hover: #a33f00;
-  --color-primary-accent: #ff7012;
+  /* Legacy names, kept for components that read them; all derive from the tokens above. */
+  --color-primary: var(--fo-brand-strong);
+  --color-primary-hover: #82451f;
+  --color-primary-accent: var(--fo-brand);
   --color-bg: var(--fo-bg);
-  --color-dark: #17130e;
-  --color-accent: #ff7012;
-  --color-accent-hover: #ff8a33;
-  --color-focus: #c24e00;
-  --color-secondary: #17130e;
+  --color-dark: var(--fo-text);
+  --color-accent: var(--fo-brand);
+  --color-accent-hover: var(--fo-action-hover);
+  --color-focus: var(--fo-focus);
+  --color-secondary: #111b27;
   --color-surface: var(--fo-surface-1);
   --color-surface-muted: var(--fo-surface-3);
   --color-border: var(--fo-line-strong);
   --color-text: var(--fo-text);
   --color-text-muted: var(--fo-text-muted);
-  --color-navbar-bg: #17130e;
+  --color-navbar-bg: #111b27;
   --color-nav-text: #ffffff;
-  --color-nav-muted: #a3a3a3;
-  --color-success: #0f8a5f;
-  --color-warning: #a35f00;
-  --color-danger: #c2363f;
+  --color-nav-muted: #a6a29b;
+  --color-success: var(--fo-success);
+  --color-warning: var(--fo-warn);
+  --color-danger: var(--fo-danger);
   --shadow-card: var(--fo-shadow-panel);
 }
 
 .dark {
-  /* Orbit Instrument tokens: dark ("night") theme, the default. */
-  --fo-bg: #08090c;
-  --fo-shell: #0b0c10;
-  --fo-surface-1: #111318;
-  --fo-surface-2: #161920;
-  --fo-surface-3: #1d2129;
-  --fo-line: rgba(255, 240, 222, 0.07);
-  --fo-line-strong: rgba(255, 240, 222, 0.13);
-  --fo-glass-fill: rgba(17, 19, 24, 0.68);
-  --fo-glass-bar: rgba(11, 12, 16, 0.6);
-  --fo-glass-edge: rgba(255, 240, 222, 0.1);
-  --fo-glass-glint: rgba(255, 240, 222, 0.08);
-  --fo-text: #f3efe9;
-  --fo-text-muted: #aaa39a;
-  --fo-text-subtle: #79736b;
-  --fo-brand: #ff7012;
-  --fo-brand-strong: #ff8a33;
-  --fo-brand-tint: rgba(255, 112, 18, 0.12);
-  --fo-glow: rgba(255, 112, 18, 0.16);
+  /* Midnight & Copper tokens: dark theme (Midnight Navy foundation), the default. Depth comes from
+     four steps of navy (shell, page, cards, raised), not from black. */
+  --fo-bg: #111b27;
+  --fo-shell: #0e1721;
+  --fo-surface-1: #172331;
+  --fo-surface-2: #1c2938;
+  --fo-surface-3: #243244;
+  --fo-line: rgba(216, 195, 165, 0.1);
+  --fo-line-strong: rgba(216, 195, 165, 0.18);
+  --fo-glass-fill: rgba(23, 35, 49, 0.74);
+  --fo-glass-bar: rgba(14, 23, 33, 0.72);
+  --fo-glass-edge: rgba(216, 195, 165, 0.12);
+  --fo-glass-glint: rgba(246, 241, 232, 0.07);
+  --fo-text: #f3eee5;
+  --fo-text-muted: #b9b3a9;
+  --fo-text-subtle: #a6a29b;
+  --fo-brand: #c87542;
+  --fo-brand-strong: #e2a67e;
+  --fo-brand-tint: rgba(200, 117, 66, 0.14);
+  --fo-sand: #d8c3a5;
+  --fo-glow: rgba(200, 117, 66, 0.07);
+  --fo-action: #c87542;
+  --fo-action-hover: #d68d5e;
+  --fo-on-action: #111b27;
+  --fo-accent-line: #d68d5e;
+  --fo-selected: rgba(200, 117, 66, 0.18);
+  --fo-focus: #e2a67e;
+  --fo-progress: #c87542;
+  --fo-disabled-bg: #243244;
+  --fo-disabled-text: #a6a29b;
+  --fo-success: #3cc48f;
+  --fo-warn: #e8b84a;
+  --fo-danger: #f2656f;
+  --fo-info: #8cb4de;
   --fo-up: #3cc48f;
   --fo-down: #f2656f;
-  --fo-warn: #f4b548;
-  --fo-grid: rgba(255, 240, 222, 0.036);
-  --fo-orbit: rgba(255, 138, 51, 0.12);
-  --fo-highlight: rgba(255, 244, 232, 0.055);
-  --fo-shadow-panel: inset 0 1px 0 var(--fo-highlight), 0 1px 0 rgba(0, 0, 0, 0.45), 0 18px 40px -26px rgba(0, 0, 0, 0.85);
-  --fo-shadow-lift: inset 0 1px 0 rgba(255, 244, 232, 0.08), 0 1px 0 rgba(0, 0, 0, 0.5), 0 28px 60px -28px rgba(0, 0, 0, 0.95);
+  --fo-neutral-level: #a6a29b;
+  --fo-grid: rgba(216, 195, 165, 0.035);
+  --fo-orbit: rgba(214, 141, 94, 0.12);
+  --fo-highlight: rgba(246, 241, 232, 0.05);
+  --fo-shadow-panel: inset 0 1px 0 var(--fo-highlight), 0 1px 0 rgba(5, 10, 16, 0.4), 0 18px 40px -26px rgba(5, 10, 16, 0.8);
+  --fo-shadow-lift: inset 0 1px 0 rgba(246, 241, 232, 0.07), 0 1px 0 rgba(5, 10, 16, 0.45), 0 28px 60px -28px rgba(5, 10, 16, 0.9);
 
-  --color-primary: #ff8a33;
-  --color-primary-hover: #ff7012;
-  --color-focus: #ff8a33;
-  --color-dark: #f3efe9;
-  --color-navbar-bg: #08090c;
+  --color-primary: var(--fo-brand-strong);
+  --color-primary-hover: var(--fo-action-hover);
+  --color-dark: var(--fo-text);
+  --color-navbar-bg: #0e1721;
   --color-nav-text: #ffffff;
-  --color-nav-muted: #a3a3a3;
+  --color-nav-muted: #a6a29b;
   color-scheme: dark;
 }
 
@@ -130,7 +169,7 @@
 
   /*
    * Signature background, two fixed layers behind everything:
-   *   body background  the dawn: an orange light source rising behind the brand, a cooler fill opposite
+   *   body background  a faint copper light behind the brand, a sand fill opposite (kept very low)
    *   ::before         the technical grid, fading out with distance from the light
    * (The decorative zig-zag price line that used to sit on ::after was removed.)
    * The area is set on <body data-surface> from the route (pages/_app.tsx): public, auth, learn,
@@ -139,7 +178,7 @@
   body {
     background-image:
       radial-gradient(1100px 620px at 8% -8%, var(--fo-glow), transparent 62%),
-      radial-gradient(900px 640px at 104% 6%, rgba(255, 138, 51, 0.035), transparent 66%),
+      radial-gradient(900px 640px at 104% 6%, rgba(216, 195, 165, 0.05), transparent 66%),
       linear-gradient(180deg, var(--fo-shell) 0%, var(--fo-bg) 46%);
     background-attachment: fixed;
   }
@@ -172,8 +211,8 @@
   /* Practice: a cooler, denser instrument grid. */
   body[data-surface='practice'] {
     background-image:
-      radial-gradient(900px 520px at 6% -10%, rgba(255, 112, 18, 0.11), transparent 60%),
-      radial-gradient(1100px 700px at 100% 100%, rgba(120, 140, 170, 0.045), transparent 70%),
+      radial-gradient(900px 520px at 6% -10%, rgba(200, 117, 66, 0.07), transparent 60%),
+      radial-gradient(1100px 700px at 100% 100%, rgba(216, 195, 165, 0.04), transparent 70%),
       linear-gradient(180deg, var(--fo-shell) 0%, var(--fo-bg) 40%);
   }
 
@@ -186,7 +225,7 @@
   /* Admin: neutral light, tighter grid. Calm for long work. */
   body[data-surface='admin'] {
     background-image:
-      radial-gradient(900px 480px at 0% -10%, rgba(255, 112, 18, 0.07), transparent 60%),
+      radial-gradient(900px 480px at 0% -10%, rgba(200, 117, 66, 0.05), transparent 60%),
       linear-gradient(180deg, var(--fo-shell) 0%, var(--fo-bg) 40%);
   }
 
@@ -371,13 +410,13 @@
   }
 
   ::selection {
-    background: #ff7012;
-    color: #111111;
+    background: rgba(200, 117, 66, 0.35);
+    color: inherit;
   }
 
   /*
    * Buttons. One height scale (sm 32 / md 40 / lg 48), one radius, one focus ring.
-   * Primary is the brand fill with ink text; secondary is a quiet surface; outline and ghost are
+   * Primary is the copper fill with Midnight Navy text (5.0:1); secondary is a quiet surface; outline and ghost are
    * for secondary actions; danger-quiet keeps destructive actions available without shouting.
    */
   .btn {
@@ -397,12 +436,22 @@
   }
 
   .btn-primary {
-    @apply bg-primary-500 text-neutral-950 hover:bg-primary-400 active:bg-primary-600 active:text-white;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 0 rgba(0, 0, 0, 0.2), 0 10px 24px -14px rgba(255, 112, 18, 0.9);
+    @apply active:bg-primary-600 active:text-white disabled:opacity-100;
+    background-color: var(--fo-action);
+    color: var(--fo-on-action);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 0 rgba(17, 27, 39, 0.12);
   }
 
   .btn-primary:hover {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 1px 0 rgba(0, 0, 0, 0.2), 0 14px 30px -14px rgba(255, 112, 18, 1);
+    background-color: var(--fo-action-hover);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 0 rgba(17, 27, 39, 0.12), 0 10px 24px -16px rgba(200, 117, 66, 0.6);
+  }
+
+  /* Disabled stays readable: a neutral fill and text, not a faded copper. */
+  .btn-primary:disabled {
+    background-color: var(--fo-disabled-bg);
+    color: var(--fo-disabled-text);
+    box-shadow: none;
   }
 
   .btn-secondary {
@@ -538,7 +587,7 @@
     position: absolute;
     inset: 0 12% auto 12%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 138, 51, 0.7), transparent);
+    background: linear-gradient(90deg, transparent, rgba(216, 195, 165, 0.55), transparent);
   }
 
   /*
@@ -579,7 +628,7 @@
   }
 
   .glass-scrim {
-    background-color: rgba(8, 9, 12, 0.42);
+    background-color: rgba(11, 18, 27, 0.45);
     -webkit-backdrop-filter: blur(8px) saturate(1.2);
     backdrop-filter: blur(8px) saturate(1.2);
   }
@@ -602,8 +651,7 @@
 
   .progress-fill {
     @apply absolute inset-y-0 left-0 rounded-full transition-[width] duration-700 ease-orbit;
-    background: linear-gradient(90deg, #c24e00, #ff7012 60%, #ffab6b);
-    box-shadow: 0 0 12px rgba(255, 112, 18, 0.45);
+    background: var(--fo-progress);
   }
 
   .input {
@@ -657,7 +705,7 @@
   }
 
   .notice-brand {
-    border-color: rgba(255, 112, 18, 0.28);
+    border-color: color-mix(in srgb, var(--fo-brand) 30%, transparent);
     background-color: var(--fo-brand-tint);
   }
 
@@ -769,24 +817,24 @@
 
   .dark .rich-text-editor-root .ql-toolbar.ql-snow,
   .dark .rich-text-editor-root .ql-container.ql-snow {
-    border-color: #2e2e2e;
-    background: #1c1c1c;
+    border-color: var(--fo-line-strong);
+    background: var(--fo-surface-2);
   }
 
   .dark .rich-text-editor-root .ql-editor {
-    color: #f5f5f5;
+    color: var(--fo-text);
   }
 
   .dark .rich-text-editor-root .ql-stroke {
-    stroke: #a3a3a3;
+    stroke: var(--fo-text-subtle);
   }
 
   .dark .rich-text-editor-root .ql-fill {
-    fill: #a3a3a3;
+    fill: var(--fo-text-subtle);
   }
 
   .dark .rich-text-editor-root .ql-picker {
-    color: #a3a3a3;
+    color: var(--fo-text-subtle);
   }
 
   .instructor-lesson-quill .ql-editor {
@@ -835,8 +883,8 @@
   .builder-quill .ql-tooltip.ql-snow { background: var(--fo-surface-1); border-color: var(--fo-line-strong); color: var(--fo-text); border-radius: 0.75rem; box-shadow: var(--fo-shadow-lift); z-index: 20; }
   .builder-quill .ql-tooltip.ql-snow input[type='text'] { background: var(--fo-surface-2); border-color: var(--fo-line-strong); color: var(--fo-text); }
   /* The highlight colours are light in both themes while editing, so their text is dark. */
-  .dark .builder-quill .ql-editor [style*='background-color'] { color: #17130e; }
-  .dark .builder-quill .ql-editor [style*='color: rgb(23, 43, 69)']:not([style*='background-color']) { color: #a9c4e6 !important; }
+  .dark .builder-quill .ql-editor [style*='background-color'] { color: #111b27; }
+  .dark .builder-quill .ql-editor [style*='color: rgb(23, 43, 69)']:not([style*='background-color']) { color: #a9c4e6 !important; } /* author palette navy, readable on navy */
   .builder-quill .ql-editor {
     min-height: 7.5rem;
     color: var(--fo-text);
@@ -906,7 +954,7 @@
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.5) 48%, rgba(255, 214, 180, 0.35) 52%, transparent 62%);
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.4) 48%, rgba(216, 195, 165, 0.3) 52%, transparent 62%);
   background-size: 260% 100%;
   background-repeat: no-repeat;
   background-position: 160% 0;
@@ -1037,7 +1085,7 @@
 .dark .bg-primary-400 .text-neutral-900,
 .dark .bg-primary-500,
 .dark .bg-primary-500 .text-neutral-900 {
-  color: #111111;
+  color: #111b27;
 }
 
 .dark .border-neutral-200,
@@ -1054,20 +1102,20 @@
 .dark .hover\:bg-gray-50:hover,
 .dark .hover\:bg-gray-100:hover,
 .dark .hover\:bg-white\/10:hover {
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(246, 241, 232, 0.07);
 }
 
 .dark .hover\:text-neutral-900:hover,
 .dark .hover\:text-gray-900:hover,
 .dark .hover\:text-black:hover {
-  color: #ffffff;
+  color: var(--fo-text);
 }
 
 .dark .shadow-soft,
 .dark .shadow-card,
 .dark .shadow-lg,
 .dark .shadow-md {
-  --tw-shadow-color: rgba(0, 0, 0, 0.45);
+  --tw-shadow-color: rgba(5, 10, 16, 0.5);
 }
 
 /*
@@ -1076,79 +1124,28 @@
  * specificity low, so an explicit dark: utility on an element still wins.
  */
 .dark :where(.text-green-700, .text-green-800, .text-green-900, .text-emerald-700, .text-emerald-800) {
-  color: #6ee7b7;
+  color: var(--fo-success);
 }
 
 .dark :where(.text-yellow-700, .text-yellow-800, .text-yellow-900, .text-amber-700, .text-amber-800) {
-  color: #fcd34d;
+  color: var(--fo-warn);
 }
 
 .dark :where(.text-blue-700, .text-blue-800, .text-blue-900) {
-  color: #93c5fd;
+  color: var(--fo-info);
 }
 
 .dark :where(.text-red-700, .text-red-800, .text-red-900) {
-  color: #fca5a5;
+  color: #f79aa0;
 }
 
 .dark :where(.text-primary-800, .text-primary-900, .text-orange-800, .text-orange-900) {
-  color: #ffab6b;
+  color: var(--fo-brand-strong);
 }
 
 /* Orange text written for light surfaces (600/700) is too dark on the dark theme's surfaces. */
 .dark :where(.text-primary-600, .text-primary-700) {
-  color: #ff8a33;
-}
-
-/*
- * Sections designed on light hex colours (auth, community, parts of the landing page and How it
- * works) are marked .theme-section and follow the theme like the rest of the app: in dark mode
- * their light surfaces, text and borders map to the dark tokens.
- */
-.dark .theme-section,
-.dark .theme-section :is(.bg-\[\#ffffff\], .bg-\[\#f6f6f6\], .bg-\[\#f6f3ec\]) {
-  background-color: var(--color-surface);
-}
-
-.dark :is(.theme-section.bg-\[\#faf8f4\], .theme-section .bg-\[\#faf8f4\]) {
-  background-color: var(--color-bg);
-}
-
-.dark .theme-section :is(.bg-\[\#fff4ea\], .bg-\[\#fff8f1\]) {
-  background-color: rgba(255, 138, 51, 0.1);
-}
-
-.dark .theme-section .hover\:bg-\[\#faf8f4\]:hover {
-  background-color: rgba(255, 255, 255, 0.06);
-}
-
-.dark .theme-section .bg-\[\#171717\] {
-  background-color: #f5f5f5;
-}
-
-.dark .theme-section .text-\[\#ffffff\] {
-  color: #111111;
-}
-
-.dark :is(.theme-section, .theme-section :is(.text-\[\#171717\], .text-\[\#1c1917\], .text-\[\#3f3a35\], .text-\[\#404040\])) {
-  color: var(--color-text);
-}
-
-.dark .theme-section :is(.text-\[\#525252\], .text-\[\#737373\]),
-.dark .theme-section .placeholder\:text-\[\#8a8a8a\]::placeholder {
-  color: var(--color-text-muted);
-}
-
-.dark .theme-section .text-\[\#9f1239\] {
-  color: #fda4af;
-}
-
-.dark .theme-section :is(.border-\[\#e5e5e5\], .border-\[\#eadfce\], .border-\[\#e7e2da\], .border-\[\#d9d3c8\]) {
-  border-color: var(--color-border);
-}
-
-.dark .theme-section .focus-visible\:ring-offset-\[\#faf8f4\]:focus-visible {
-  --tw-ring-offset-color: var(--color-bg);
+  color: var(--fo-brand-strong);
 }
 
 html:not(.dark) .landing-shell {
@@ -1156,11 +1153,9 @@ html:not(.dark) .landing-shell {
   color: var(--color-text);
 }
 
-html:not(.dark) .landing-shell .bg-\[\#07080c\],
-html:not(.dark) .landing-shell .bg-\[\#07080c\]\/85,
-html:not(.dark) .landing-shell .bg-\[\#101214\],
-html:not(.dark) .landing-shell .bg-\[\#101214\]\/95,
-html:not(.dark) .landing-shell .bg-\[\#12182a\]\/90 {
+/* Pricing and How it works: their Midnight Navy bands become light surfaces in the light theme. */
+html:not(.dark) .landing-shell .bg-brand-navy,
+html:not(.dark) .landing-shell .bg-brand-navy\/85 {
   background-color: var(--color-surface);
 }
 
@@ -1184,7 +1179,7 @@ html:not(.dark) .landing-shell .hover\:text-white:hover {
 }
 
 html:not(.dark) .landing-shell [class*='radial-gradient'] {
-  background-image: radial-gradient(circle at center, rgba(255, 112, 18, 0.14), transparent 70%);
+  background-image: radial-gradient(circle at center, rgba(200, 117, 66, 0.1), transparent 70%);
 }
 
 
@@ -1202,8 +1197,8 @@ html:not(.dark) .landing-shell [class*='radial-gradient'] {
 }
 
 /*
- * Explicit dark: greys written before the redesign (#262626, #171717 ...) are cool neutrals that
- * clash with the warm night surfaces. They follow the tokens instead.
+ * Explicit dark: greys written before the redesign (dark:bg-gray-800 ...) would not line up with
+ * the navy surface steps. They follow the tokens instead.
  */
 .dark :is(.dark\:bg-gray-800, .dark\:bg-neutral-800, .dark\:bg-gray-800\/50, .dark\:bg-gray-800\/80) {
   background-color: var(--fo-surface-1);
@@ -1283,7 +1278,7 @@ html:not(.dark) .landing-shell [class*='radial-gradient'] {
   .glass-panel,
   .glass-chip { background-color: var(--fo-surface-1); }
   .panel-hero.glass-panel { background: radial-gradient(700px 260px at 0% 0%, var(--fo-glow), transparent 70%), linear-gradient(180deg, var(--fo-surface-2), var(--fo-surface-1)); }
-  .glass-scrim { background-color: rgba(8, 9, 12, 0.62); }
+  .glass-scrim { background-color: rgba(11, 18, 27, 0.65); }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -1291,7 +1286,7 @@ html:not(.dark) .landing-shell [class*='radial-gradient'] {
   .glass-panel,
   .glass-chip { background-color: var(--fo-surface-1); }
   .panel-hero.glass-panel { background: radial-gradient(700px 260px at 0% 0%, var(--fo-glow), transparent 70%), linear-gradient(180deg, var(--fo-surface-2), var(--fo-surface-1)); }
-  .glass-scrim { background-color: rgba(8, 9, 12, 0.62); }
+  .glass-scrim { background-color: rgba(11, 18, 27, 0.65); }
   .glass-bar,
   .glass-panel,
   .glass-chip,

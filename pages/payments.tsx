@@ -94,7 +94,7 @@ export default function PaymentsPage() {
               <p className="text-gray-700 dark:text-gray-300">You have not made any course payments yet.</p>
               <Link
                 href="/courses"
-                className="mt-4 inline-flex items-center rounded-xl bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700"
+                className="mt-4 inline-flex items-center rounded-xl bg-primary-500 px-5 py-2.5 text-sm font-semibold text-neutral-950 hover:bg-primary-400"
               >
                 Browse courses
               </Link>

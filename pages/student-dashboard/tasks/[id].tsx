@@ -306,7 +306,7 @@ export default function TaskDetail() {
                     }
                   }}
                   disabled={loadingHint}
-                  className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                  className="px-3 py-1.5 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-lg text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
                 >
                   {loadingHint ? (
                     <>
@@ -527,7 +527,7 @@ export default function TaskDetail() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                    className="px-4 py-2 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
                   >
                     {isSubmitting ? (
                       <>

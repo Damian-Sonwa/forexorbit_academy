@@ -64,20 +64,20 @@ export default function MarketSignal() {
       </div>
 
       {marketSignal && (
-        <div className="mb-6 p-4 bg-gradient-to-br from-primary-50 to-secondary-50 rounded-xl border border-primary-100">
+        <div className="mb-6 p-4 bg-surface-2 rounded-xl border border-line">
           <div className="flex items-center justify-between mb-3">
             <span className="text-2xl font-bold text-gray-900">{marketSignal.symbol}</span>
             <span
               className={`px-4 py-1.5 rounded-full text-xs font-bold ${
                 marketSignal.type === 'buy'
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-secondary-600 text-white'
+                  ? 'border chip-up'
+                  : 'border chip-down'
               }`}
             >
               {marketSignal.type.toUpperCase()}
             </span>
           </div>
-          <p className="text-4xl font-bold text-primary-600 mb-2">{marketSignal.price}</p>
+          <p className="text-4xl font-bold text-ink mb-2 num">{marketSignal.price}</p>
           <p className="text-xs text-gray-500">
             {new Date(marketSignal.timestamp).toLocaleString()}
           </p>
@@ -88,13 +88,14 @@ export default function MarketSignal() {
         <div className="h-48 bg-gray-50 rounded-xl p-2">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={signalHistory}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis dataKey="time" tick={{ fontSize: 10 }} stroke="#6b7280" />
-              <YAxis tick={{ fontSize: 10 }} stroke="#6b7280" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--fo-line)" />
+              <XAxis dataKey="time" tick={{ fontSize: 10 }} stroke="var(--fo-text-subtle)" />
+              <YAxis tick={{ fontSize: 10 }} stroke="var(--fo-text-subtle)" />
               <Tooltip 
                 contentStyle={{ 
-                  backgroundColor: 'white', 
-                  border: '1px solid #e5e7eb',
+                  backgroundColor: 'var(--fo-surface-1)', 
+                  border: '1px solid var(--fo-line-strong)',
+                  color: 'var(--fo-text)',
                   borderRadius: '8px',
                   padding: '8px'
                 }} 
@@ -102,10 +103,10 @@ export default function MarketSignal() {
               <Line 
                 type="monotone" 
                 dataKey="price" 
-                stroke="#B85C0E" 
+                stroke="var(--fo-brand)" 
                 strokeWidth={3} 
                 dot={false}
-                activeDot={{ r: 6, fill: '#B85C0E' }}
+                activeDot={{ r: 6, fill: 'var(--fo-brand)' }}
               />
             </LineChart>
           </ResponsiveContainer>

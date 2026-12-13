@@ -36,8 +36,8 @@ export default function RoleChoice({ value, onChange, disabled = false }: { valu
             >
               <input type="radio" name="signup-role" value={id} checked={selected} onChange={() => onChange(id)} className="sr-only" />
               <span className="flex items-center justify-between gap-2">
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${selected ? 'bg-primary-600 text-white' : 'bg-surface-2 text-ink-muted'}`}><Icon className="h-4 w-4" aria-hidden /></span>
-                <span aria-hidden className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border ${selected ? 'border-primary-600 bg-primary-600 text-white' : 'border-line-strong'}`}>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${selected ? 'bg-primary-500 text-neutral-950' : 'bg-surface-2 text-ink-muted'}`}><Icon className="h-4 w-4" aria-hidden /></span>
+                <span aria-hidden className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border ${selected ? 'border-primary-500 bg-primary-500 text-neutral-950' : 'border-line-strong'}`}>
                   {selected && <Check className="h-3 w-3" strokeWidth={3} />}
                 </span>
               </span>

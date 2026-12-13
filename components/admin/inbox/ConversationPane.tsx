@@ -103,7 +103,7 @@ function Outbound({ m, onRetry, retrying }: { m: OutboundView; onRetry: (id: str
   return (
     <article className={`ml-4 rounded-2xl border p-4 sm:ml-10 sm:p-5 ${m.state === 'failed' ? 'border-[color-mix(in_srgb,var(--fo-down)_40%,transparent)] bg-surface-1' : 'border-line bg-tint'}`} data-testid="msg-outbound">
       <header className="flex flex-wrap items-start gap-3">
-        <Initials name={who(m.author)} tone="bg-primary-600 text-white" />
+        <Initials name={who(m.author)} tone="bg-primary-500 text-neutral-950" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-ink">{who(m.author)} <span className="font-normal text-ink-muted">replied</span></p>
           <p className="truncate text-xs text-ink-muted">from {m.from} · to {m.to}</p>

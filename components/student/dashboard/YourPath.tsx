@@ -41,7 +41,7 @@ export default function YourPath({ data }: { data: StudentDashboard }) {
           <span key={s.id} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${12.5 + i * 25}%`, top: `${NODE_Y[i]}%` }}>
             <span className={`block h-3.5 w-3.5 rounded-full border-2 border-[var(--fo-brand)] ${s.reached ? 'bg-[var(--fo-brand)]' : 'bg-surface-1'}`} />
             {i === current && (
-              <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--fo-brand)] px-2.5 py-0.5 text-[0.6875rem] font-semibold text-[#140a02]">{here}</span>
+              <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--fo-brand)] px-2.5 py-0.5 text-[0.6875rem] font-semibold text-action-on">{here}</span>
             )}
           </span>
         ))}

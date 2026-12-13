@@ -6,8 +6,8 @@ import { SettingGroup, SettingsSection } from '@/components/settings/SettingsPar
 import { useTheme } from '@/hooks/useTheme';
 
 const THEMES = [
-  { dark: true, label: 'Dark', hint: 'Black and orange', bg: '#08090c', panel: '#161920', line: 'rgba(255,240,222,.18)', text: '#f3efe9' },
-  { dark: false, label: 'Light', hint: 'Warm paper and navy', bg: '#f7f4ef', panel: '#ffffff', line: 'rgba(23,43,69,.18)', text: '#172b45' },
+  { dark: true, label: 'Dark', hint: 'Midnight navy and copper', bg: '#111B27', panel: '#1C2938', line: 'rgba(216,195,165,.2)', text: '#F3EEE5' },
+  { dark: false, label: 'Light', hint: 'Warm ivory and copper', bg: '#F6F1E8', panel: '#ffffff', line: '#D8C3A5', text: '#111B27' },
 ];
 
 /** A small drawing of the app in that theme. */
@@ -16,12 +16,13 @@ function Preview({ bg, panel, line, text }: { bg: string; panel: string; line: s
   return (
     <svg viewBox="0 0 180 104" className="w-full rounded-lg" aria-hidden focusable="false">
       <rect width="180" height="104" fill={bg} />
-      <rect width="180" height="13" fill={panel} /><rect x="8" y="4.5" width="26" height="4" rx="2" fill="#FF7417" />
-      {[24, 34, 44, 54].map((y, i) => <rect key={y} x="8" y={y} width={i === 1 ? 34 : 26} height="4" rx="2" fill={i === 1 ? '#FF7417' : text} opacity={i === 1 ? 1 : 0.35} />)}
+      <rect width="180" height="13" fill={panel} /><rect x="8" y="4.5" width="26" height="4" rx="2" fill="#C87542" />
+      {[24, 34, 44, 54].map((y, i) => <rect key={y} x="8" y={y} width={i === 1 ? 34 : 26} height="4" rx="2" fill={i === 1 ? '#C87542' : text} opacity={i === 1 ? 1 : 0.35} />)}
       <rect x="58" y="22" width="114" height="72" rx="5" fill={panel} stroke={line} />
       <rect x="66" y="30" width="38" height="4" rx="2" fill={text} opacity=".85" />
       <g transform="translate(-4 14)">
-        {bars.map(([x, y, h, white]) => <g key={x}><line x1={x + 4} x2={x + 4} y1={y - 5} y2={y + h + 5} stroke="#C65A16" /><rect x={x} y={y} width="8" height={h} rx="1" fill={white ? '#fff' : '#FF7417'} stroke="#C65A16" strokeWidth=".8" /></g>)}
+        {/* A chart keeps market meaning even in a theme thumbnail: bullish green, bearish red. */}
+        {bars.map(([x, y, h, down]) => { const c = down ? '#F2656F' : '#3CC48F'; return <g key={x}><line x1={x + 4} x2={x + 4} y1={y - 5} y2={y + h + 5} stroke={c} /><rect x={x} y={y} width="8" height={h} rx="1" fill={c} /></g>; })}
       </g>
     </svg>
   );

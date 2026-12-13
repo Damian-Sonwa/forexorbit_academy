@@ -285,7 +285,7 @@ export function PaystackCourseUnlock({ courseId, onUnlocked, variant = 'default'
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex w-full items-center justify-center rounded-xl bg-primary-600 px-4 py-3.5 text-base font-bold text-white shadow-md hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60 sm:py-3"
+          className="inline-flex w-full items-center justify-center rounded-xl bg-primary-500 px-4 py-3.5 text-base font-bold text-neutral-950 shadow-md hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60 sm:py-3"
         >
           {buttonLabel}
         </button>
@@ -310,7 +310,7 @@ export function PaystackCourseUnlock({ courseId, onUnlocked, variant = 'default'
       <button
         type="submit"
         disabled={busy}
-        className="mt-5 w-full max-w-sm rounded-xl bg-primary-600 px-6 py-3 text-base font-semibold text-white shadow-md hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        className="mt-5 w-full max-w-sm rounded-xl bg-primary-500 px-6 py-3 text-base font-semibold text-neutral-950 shadow-md hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
       >
         {buttonLabel}
       </button>

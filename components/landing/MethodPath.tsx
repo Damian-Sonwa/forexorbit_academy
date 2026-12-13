@@ -51,8 +51,8 @@ function Medallion({ i, last, size = 'lg' }: { i: number; last: boolean; size?: 
       {/* soft halo */}
       <span className={`absolute inset-0 rounded-full ${last ? 'bg-[var(--fo-glow)]' : 'bg-[var(--fo-brand-tint)]'} transition-transform duration-300 motion-safe:group-hover:scale-110`} />
       <span
-        className={`relative flex ${inner} items-center justify-center rounded-full border-2 border-[var(--fo-brand)] shadow-[0_8px_20px_-10px_rgba(255,112,18,0.7)] ${
-          last ? 'bg-[var(--fo-brand)] text-[#140a02]' : 'bg-[var(--fo-surface-1)] text-[var(--fo-brand-strong)]'
+        className={`relative flex ${inner} items-center justify-center rounded-full border-2 border-[var(--fo-brand)] shadow-[0_8px_20px_-10px_rgba(200,117,66,0.7)] ${
+          last ? 'bg-[var(--fo-brand)] text-action-on' : 'bg-[var(--fo-surface-1)] text-[var(--fo-brand-strong)]'
         }`}
       >
         <Icon className={size === 'lg' ? 'h-5 w-5' : 'h-[1.125rem] w-[1.125rem]'} strokeWidth={2} />
@@ -113,7 +113,7 @@ export default function MethodPath({ steps }: { steps: MethodStep[] }) {
           <span
             key={s.n}
             className={`absolute flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[var(--fo-brand)] text-[0.6875rem] font-semibold ${
-              i === lastIndex ? 'bg-[var(--fo-brand)] text-[#140a02]' : 'bg-[var(--fo-surface-1)] text-[var(--fo-brand-strong)]'
+              i === lastIndex ? 'bg-[var(--fo-brand)] text-action-on' : 'bg-[var(--fo-surface-1)] text-[var(--fo-brand-strong)]'
             }`}
             style={{ left: `${PEAK_X[i] / 10}%`, top: `${NODE_Y[i]}%` }}
           >
@@ -133,7 +133,7 @@ export default function MethodPath({ steps }: { steps: MethodStep[] }) {
                 <span className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2" style={{ top: `${NODE_Y[i]}%` }}>
                   <Medallion i={i} last={last} />
                   {last && (
-                    <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--fo-brand)] px-3 py-1 text-xs font-semibold text-[#140a02] shadow-[0_8px_20px_-10px_rgba(255,112,18,0.8)]">
+                    <span className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--fo-brand)] px-3 py-1 text-xs font-semibold text-action-on shadow-[0_8px_20px_-12px_rgba(200,117,66,0.6)]">
                       Higher high
                     </span>
                   )}

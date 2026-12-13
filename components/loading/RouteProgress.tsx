@@ -22,7 +22,7 @@ export function RouteProgress() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-0.5 overflow-hidden bg-primary-100 dark:bg-neutral-800" role="status" aria-label="Loading next page">
-      <div className="orbit-route-bar h-full w-1/3 bg-primary-600" />
+      <div className="orbit-route-bar h-full w-1/3 bg-primary-500" />
     </div>
   );
 }

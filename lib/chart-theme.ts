@@ -1,27 +1,33 @@
 /**
- * Chart colours per theme. recharts takes literal colours rather than CSS classes, so charts
- * pick their palette from the current theme instead of relying on the dark-mode class remaps.
+ * Chart colours per theme (Midnight & Copper). recharts takes literal colours rather than CSS
+ * classes, so charts pick their palette from the current theme instead of relying on the dark-mode
+ * class remaps. accent = the brand series (copper); strong / muted = neutral series; up / down are
+ * market or pass/fail meaning only and must never be swapped for the brand accent.
  */
 export const CHART_THEME = {
   light: {
-    grid: '#e5e7eb',
-    axis: '#6b7280',
+    grid: '#e6dccb',
+    axis: '#6b675f',
     tooltipBg: '#ffffff',
-    tooltipBorder: '#e5e7eb',
-    tooltipText: '#171717',
-    accent: '#B85C0E',
-    strong: '#171717',
-    muted: '#737373',
+    tooltipBorder: '#d8c3a5',
+    tooltipText: '#111b27',
+    accent: '#c87542',
+    strong: '#111b27',
+    muted: '#a6a29b',
+    up: '#0f7a55',
+    down: '#b4323b',
   },
   dark: {
-    grid: 'rgba(255,255,255,0.1)',
-    axis: '#a3a3a3',
-    tooltipBg: '#16191e',
-    tooltipBorder: 'rgba(255,255,255,0.12)',
-    tooltipText: '#f5f5f5',
-    accent: '#FF8A33',
-    strong: '#e5e5e5',
-    muted: '#8a8a8a',
+    grid: 'rgba(216,195,165,0.12)',
+    axis: '#a6a29b',
+    tooltipBg: '#1c2938',
+    tooltipBorder: 'rgba(216,195,165,0.2)',
+    tooltipText: '#f3eee5',
+    accent: '#d68d5e',
+    strong: '#f3eee5',
+    muted: '#6e7682',
+    up: '#3cc48f',
+    down: '#f2656f',
   },
 } as const;
 

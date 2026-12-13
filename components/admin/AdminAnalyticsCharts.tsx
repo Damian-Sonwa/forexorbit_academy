@@ -138,7 +138,7 @@ export default function AdminAnalyticsCharts({ analytics }: { analytics: AdminAn
             />
             <Legend />
             <Bar dataKey="enrolled" fill={c.accent} name="Enrolled" radius={[8, 8, 0, 0]} />
-            <Bar dataKey="completed" fill="#10B981" name="Completed" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="completed" fill={c.up} name="Completed" radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

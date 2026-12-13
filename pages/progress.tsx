@@ -238,7 +238,7 @@ export default function Progress() {
                       <div className="flex items-center gap-3 mb-2">
                         <div className={`w-3 h-3 rounded-full ${
                           item.progress >= 100 ? 'bg-green-500' :
-                          item.progress >= 50 ? 'bg-primary-600' :
+                          item.progress >= 50 ? 'bg-primary-500' :
                           'bg-yellow-500'
                         } ${item.progress >= 100 ? 'animate-pulse' : ''}`}></div>
                         <h3 className="text-xl font-bold group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors text-ink">
@@ -254,7 +254,7 @@ export default function Progress() {
                     </div>
                     <div className={`px-4 py-2 rounded-xl font-bold text-lg shadow-md ${
                       item.progress >= 100 ? 'bg-green-700 text-white' :
-                      item.progress >= 50 ? 'bg-primary-600 text-white' :
+                      item.progress >= 50 ? 'bg-primary-500 text-neutral-950' :
                       'bg-neutral-200 text-neutral-800'
                     }`}>
                       {Math.round(item.progress)}%
@@ -273,7 +273,7 @@ export default function Progress() {
                       <div
                         className={`h-full rounded-full transition-all duration-1000 ease-out ${
                           item.progress >= 100 ? 'bg-green-600' :
-                          item.progress >= 50 ? 'bg-primary-600' :
+                          item.progress >= 50 ? 'bg-primary-500' :
                           'bg-neutral-300'
                         }`}
                         style={{ width: `${item.progress}%` }}
@@ -302,7 +302,7 @@ export default function Progress() {
                               <div
                                 className={`h-1.5 rounded-full ${
                                   quiz.percentage >= 80 ? 'bg-green-500' :
-                                  quiz.percentage >= 60 ? 'bg-primary-600' :
+                                  quiz.percentage >= 60 ? 'bg-primary-500' :
                                   'bg-yellow-500'
                                 }`}
                                 style={{ width: `${quiz.percentage}%` }}

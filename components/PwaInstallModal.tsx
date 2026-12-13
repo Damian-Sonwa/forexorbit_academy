@@ -113,7 +113,7 @@ export function PwaInstallModal() {
                 type="button"
                 disabled={busy}
                 onClick={handleInstall}
-                className="min-h-[48px] flex-1 rounded-xl bg-primary-600 px-4 py-3 text-base font-semibold text-white shadow-md transition hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-60 touch-manipulation"
+                className="min-h-[48px] flex-1 rounded-xl bg-primary-500 px-4 py-3 text-base font-semibold text-neutral-950 shadow-md transition hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-60 touch-manipulation"
               >
                 {busy ? 'Opening…' : 'Install App'}
               </button>
@@ -157,7 +157,7 @@ export function PwaInstallModal() {
             <button
               type="button"
               onClick={dismissIosHint}
-              className="mt-6 w-full min-h-[48px] rounded-xl bg-primary-600 px-4 py-3 text-base font-semibold text-white shadow-md transition hover:bg-primary-700 touch-manipulation"
+              className="mt-6 w-full min-h-[48px] rounded-xl bg-primary-500 px-4 py-3 text-base font-semibold text-neutral-950 shadow-md transition hover:bg-primary-400 touch-manipulation"
             >
               Got it
             </button>

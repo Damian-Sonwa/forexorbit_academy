@@ -65,7 +65,8 @@ interface AnalyticsData {
 
 const AssignmentAnalyticsCharts = dynamic(() => import('@/components/instructor/AssignmentAnalyticsCharts'), { ssr: false, loading: () => <div className="mb-8 h-[300px] rounded-xl border border-line bg-surface-2" aria-hidden /> });
 
-const COLORS = ['#15803D', '#B85C0E', '#A16207', '#DC2626', '#171717'];
+// Score bands 90-100 ... 0-59: top band green, then copper and neutrals, the failing band red. Labels carry the band too.
+const COLORS = ['#0F7A55', '#C87542', '#A6A29B', '#6B675F', '#B4323B'];
 
 export default function AssignmentAnalytics() {
   const { user, isAuthenticated, loading: authLoading } = useAuth();

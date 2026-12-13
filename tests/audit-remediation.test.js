@@ -82,7 +82,11 @@ test('no section is forced light in the dark theme', () => {
   for (const file of files) assert.ok(!read(file).includes('theme-light-island'), file);
   const css = read('styles/globals.css');
   assert.ok(!css.includes('theme-light-island'));
-  assert.match(css, /\.dark \.theme-section,/);
+  // Pricing and How it works read the semantic tokens directly, so no per-hex dark remap is needed.
+  for (const file of ['pages/pricing.tsx', 'pages/how-it-works.tsx']) {
+    assert.ok(!read(file).includes('theme-section'), file);
+    assert.match(read(file), /bg-canvas text-ink/, file);
+  }
   assert.match(css, /\.dark :where\(\.text-primary-600, \.text-primary-700\) \{/);
   // A pseudo-element inside :is() would invalidate the whole rule.
   assert.doesNotMatch(css, /:is\([^)]*::placeholder/);

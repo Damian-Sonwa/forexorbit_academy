@@ -13,11 +13,12 @@
      .lx-serif and .lx-mono are kept for continuity. */
   --lx-serif: 'Poppins', 'Inter', system-ui, sans-serif;
   --lx-mono: 'Inter', system-ui, sans-serif;
-  --lx-panel-top: #13161d;
-  --lx-panel-bottom: #0a0c10;
-  --lx-panel-line: rgba(255, 240, 222, 0.08);
-  --lx-panel-text: #f3efe9;
-  --lx-panel-muted: #9d968c;
+  /* Instrument panels are Midnight Navy in both themes, like a device screen. */
+  --lx-panel-top: #172331;
+  --lx-panel-bottom: #111b27;
+  --lx-panel-line: rgba(216, 195, 165, 0.12);
+  --lx-panel-text: #f3eee5;
+  --lx-panel-muted: #a6a29b;
   --lx-up: #3cc48f;
   --lx-down: #f2656f;
 }
@@ -187,27 +188,29 @@
   border: 1px solid var(--lx-panel-line);
   border-radius: 1.5rem;
   box-shadow:
-    inset 0 1px 0 rgba(255, 244, 232, 0.07),
-    0 1px 0 rgba(0, 0, 0, 0.35),
-    0 40px 80px -40px rgba(20, 10, 0, 0.55),
-    0 0 0 1px rgba(0, 0, 0, 0.2);
+    inset 0 1px 0 rgba(246, 241, 232, 0.06),
+    0 1px 0 rgba(5, 10, 16, 0.3),
+    0 40px 80px -40px rgba(11, 18, 27, 0.5),
+    0 0 0 1px rgba(5, 10, 16, 0.18);
 }
 /* Inside a panel, the app tokens take their dark values in both themes, so any component placed
    in one (text-ink, border-line, chips, progress rings, up/down) stays legible. */
 .lx-panel {
-  --fo-surface-1: #151820;
-  --fo-surface-2: #1a1d25;
-  --fo-surface-3: #1f232c;
-  --fo-line: rgba(255, 240, 222, 0.08);
-  --fo-line-strong: rgba(255, 240, 222, 0.15);
-  --fo-text: #f3efe9;
-  --fo-text-muted: #aaa39a;
-  --fo-text-subtle: #857e75;
-  --fo-brand-strong: #ff8a33;
-  --fo-brand-tint: rgba(255, 112, 18, 0.14);
+  --fo-surface-1: #1c2938;
+  --fo-surface-2: #213044;
+  --fo-surface-3: #283a50;
+  --fo-line: rgba(216, 195, 165, 0.1);
+  --fo-line-strong: rgba(216, 195, 165, 0.18);
+  --fo-text: #f3eee5;
+  --fo-text-muted: #b9b3a9;
+  --fo-text-subtle: #a6a29b;
+  --fo-brand-strong: #e2a67e;
+  --fo-brand-tint: rgba(200, 117, 66, 0.16);
   --fo-up: #3cc48f;
   --fo-down: #f2656f;
-  --fo-bg: #0c0e13;
+  --fo-warn: #e8b84a;
+  --fo-focus: #e2a67e;
+  --fo-bg: #111b27;
 }
 .lx-panel-muted {
   color: var(--lx-panel-muted);
@@ -238,12 +241,12 @@
   transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .lx-btn-primary {
-  background: var(--fo-brand);
-  color: #140a02;
-  box-shadow: 0 10px 30px -12px rgba(255, 112, 18, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: var(--fo-action);
+  color: var(--fo-on-action);
+  box-shadow: 0 10px 26px -16px rgba(200, 117, 66, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .lx-btn-primary:hover {
-  background: #ff8a3d;
+  background: var(--fo-action-hover);
   transform: translateY(-1px);
 }
 .lx-btn-ghost {

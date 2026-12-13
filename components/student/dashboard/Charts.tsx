@@ -25,7 +25,8 @@ import { chartPalette, chartTooltipStyle } from '@/lib/chart-theme';
 import type { LearningSeries, TradingPerformance, AssessmentPerformance } from '@/lib/student-analytics';
 import { bucketLabel, chartNumber, formatDate, pairLabel } from './format';
 
-const SIGN = { light: { up: '#0f8a5f', down: '#c2363f' }, dark: { up: '#3cc48f', down: '#f2656f' } };
+// Profit and loss keep market meaning: green up, red down (same values as --fo-up / --fo-down).
+const SIGN = { light: { up: '#0F7A55', down: '#B4323B' }, dark: { up: '#3CC48F', down: '#F2656F' } };
 
 function usePalette() {
   const { isDark } = useTheme();

@@ -69,7 +69,7 @@ export default function SettingsShell({ section, onLeave, flagged = [], children
             <h1 className="font-display text-[1.625rem] font-semibold leading-tight tracking-[-0.025em] sm:text-[1.875rem]">Settings</h1>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
               <div className="flex min-w-0 items-center gap-3.5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#ff7417] font-display text-lg font-semibold text-[#191919]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#C87542] font-display text-lg font-semibold text-[#111B27]">
                   {user.profilePhoto ? <img src={user.profilePhoto} alt="" className="h-full w-full object-cover" /> : name.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0">
@@ -103,12 +103,12 @@ export default function SettingsShell({ section, onLeave, flagged = [], children
                         scroll={false}
                         aria-current={current ? 'page' : undefined}
                         onClick={(e) => { if (!current && onLeave && !onLeave(href)) e.preventDefault(); }}
-                        className={`studio-nav min-h-[3.75rem] flex-col justify-center gap-1 border-b-2 px-1.5 text-[0.6875rem] sm:px-4 sm:text-[0.8125rem] md:min-h-[2.75rem] md:flex-row md:justify-start md:gap-3 md:rounded-lg md:border-b-0 md:px-3 md:text-[0.9375rem] ${current ? 'border-[#e0620f] md:bg-[var(--st-sheet)]' : 'border-transparent'}`}
+                        className={`studio-nav min-h-[3.75rem] flex-col justify-center gap-1 border-b-2 px-1.5 text-[0.6875rem] sm:px-4 sm:text-[0.8125rem] md:min-h-[2.75rem] md:flex-row md:justify-start md:gap-3 md:rounded-lg md:border-b-0 md:px-3 md:text-[0.9375rem] ${current ? 'border-[#C87542] md:bg-[var(--st-sheet)]' : 'border-transparent'}`}
                       >
                         <span className="studio-candle !hidden md:!block" aria-hidden />
                         <Icon className={`h-[18px] w-[18px] shrink-0 ${current ? 'text-[var(--st-accent)]' : ''}`} aria-hidden />
                         <span>{label}</span>
-                        {flagged.includes(id) && <span className="absolute right-1 top-2 h-2 w-2 rounded-full bg-[#ff7417] md:static md:ml-auto"><span className="sr-only">Unsaved changes</span></span>}
+                        {flagged.includes(id) && <span className="absolute right-1 top-2 h-2 w-2 rounded-full bg-[#C87542] md:static md:ml-auto"><span className="sr-only">Unsaved changes</span></span>}
                       </Link>
                     </li>
                   );

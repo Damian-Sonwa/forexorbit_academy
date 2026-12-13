@@ -45,7 +45,7 @@ export function TeachingHero({ name, overview, loading }: { name: string | null;
 
         {/* Needs you now: the grading queue. */}
         <div className="lx-panel flex flex-col p-6 sm:p-7" data-testid="needs-you-now">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#ffb27a]">Needs you now</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E2A67E]">Needs you now</p>
           {!m ? (
             <p className="mt-4 text-sm text-ink-muted">{loading ? 'Reading your grading queue…' : 'The grading queue could not be loaded. Open Grading to see it.'}</p>
           ) : m.pendingSubmissions > 0 ? (

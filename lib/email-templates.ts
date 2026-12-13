@@ -4,7 +4,7 @@
  */
 
 const BRAND = 'ForexOrbit Academy';
-const ACCENT = '#B85C0E';
+const ACCENT = '#9E552B';
 
 export type RenderedEmail = { subject: string; html: string; text: string };
 
@@ -31,17 +31,17 @@ function layout({ preheader, heading, body }: { preheader: string; heading: stri
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(heading)}</title>
 </head>
-<body style="margin:0;padding:0;background:#f5f5f4;font-family:Arial,Helvetica,sans-serif;color:#1c1917;">
+<body style="margin:0;padding:0;background:#F6F1E8;font-family:Arial,Helvetica,sans-serif;color:#111B27;">
 <div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f4;padding:32px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F1E8;padding:32px 12px;">
 <tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e7e5e4;border-radius:12px;">
-<tr><td style="padding:24px 32px;border-bottom:3px solid ${ACCENT};font-size:18px;font-weight:bold;color:#1c1917;">${BRAND}</td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #E6DCCB;border-radius:12px;">
+<tr><td style="padding:24px 32px;border-bottom:3px solid ${ACCENT};font-size:18px;font-weight:bold;color:#111B27;">${BRAND}</td></tr>
 <tr><td style="padding:32px;">
-<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#1c1917;">${escapeHtml(heading)}</h1>
+<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#111B27;">${escapeHtml(heading)}</h1>
 ${body}
 </td></tr>
-<tr><td style="padding:20px 32px;border-top:1px solid #e7e5e4;font-size:12px;line-height:1.5;color:#78716c;">
+<tr><td style="padding:20px 32px;border-top:1px solid #E6DCCB;font-size:12px;line-height:1.5;color:#6B675F;">
 This is an automated message from ${BRAND} about your account. Please do not reply to this email.
 </td></tr>
 </table>
@@ -51,7 +51,7 @@ This is an automated message from ${BRAND} about your account. Please do not rep
 </html>`;
 }
 
-const paragraph = (html: string) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#44403c;">${html}</p>`;
+const paragraph = (html: string) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#292D33;">${html}</p>`;
 
 function button(href: string, label: string): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr><td style="border-radius:8px;background:${ACCENT};">
@@ -78,7 +78,7 @@ export function passwordResetEmail({
       paragraph(`We received a request to reset the password for your ${BRAND} account. Use the button below to choose a new password.`),
       button(resetUrl, 'Reset password'),
       paragraph(`<strong>This link expires in ${expiresInMinutes} minutes</strong> and can be used once. Requesting another link replaces this one.`),
-      paragraph(`If the button does not work, copy this link into your browser:<br><span style="word-break:break-all;color:#57534e;">${escapeHtml(resetUrl)}</span>`),
+      paragraph(`If the button does not work, copy this link into your browser:<br><span style="word-break:break-all;color:#4A4E55;">${escapeHtml(resetUrl)}</span>`),
       paragraph('If you did not ask to reset your password, you can ignore this email. Your password will not change.'),
     ].join('\n'),
   });
@@ -122,7 +122,7 @@ export function emailVerificationEmail({
       button(verifyUrl, 'Verify email address'),
       paragraph(`<strong>This link expires in ${expiresInHours} hours</strong> and can be used once.`),
       paragraph(`Link expired or not working? <a href="${escapeHtml(resendUrl)}" style="color:${ACCENT};">Request a new verification email</a>.`),
-      paragraph(`If the button does not work, copy this link into your browser:<br><span style="word-break:break-all;color:#57534e;">${escapeHtml(verifyUrl)}</span>`),
+      paragraph(`If the button does not work, copy this link into your browser:<br><span style="word-break:break-all;color:#4A4E55;">${escapeHtml(verifyUrl)}</span>`),
       paragraph(`If you did not create a ${BRAND} account, you can ignore this email.`),
     ].join('\n'),
   });

@@ -100,8 +100,8 @@ export default function ResetPassword() {
       <main className="flex-1 flex items-center justify-center bg-neutral-50 py-8 sm:py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-48 h-48 sm:w-64 sm:h-64 opacity-10">
           <svg viewBox="0 0 200 200" className="w-full h-full">
-            <path d="M10,150 L50,118 L72,132 L112,86 L134,100 L176,52 L200,44" stroke="#FF7012" strokeWidth="2" strokeLinejoin="miter" fill="none" />
-            <path d="M10,170 L50,138 L72,152 L112,106 L134,120 L176,72 L200,64" stroke="#FF7012" strokeWidth="1" strokeDasharray="2 6" fill="none" />
+            <path d="M10,150 L50,118 L72,132 L112,86 L134,100 L176,52 L200,44" stroke="#C87542" strokeWidth="2" strokeLinejoin="miter" fill="none" />
+            <path d="M10,170 L50,138 L72,152 L112,106 L134,120 L176,72 L200,64" stroke="#C87542" strokeWidth="1" strokeDasharray="2 6" fill="none" />
           </svg>
         </div>
 
@@ -121,7 +121,7 @@ export default function ResetPassword() {
                 </div>
                 <Link
                   href="/login"
-                  className="block w-full text-center px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold transition-colors min-h-[48px] flex items-center justify-center"
+                  className="block w-full text-center px-6 py-3 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-xl font-semibold transition-colors min-h-[48px] flex items-center justify-center"
                 >
                   Go to sign in
                 </Link>
@@ -133,7 +133,7 @@ export default function ResetPassword() {
                 </div>
                 <Link
                   href="/forgot-password"
-                  className="block w-full text-center px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-semibold transition-colors min-h-[48px] flex items-center justify-center"
+                  className="block w-full text-center px-6 py-3 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-xl font-semibold transition-colors min-h-[48px] flex items-center justify-center"
                 >
                   Request a new link
                 </Link>
@@ -183,7 +183,7 @@ export default function ResetPassword() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="bg-primary-600 hover:bg-primary-700 text-white w-full rounded-xl py-3 font-semibold transition-colors disabled:bg-primary-900/50 disabled:cursor-not-allowed min-h-[48px]"
+                    className="bg-primary-500 hover:bg-primary-400 text-neutral-950 w-full rounded-xl py-3 font-semibold transition-colors disabled:bg-neutral-200 disabled:text-neutral-500 disabled:cursor-not-allowed min-h-[48px]"
                   >
                     {loading ? <ButtonLoadingState loading loadingLabel="Saving password" /> : 'Save password'}
                   </button>

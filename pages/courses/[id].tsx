@@ -290,7 +290,7 @@ export default function CourseDetailPage() {
                     const inner = (
                       <>
                         <div className="flex min-w-0 flex-1 items-center space-x-4">
-                          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold num ring-4 ring-[var(--fo-surface-1)] ${lesson.completed ? 'bg-primary-500 text-neutral-950 shadow-[0_0_12px_rgba(255,112,18,0.45)]' : locked ? 'border border-[var(--fo-line-strong)] bg-surface-1 text-ink-subtle' : 'border border-primary-500/50 bg-tint text-primary-600 dark:text-primary-300'}`}>
+                          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold num ring-4 ring-[var(--fo-surface-1)] ${lesson.completed ? 'bg-primary-500 text-neutral-950 shadow-[0_0_12px_rgba(200,117,66,0.45)]' : locked ? 'border border-[var(--fo-line-strong)] bg-surface-1 text-ink-subtle' : 'border border-primary-500/50 bg-tint text-primary-600 dark:text-primary-300'}`}>
                             {lesson.completed ? '✓' : index + 1}
                           </div>
                           <div className="min-w-0 flex-1 text-left">

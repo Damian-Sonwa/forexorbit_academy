@@ -56,7 +56,7 @@ export default function CourseCard({ course, onEnroll, onUnenroll, previewLesson
       <Link href={`/courses/${courseId}`} aria-label={course.title} tabIndex={-1} className="relative block overflow-hidden">
         <CourseCover course={course} onStockPhoto={setStockPhoto} className="rounded-none transition-transform duration-500 ease-orbit motion-safe:group-hover:scale-[1.03]" />
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[var(--fo-surface-1)] to-transparent" />
-        {free && <span className="chip absolute right-3 top-3 border-transparent !bg-[var(--fo-brand)] font-semibold uppercase tracking-[0.08em] !text-[#140a02] shadow-sm" data-testid="course-card-free">Free course</span>}
+        {free && <span className="chip absolute right-3 top-3 border-transparent !bg-[var(--fo-brand)] font-semibold uppercase tracking-[0.08em] !text-action-on shadow-sm" data-testid="course-card-free">Free course</span>}
         <span className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {course.difficulty && (
             <span className={`chip backdrop-blur-md ${difficultyChip(course.difficulty)}`}>{course.difficulty}</span>

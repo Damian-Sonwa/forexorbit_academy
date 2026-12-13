@@ -84,16 +84,16 @@ function LevelChart({ level }: { level: TradingLevel }) {
   const bars: number[][] = [[8, 44, 60, 38, 66], [24, 36, 50, 30, 56], [40, 40, 52, 34, 60, 1], [56, 26, 44, 20, 50], [72, 30, 42, 24, 48, 1], [88, 14, 32, 8, 38]];
   return (
     <svg viewBox="0 0 104 72" className="h-16 w-24 shrink-0 sm:h-20 sm:w-full" aria-hidden focusable="false">
-      {level === 'advanced' && <><rect x="2" y="50" width="100" height="10" fill="#8FB4DC" fillOpacity=".3" /><line x1="2" x2="102" y1="12" y2="12" stroke="#C65A16" strokeDasharray="3 3" /></>}
+      {level === 'advanced' && <><rect x="2" y="50" width="100" height="10" fill="#D8C3A5" fillOpacity=".3" /><line x1="2" x2="102" y1="12" y2="12" stroke="#9E552B" strokeDasharray="3 3" /></>}
       <g transform={level === 'beginner' ? 'translate(18 0)' : undefined}>
         {bars.slice(0, level === 'beginner' ? 3 : 6).map(([x, top, bottom, high, low, white]) => (
           <g key={x}>
-            <line x1={x + 5} x2={x + 5} y1={high} y2={low} stroke="#C65A16" strokeWidth="1.2" />
-            <rect x={x} y={top} width="10" height={bottom - top} rx="1.2" fill={white ? '#FFFFFF' : '#FF7417'} stroke="#C65A16" strokeWidth="1" />
+            <line x1={x + 5} x2={x + 5} y1={high} y2={low} stroke="#9E552B" strokeWidth="1.2" />
+            <rect x={x} y={top} width="10" height={bottom - top} rx="1.2" fill={white ? '#FFFFFF' : '#C87542'} stroke="#9E552B" strokeWidth="1" />
           </g>
         ))}
       </g>
-      {level !== 'beginner' && <path d="M4 69 L99 36" stroke="#D29A26" strokeWidth="1.5" strokeLinecap="round" />}
+      {level !== 'beginner' && <path d="M4 69 L99 36" stroke="#E2A67E" strokeWidth="1.5" strokeLinecap="round" />}
       {level === 'advanced' && <path d="M12 54 C 34 46, 52 46, 66 38 S 88 28, 98 21" stroke="var(--fo-text)" strokeOpacity=".75" strokeWidth="1.3" fill="none" strokeLinecap="round" />}
     </svg>
   );
@@ -129,12 +129,12 @@ export function YearsField({ id, value, onChange, error }: { id: string; value: 
     <Group id={id} legend="Years of forex or trading experience" error={error}>
       <div className="relative">
         <span aria-hidden className="absolute top-[0.9375rem] h-0.5 bg-[var(--fo-line-strong)]" style={{ left: inset, right: inset }} />
-        <span aria-hidden className="absolute top-[0.9375rem] h-0.5 origin-left bg-[#FF7417] transition-transform duration-300 ease-orbit motion-reduce:transition-none" style={{ left: inset, right: inset, transform: `scaleX(${reach})` }} />
+        <span aria-hidden className="absolute top-[0.9375rem] h-0.5 origin-left bg-[#C87542] transition-transform duration-300 ease-orbit motion-reduce:transition-none" style={{ left: inset, right: inset, transform: `scaleX(${reach})` }} />
         <div className="relative grid grid-cols-5">
           {YEARS.map(([v, label, short], i) => (
-            <label key={v} className="group relative flex min-h-[3.75rem] cursor-pointer flex-col items-center gap-2 rounded-lg pt-2 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#e0620f]">
+            <label key={v} className="group relative flex min-h-[3.75rem] cursor-pointer flex-col items-center gap-2 rounded-lg pt-2 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#C87542]">
               <input type="radio" name={name} checked={value === v} onChange={() => onChange(v)} aria-label={label} className="absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0" />
-              <span aria-hidden className={`h-4 w-4 rounded-full border-2 transition-colors duration-200 ${i === index ? 'border-[#c65a16] bg-[#ff7417] ring-4 ring-[rgba(255,116,23,0.22)]' : i < index ? 'border-[#c65a16] bg-[#ff7417]' : 'border-[var(--st-hollow)] bg-[var(--st-sheet)] group-hover:border-[#c65a16]'}`} />
+              <span aria-hidden className={`h-4 w-4 rounded-full border-2 transition-colors duration-200 ${i === index ? 'border-[#9E552B] bg-[#C87542] ring-4 ring-[rgba(200,117,66,0.22)]' : i < index ? 'border-[#9E552B] bg-[#C87542]' : 'border-[var(--st-hollow)] bg-[var(--st-sheet)] group-hover:border-[#9E552B]'}`} />
               <span aria-hidden className={`num whitespace-nowrap ${i === index ? 'font-semibold text-ink' : 'text-ink-muted'}`}>{short}</span>
             </label>
           ))}
@@ -187,7 +187,7 @@ export function TopicsField({ id, value, onChange, error, chips }: { id: string;
                 <label key={topic} className="studio-row justify-between text-[0.9375rem]">
                   <input type="checkbox" checked={on} onChange={() => toggle(topic)} />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{topic}</span>
-                  <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors ${on ? 'bg-[#ff7417] text-[#191919]' : 'text-ink-subtle'}`}>{on ? <Check className="h-3.5 w-3.5" strokeWidth={2.75} /> : <Plus className="h-4 w-4" />}</span>
+                  <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors ${on ? 'bg-[#C87542] text-[#111B27]' : 'text-ink-subtle'}`}>{on ? <Check className="h-3.5 w-3.5" strokeWidth={2.75} /> : <Plus className="h-4 w-4" />}</span>
                 </label>
               );
             })}

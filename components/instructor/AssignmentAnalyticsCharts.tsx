@@ -58,7 +58,7 @@ export default function AssignmentAnalyticsCharts({ timeline, scoreDistribution,
               <YAxis dataKey="name" type="category" stroke={chart.axis} width={120} />
               <Tooltip contentStyle={chartTooltipStyle(chart)} formatter={(value: number) => `${value}%`} />
               <Legend />
-              <Bar dataKey="score" name="Score (%)" fill="#10b981" />
+              <Bar dataKey="score" name="Score (%)" fill={chart.accent} />
             </BarChart>
           </ResponsiveContainer>
         </div>

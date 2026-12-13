@@ -108,9 +108,9 @@ export default function LessonOutline({ courseId, lessons, currentLessonId, load
                   <span
                     className={`relative z-[1] flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold num ring-4 ring-[var(--fo-surface-1)] ${
                       current
-                        ? 'bg-primary-500 text-neutral-950 shadow-[0_0_12px_rgba(255,112,18,0.6)]'
+                        ? 'bg-primary-500 text-neutral-950 shadow-[0_0_12px_rgba(200,117,66,0.6)]'
                         : lesson.completed
-                          ? 'bg-[color-mix(in_srgb,#ff7012_22%,var(--fo-surface-1))] text-primary-600 dark:text-primary-300'
+                          ? 'bg-[color-mix(in_srgb,#C87542_22%,var(--fo-surface-1))] text-primary-600 dark:text-primary-300'
                           : 'border border-[var(--fo-line-strong)] bg-surface-1 text-ink-subtle'
                     }`}
                     aria-hidden

@@ -200,7 +200,7 @@ export default function Consultations() {
               <label className="block text-sm font-semibold text-gray-900 dark:text-white">What do you want to cover?
                 <textarea className="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 font-normal text-gray-900" rows={4} value={description} onChange={(event) => setDescription(event.target.value)} required minLength={10} maxLength={2000} />
               </label>
-              <button type="submit" disabled={submitting} className="rounded-full bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{submitting ? 'Sending request…' : 'Request consultation'}</button>
+              <button type="submit" disabled={submitting} className="rounded-full bg-primary-500 px-5 py-2.5 text-sm font-semibold text-neutral-950 disabled:opacity-60">{submitting ? 'Sending request…' : 'Request consultation'}</button>
             </form>
           ) : null}
 
@@ -216,7 +216,7 @@ export default function Consultations() {
                   <p className="mt-2 text-sm text-gray-700 dark:text-gray-200">{booking.description}</p>
                   <div className="mt-3 flex flex-wrap gap-3">
                     {booking.meetingUrl ? (
-                      <a className="rounded-full bg-primary-600 px-4 py-2 text-sm font-semibold text-white" href={booking.meetingUrl} target="_blank" rel="noopener noreferrer">Join consultation</a>
+                      <a className="rounded-full bg-primary-500 px-4 py-2 text-sm font-semibold text-neutral-950" href={booking.meetingUrl} target="_blank" rel="noopener noreferrer">Join consultation</a>
                     ) : null}
                     {upcoming.includes(booking) ? (
                       <button type="button" className="text-sm font-semibold text-gray-700 dark:text-gray-200" onClick={() => cancel(booking._id)}>Cancel</button>

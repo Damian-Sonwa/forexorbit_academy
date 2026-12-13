@@ -160,7 +160,7 @@ export default function TodoList() {
           />
           <button
             type="submit"
-            className="mt-2 w-full px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors"
+            className="mt-2 w-full px-4 py-2 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-lg transition-colors"
           >
             Add Task
           </button>

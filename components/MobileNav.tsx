@@ -121,7 +121,7 @@ export default function MobileNav({ role, badges = {}, name, email, photo, level
                   <span className={`relative flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-200 ${active ? 'bg-tint' : ''}`}>
                     <Icon className="h-[1.2rem] w-[1.2rem]" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
                     {typeof badge === 'number' && badge > 0 && (
-                      <span className="absolute -right-0.5 -top-1 min-w-[1.1rem] rounded-full bg-[var(--fo-brand)] px-1 text-center text-[10px] font-semibold leading-[1.1rem] text-[#140a02] num" aria-label={`${badge} new`}>
+                      <span className="absolute -right-0.5 -top-1 min-w-[1.1rem] rounded-full bg-[var(--fo-brand)] px-1 text-center text-[10px] font-semibold leading-[1.1rem] text-action-on num" aria-label={`${badge} new`}>
                         {badge > 99 ? '99+' : badge}
                       </span>
                     )}
@@ -170,7 +170,7 @@ export default function MobileNav({ role, badges = {}, name, email, photo, level
             {/* Who is signed in, with the profile one tap away. */}
             <div className="flex shrink-0 items-center gap-3 border-b border-line px-5 pb-4 pt-3">
               <Link href="/profile" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl" onClick={() => close(false)}>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-500 text-base font-semibold text-white">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-500 text-base font-semibold text-neutral-950">
                   {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : (name.charAt(0) || 'U').toUpperCase()}
                 </span>
                 <span className="min-w-0">

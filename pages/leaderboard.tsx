@@ -77,7 +77,7 @@ export default function Leaderboard() {
   };
 
   const getRankColor = (rank: number) => {
-    if (rank === 1) return 'bg-primary-600 text-white';
+    if (rank === 1) return 'bg-primary-500 text-neutral-950';
     if (rank === 2) return 'bg-neutral-700 text-white';
     if (rank === 3) return 'bg-neutral-300 text-neutral-900';
     return 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200';

@@ -31,12 +31,13 @@ export default function CandleChart({ candles, label }: { candles: Candle[]; lab
         const open = Number(c.open);
         const close = Number(c.close);
         const up = close >= open;
-        const colour = up ? '#f06a12' : 'var(--fo-text-muted)';
+        // Market meaning, not brand: bullish candles green, bearish red (both themes via tokens).
+        const colour = up ? 'var(--fo-up)' : 'var(--fo-down)';
         const top = y(Math.max(open, close));
         return (
           <g key={c.time}>
             <line x1={x} x2={x} y1={y(Number(c.high))} y2={y(Number(c.low))} stroke={colour} strokeWidth="1" />
-            <rect x={x - body / 2} y={top} width={body} height={Math.max(1, y(Math.min(open, close)) - top)} fill={up ? colour : 'var(--fo-surface-1)'} stroke={colour} strokeWidth="1" opacity={c.complete ? 1 : 0.6} />
+            <rect x={x - body / 2} y={top} width={body} height={Math.max(1, y(Math.min(open, close)) - top)} fill={colour} stroke={colour} strokeWidth="1" opacity={c.complete ? 1 : 0.6} />
           </g>
         );
       })}

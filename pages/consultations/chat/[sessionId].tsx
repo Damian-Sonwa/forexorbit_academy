@@ -359,7 +359,7 @@ export default function ConsultationChat() {
                         <button
                           onClick={() => handleStartAgoraCall('video')}
                           disabled={loadingAgoraToken}
-                          className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                          className="px-4 py-2 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-lg font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                           title={loadingAgoraToken ? 'Initializing call...' : 'Start video call'}
                         >
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -419,7 +419,7 @@ export default function ConsultationChat() {
                           className="w-8 h-8 rounded-full flex-shrink-0"
                         />
                       )}
-                      <div className={`rounded-lg p-3 ${isOwn ? 'bg-primary-600 text-white' : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white'}`}>
+                      <div className={`rounded-lg p-3 ${isOwn ? 'bg-primary-500 text-neutral-950' : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white'}`}>
                         {!isOwn && (
                           <p className="text-xs font-semibold mb-1 opacity-80">{message.senderName}</p>
                         )}
@@ -451,7 +451,7 @@ export default function ConsultationChat() {
                 type="submit"
                 disabled={sending || !input.trim() || !socket || !socket.connected}
                 title={!socket || !socket.connected ? 'Not connected to chat' : sending ? 'Sending...' : 'Send message'}
-                className="px-6 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2 bg-primary-500 hover:bg-primary-400 text-neutral-950 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Send
               </button>

@@ -94,7 +94,7 @@ export default function Chat({ lessonId }: ChatProps) {
           messages.map((message) => (
             <div key={message.id} className="flex flex-col group">
               <div className="flex items-center space-x-2 mb-1">
-                <div className="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                <div className="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center text-neutral-950 text-xs font-bold">
                   {message.senderName.charAt(0).toUpperCase()}
                 </div>
                 <span className="text-sm font-semibold text-gray-900">{message.senderName}</span>
@@ -127,7 +127,7 @@ export default function Chat({ lessonId }: ChatProps) {
           <button
             type="submit"
             disabled={!connected || !input.trim()}
-            className="px-6 py-3 bg-primary-600 hover:bg-primary-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-xl font-semibold transition-colors shadow-sm"
+            className="px-6 py-3 bg-primary-500 hover:bg-primary-400 disabled:bg-gray-300 disabled:cursor-not-allowed text-neutral-950 rounded-xl font-semibold transition-colors shadow-sm"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />

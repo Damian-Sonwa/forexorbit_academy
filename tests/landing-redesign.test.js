@@ -188,7 +188,7 @@ test('dashboard: Orbit look stays on the student dashboard; shared primitives on
   // Dark instrument panels redeclare the app tokens, so components inside them stay legible in
   // the light theme too.
   const panelBlock = css.slice(css.indexOf('.lx-panel {\n  --fo-surface-1'));
-  assert.match(panelBlock, /--fo-text: #f3efe9;/);
+  assert.match(panelBlock, /--fo-text: #f3eee5;/);
   assert.match(panelBlock, /--fo-line-strong:/);
 });
 

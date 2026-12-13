@@ -304,7 +304,7 @@ function StudentQuiz({ lessonId }: { lessonId: string }) {
                 onClick={() => setCurrent(index)}
                 aria-current={index === current ? 'step' : undefined}
                 aria-label={`Question ${index + 1}${answered ? ', answered' : ', not answered'}`}
-                className={`h-11 w-11 rounded-lg text-sm font-semibold ${index === current ? 'ring-2 ring-primary-500 ' : ''}${answered ? 'bg-primary-600 text-white' : 'border border-dashed border-gray-400 bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-200'}`}
+                className={`h-11 w-11 rounded-lg text-sm font-semibold ${index === current ? 'ring-2 ring-primary-500 ' : ''}${answered ? 'bg-primary-500 text-neutral-950' : 'border border-dashed border-gray-400 bg-white text-gray-700 dark:bg-gray-800 dark:text-gray-200'}`}
               >
                 {index + 1}
               </button>
