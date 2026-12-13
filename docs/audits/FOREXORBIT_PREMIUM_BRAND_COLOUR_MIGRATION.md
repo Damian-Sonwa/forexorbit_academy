@@ -8,6 +8,8 @@ Date: 2026-12-13 · Branch: `feat/brand-colour-migration` (worktree `forexorbit_
 
 > **Third revision (2026-12-13): dark charcoal.** At the owner's request the dark theme, and every card that stays dark in the light theme (landing instrument panels, the instructor "Needs you now" card, the student dashboard's continue card, the Settings header, onboarding field and student pass, Pricing/How-it-works bands, app icon ground), moved from navy to a dark charcoal family: page `#141517`, shell `#0F1012`, cards `#1B1D20`, inset `#212327`, raised `#292C31` (new token `brand.charcoal`; Tailwind grey 800/900 follow). Midnight Navy `#111B27` stays as light-theme text and as the text on orange buttons. Checks on charcoal: text 15.8:1, muted 8.1:1, subtle 6.7 / 5.5:1, label orange 8.6:1, carrot fill 7.0:1, up / down 7.6 / 5.5:1 (down on raised 4.6:1), warning 9.2:1, info 7.8:1. These values supersede the navy dark values elsewhere in this report; the screenshots show this version.
 
+> **Fourth revision (2026-12-13): black text.** At the owner's request every navy text colour moved to black `#0F1012` (the darkest step of the charcoal family): light-theme body text, the text on orange buttons (7.9:1, hover 9.4:1), Tailwind grey 950, emails, the offline page, chart labels and the FX Orbit wordmark. Secondary text moved from the navy-tinted `#4A4E55` to a neutral `#4A4A4C` (7.9:1 on ivory) and navy-tinted shadows became neutral. Black on ivory is 16.9:1, on white 19.0:1. Navy is no longer used anywhere in the interface; where this report mentions Midnight Navy as a text colour, read black `#0F1012`.
+
 Core identity:
 
 | Colour | Hex | Role |

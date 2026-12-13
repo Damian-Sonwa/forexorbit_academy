@@ -7,7 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 
 const THEMES = [
   { dark: true, label: 'Dark', hint: 'Dark charcoal and carrot orange', bg: '#141517', panel: '#212327', line: 'rgba(216,195,165,.2)', text: '#F3EEE5' },
-  { dark: false, label: 'Light', hint: 'Warm ivory and carrot orange', bg: '#F6F1E8', panel: '#ffffff', line: '#D8C3A5', text: '#111B27' },
+  { dark: false, label: 'Light', hint: 'Warm ivory and carrot orange', bg: '#F6F1E8', panel: '#ffffff', line: '#D8C3A5', text: '#0F1012' },
 ];
 
 /** A small drawing of the app in that theme. */

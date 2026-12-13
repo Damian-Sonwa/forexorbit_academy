@@ -1,7 +1,7 @@
 /**
  * ForexOrbit Academy — "Orbit Instrument" layout language in the Midnight & Carrot palette.
  *
- * Surfaces: Warm Ivory (light) and Midnight Navy (dark). One accent: Carrot Orange, for actions,
+ * Surfaces: Warm Ivory (light) and black (dark). One accent: Carrot Orange, for actions,
  * active and selected states, progress and focus. Champagne Sand is the border and detail colour.
  * Market colours (green up / red down) are separate tokens and never use the brand accent.
  *
@@ -20,7 +20,7 @@
 :root {
   /*
    * Midnight & Carrot tokens: light theme (Warm Ivory foundation).
-   * Core brand: Midnight Navy #111B27, Warm Ivory #F6F1E8, Carrot Orange #F18F10,
+   * Core brand: Black #0F1012, Warm Ivory #F6F1E8, Carrot Orange #F18F10,
    * Champagne Sand #D8C3A5. Supporting: #FFFFFF, #E9E5DD, #A6A29B, #292D33.
    * Components read these semantic tokens; no component defines its own brand colour.
    */
@@ -37,8 +37,8 @@
   --fo-glass-bar: rgba(250, 247, 241, 0.8);
   --fo-glass-edge: rgba(255, 255, 255, 0.8);
   --fo-glass-glint: rgba(255, 255, 255, 0.9);
-  --fo-text: #111b27;
-  --fo-text-muted: #4a4e55;
+  --fo-text: #0F1012;
+  --fo-text-muted: #4A4A4C;
   --fo-text-subtle: #6b675f;
   /* Brand accent. --fo-brand is the carrot orange itself (fills, icons, rules); --fo-brand-strong is the
      orange used for text and labels on the theme's surfaces: a vivid flame orange (4.8:1 on ivory). */
@@ -50,7 +50,7 @@
   /* Actions, selection, focus, progress, disabled. */
   --fo-action: #F18F10;
   --fo-action-hover: #F5A540;
-  --fo-on-action: #111b27;
+  --fo-on-action: #0F1012;
   --fo-accent-line: #F18F10;
   --fo-selected: rgba(241, 143, 16, 0.12);
   --fo-focus: #BC3F0B;
@@ -66,11 +66,11 @@
   --fo-up: #0f7a55;
   --fo-down: #b4323b;
   --fo-neutral-level: #6b675f;
-  --fo-grid: rgba(17, 27, 39, 0.04);
+  --fo-grid: rgba(15, 16, 18, 0.04);
   --fo-orbit: rgba(188, 63, 11, 0.14);
   --fo-highlight: rgba(255, 255, 255, 0.9);
-  --fo-shadow-panel: 0 1px 0 rgba(17, 27, 39, 0.03), 0 12px 32px -22px rgba(17, 27, 39, 0.22);
-  --fo-shadow-lift: 0 1px 0 rgba(17, 27, 39, 0.04), 0 22px 48px -26px rgba(17, 27, 39, 0.3);
+  --fo-shadow-panel: 0 1px 0 rgba(15, 16, 18, 0.03), 0 12px 32px -22px rgba(15, 16, 18, 0.22);
+  --fo-shadow-lift: 0 1px 0 rgba(15, 16, 18, 0.04), 0 22px 48px -26px rgba(15, 16, 18, 0.3);
 
   /* Legacy names, kept for components that read them; all derive from the tokens above. */
   --color-primary: var(--fo-brand-strong);
@@ -81,13 +81,13 @@
   --color-accent: var(--fo-brand);
   --color-accent-hover: var(--fo-action-hover);
   --color-focus: var(--fo-focus);
-  --color-secondary: #111b27;
+  --color-secondary: #0F1012;
   --color-surface: var(--fo-surface-1);
   --color-surface-muted: var(--fo-surface-3);
   --color-border: var(--fo-line-strong);
   --color-text: var(--fo-text);
   --color-text-muted: var(--fo-text-muted);
-  --color-navbar-bg: #111b27;
+  --color-navbar-bg: #0F1012;
   --color-nav-text: #ffffff;
   --color-nav-muted: #a6a29b;
   --color-success: var(--fo-success);
@@ -120,7 +120,7 @@
   --fo-glow: rgba(241, 143, 16, 0.07);
   --fo-action: #F18F10;
   --fo-action-hover: #F5A540;
-  --fo-on-action: #111b27;
+  --fo-on-action: #0F1012;
   --fo-accent-line: #F5A540;
   --fo-selected: rgba(241, 143, 16, 0.18);
   --fo-focus: #FFA53A;
@@ -416,7 +416,7 @@
 
   /*
    * Buttons. One height scale (sm 32 / md 40 / lg 48), one radius, one focus ring.
-   * Primary is the carrot fill with Midnight Navy text (7.2:1); secondary is a quiet surface; outline and ghost are
+   * Primary is the carrot fill with black text (7.2:1); secondary is a quiet surface; outline and ghost are
    * for secondary actions; danger-quiet keeps destructive actions available without shouting.
    */
   .btn {
@@ -439,12 +439,12 @@
     @apply active:bg-primary-600 active:text-white disabled:opacity-100;
     background-color: var(--fo-action);
     color: var(--fo-on-action);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 0 rgba(17, 27, 39, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 0 rgba(15, 16, 18, 0.12);
   }
 
   .btn-primary:hover {
     background-color: var(--fo-action-hover);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 0 rgba(17, 27, 39, 0.12), 0 10px 24px -16px rgba(241, 143, 16, 0.6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 1px 0 rgba(15, 16, 18, 0.12), 0 10px 24px -16px rgba(241, 143, 16, 0.6);
   }
 
   /* Disabled stays readable: a neutral fill and text, not a faded orange. */
@@ -883,7 +883,7 @@
   .builder-quill .ql-tooltip.ql-snow { background: var(--fo-surface-1); border-color: var(--fo-line-strong); color: var(--fo-text); border-radius: 0.75rem; box-shadow: var(--fo-shadow-lift); z-index: 20; }
   .builder-quill .ql-tooltip.ql-snow input[type='text'] { background: var(--fo-surface-2); border-color: var(--fo-line-strong); color: var(--fo-text); }
   /* The highlight colours are light in both themes while editing, so their text is dark. */
-  .dark .builder-quill .ql-editor [style*='background-color'] { color: #111b27; }
+  .dark .builder-quill .ql-editor [style*='background-color'] { color: #0F1012; }
   .dark .builder-quill .ql-editor [style*='color: rgb(23, 43, 69)']:not([style*='background-color']) { color: #a9c4e6 !important; } /* author palette navy, readable on navy */
   .builder-quill .ql-editor {
     min-height: 7.5rem;
@@ -1085,7 +1085,7 @@
 .dark .bg-primary-400 .text-neutral-900,
 .dark .bg-primary-500,
 .dark .bg-primary-500 .text-neutral-900 {
-  color: #111b27;
+  color: #0F1012;
 }
 
 .dark .border-neutral-200,
@@ -1145,7 +1145,7 @@
 
 /*
  * Carrot 400/500 are fill colours: as text on light surfaces they are only 2.4:1. In the light theme
- * they render in the label orange (4.8:1), except inside the panels that stay navy in both themes.
+ * they render in the label orange (4.8:1), except inside the panels that stay dark in both themes.
  */
 html:not(.dark) :where(.text-primary-400, .text-primary-500, .text-orange-400, .text-orange-500):not(:where(.lx-panel *, .lx-panel, .studio-night *, .onb-field *, .onb-pass *)) {
   color: var(--fo-brand-strong);
@@ -1206,7 +1206,7 @@ html:not(.dark) .landing-shell [class*='radial-gradient'] {
 
 /*
  * Explicit dark: greys written before the redesign (dark:bg-gray-800 ...) would not line up with
- * the navy surface steps. They follow the tokens instead.
+ * the charcoal surface steps. They follow the tokens instead.
  */
 .dark :is(.dark\:bg-gray-800, .dark\:bg-neutral-800, .dark\:bg-gray-800\/50, .dark\:bg-gray-800\/80) {
   background-color: var(--fo-surface-1);

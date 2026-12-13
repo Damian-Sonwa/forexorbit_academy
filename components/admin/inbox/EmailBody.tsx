@@ -15,7 +15,7 @@ function frameDocument(html: string) {
   const clean = typeof window === 'undefined'
     ? ''
     : DOMPurify.sanitize(html, { FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'link', 'meta', 'base', 'frame', 'frameset'], FORBID_ATTR: ['srcset', 'action', 'formaction', 'ping'] });
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}"><style>body{margin:0;padding:16px;font:14px/1.6 Inter,Arial,sans-serif;color:#111B27;background:#fff;word-break:break-word}img{max-width:100%;height:auto}a{color:#BC3F0B}</style></head><body>${clean}</body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}"><style>body{margin:0;padding:16px;font:14px/1.6 Inter,Arial,sans-serif;color:#0F1012;background:#fff;word-break:break-word}img{max-width:100%;height:auto}a{color:#BC3F0B}</style></head><body>${clean}</body></html>`;
 }
 
 export default function EmailBody({ text, html, htmlOmitted, textTruncated }: { text: string; html: string | null; htmlOmitted: boolean; textTruncated: boolean }) {

@@ -1,6 +1,6 @@
 /*
- * "Studio": the onboarding flow and Settings. Warm Ivory paper with Midnight Navy ink and a soft
- * neutral second surface in the light theme; the same structure on the navy tokens in the dark
+ * "Studio": the onboarding flow and Settings. Warm Ivory paper with black ink and a soft
+ * neutral second surface in the light theme; the same structure on the charcoal tokens in the dark
  * theme. The one signature is the carrot and white candle, used as progress, as the active marker and as the
  * level illustration. Everything here is scoped to .studio or a studio- class.
  */
@@ -76,7 +76,7 @@ select.studio-input {
   background-repeat: no-repeat;
   background-position: right 0.9rem center;
 }
-select.studio-input option { color: #111b27; background: #ffffff; }
+select.studio-input option { color: #0F1012; background: #ffffff; }
 input[type='date'].studio-input { min-width: 0; -webkit-appearance: none; appearance: none; }
 
 /* Choices: a real radio or checkbox inside a label; the label is the target. */
@@ -129,7 +129,7 @@ input:checked ~ .studio-candle::after, [aria-current='page'] > .studio-candle::a
   transition: background-color 0.18s, border-color 0.18s;
 }
 .studio-switch::before { content: ''; position: absolute; inset: -0.6rem -0.4rem; }
-.studio-switch > span { position: absolute; top: 1px; left: 2px; display: flex; align-items: center; justify-content: center; width: 1.375rem; height: 1.375rem; border-radius: 999px; background: #ffffff; color: #BC3F0B; box-shadow: 0 1px 3px rgba(17, 27, 39, 0.35); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.studio-switch > span { position: absolute; top: 1px; left: 2px; display: flex; align-items: center; justify-content: center; width: 1.375rem; height: 1.375rem; border-radius: 999px; background: #ffffff; color: #BC3F0B; box-shadow: 0 1px 3px rgba(15, 16, 18, 0.35); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
 .studio-switch > span > svg { opacity: 0; transition: opacity 0.15s; }
 .studio-switch[aria-checked='true'] { background-color: #F18F10; border-color: #BC3F0B; }
 .studio-switch[aria-checked='true'] > span { transform: translateX(1rem); }
@@ -169,14 +169,14 @@ html:not(.dark) .studio > footer { background-color: #f0ebe2; }
 .studio :is(.studio-input, fieldset) { scroll-margin-top: 9.5rem; }
 
 /*
- * Onboarding (pages/onboarding.tsx): always on the brand palette (Warm Ivory paper, Midnight Navy,
+ * Onboarding (pages/onboarding.tsx): always on the brand palette (Warm Ivory paper, black,
  * Carrot Orange, Champagne Sand), whatever the app theme, because it is one welcome seen once.
- * The navy field carries the question; a white sheet overlaps it with the answers; the student pass fills in as they go.
+ * The charcoal field carries the question; a white sheet overlaps it with the answers; the student pass fills in as they go.
  */
 html:not(.dark) .studio.onb, .dark .studio.onb {
   color-scheme: light;
-  --fo-text: #111b27;
-  --fo-text-muted: #4a4e55;
+  --fo-text: #0F1012;
+  --fo-text-muted: #4A4A4C;
   --fo-text-subtle: #6b675f;
   --fo-line: #e6dccb;
   --fo-line-strong: #d8c3a5;
@@ -214,10 +214,10 @@ html:not(.dark) .studio.onb, .dark .studio.onb {
 .onb-lit { transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
 .onb-title { font-family: Poppins, Inter, system-ui, sans-serif; font-weight: 600; letter-spacing: -0.035em; line-height: 1.06; }
 .onb-title:focus { outline: none; }
-.onb-sheet { background: #ffffff; border-radius: 1.5rem; box-shadow: 0 2px 4px rgba(17, 27, 39, 0.05), 0 28px 60px -30px rgba(17, 27, 39, 0.4); }
+.onb-sheet { background: #ffffff; border-radius: 1.5rem; box-shadow: 0 2px 4px rgba(15, 16, 18, 0.05), 0 28px 60px -30px rgba(15, 16, 18, 0.4); }
 .onb-sheet .studio-input { background-color: #faf7f1; border-radius: 0.875rem; min-height: 3.25rem; }
 .onb-sheet .studio-input:focus { background-color: #ffffff; }
-.onb-sheet .btn-secondary { color: #111b27; border-color: #d8c3a5; }
+.onb-sheet .btn-secondary { color: #0F1012; border-color: #d8c3a5; }
 
 /* The student pass: dark charcoal with a Champagne Sand edge. */
 .onb-pass {

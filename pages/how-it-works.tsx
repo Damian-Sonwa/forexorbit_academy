@@ -218,7 +218,7 @@ export default function HowItWorks() {
             <h2 className="mx-auto mt-4 max-w-2xl text-center font-display text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl">People to ask, at every level.</h2>
             <div className="mt-12 grid gap-5 md:grid-cols-3">
               {support.map((item) => (
-                <article key={item.title} className="flex flex-col rounded-2xl border border-line p-6 shadow-[0_10px_24px_-18px_rgba(17,27,39,0.28)]">
+                <article key={item.title} className="flex flex-col rounded-2xl border border-line p-6 shadow-[0_10px_24px_-18px_rgba(15,16,18,0.28)]">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-500 text-neutral-950">
                     <item.icon className="h-5 w-5" aria-hidden />
                   </span>

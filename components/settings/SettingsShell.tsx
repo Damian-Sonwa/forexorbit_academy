@@ -69,7 +69,7 @@ export default function SettingsShell({ section, onLeave, flagged = [], children
             <h1 className="font-display text-[1.625rem] font-semibold leading-tight tracking-[-0.025em] sm:text-[1.875rem]">Settings</h1>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
               <div className="flex min-w-0 items-center gap-3.5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F18F10] font-display text-lg font-semibold text-[#111B27]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F18F10] font-display text-lg font-semibold text-[#0F1012]">
                   {user.profilePhoto ? <img src={user.profilePhoto} alt="" className="h-full w-full object-cover" /> : name.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0">

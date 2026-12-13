@@ -187,7 +187,7 @@ export function TopicsField({ id, value, onChange, error, chips }: { id: string;
                 <label key={topic} className="studio-row justify-between text-[0.9375rem]">
                   <input type="checkbox" checked={on} onChange={() => toggle(topic)} />
                   <span className="min-w-0 [overflow-wrap:anywhere]">{topic}</span>
-                  <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors ${on ? 'bg-[#F18F10] text-[#111B27]' : 'text-ink-subtle'}`}>{on ? <Check className="h-3.5 w-3.5" strokeWidth={2.75} /> : <Plus className="h-4 w-4" />}</span>
+                  <span aria-hidden className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors ${on ? 'bg-[#F18F10] text-[#0F1012]' : 'text-ink-subtle'}`}>{on ? <Check className="h-3.5 w-3.5" strokeWidth={2.75} /> : <Plus className="h-4 w-4" />}</span>
                 </label>
               );
             })}

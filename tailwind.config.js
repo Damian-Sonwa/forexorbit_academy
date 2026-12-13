@@ -11,16 +11,17 @@ module.exports = {
       colors: {
         /**
          * Midnight & Carrot brand palette (docs/audits/FOREXORBIT_PREMIUM_BRAND_COLOUR_MIGRATION.md).
-         * Core: Midnight Navy #111B27, Warm Ivory #F6F1E8, Carrot Orange #F18F10, Champagne Sand #D8C3A5.
+         * Core: Black #0F1012 (text), Warm Ivory #F6F1E8, Carrot Orange #F18F10, Champagne Sand #D8C3A5;
+         * dark charcoal #141517 for the dark theme and dark cards.
          *
          * primary / orange = the Carrot Orange scale (500 is the brand carrot).
-         *   400/500 are fills carrying Midnight Navy text (500 + #111B27 = 7.2:1, 400 = 8.5:1) and the
+         *   400/500 are fills carrying black text (500 + #0F1012 = 7.9:1, 400 = 9.4:1) and the
          *   orange on dark surfaces (400 on #1B1D20 = 8.3:1). 600/700 carry white text (600 = 5.5:1) and
          *   are the orange for text on light surfaces: 600 #BC3F0B, a vivid flame orange (4.8:1 on #F6F1E8). 500 itself is too light
          *   for text or thin lines on light surfaces (2.4:1 on white).
-         * gray / neutral / secondary = one warm neutral ramp from ivory to Midnight Navy, built on the
+         * gray / neutral / secondary = one warm neutral ramp from ivory to black, built on the
          *   supporting neutrals (200 #E9E5DD soft neutral, 400 #A6A29B muted grey, 700 #292D33 deep
-         *   charcoal, 950 #111B27 Midnight Navy). Prefer the semantic tokens below for new UI.
+         *   charcoal, 950 #0F1012 black). Prefer the semantic tokens below for new UI.
          */
         primary: {
           50: '#FFF7EC',
@@ -46,7 +47,7 @@ module.exports = {
           700: '#292D33',
           800: '#212327',
           900: '#1B1D20',
-          950: '#111B27',
+          950: '#0F1012',
         },
         /** Destructive / error accent. Kept separate from brand orange. */
         accent: {
@@ -85,7 +86,7 @@ module.exports = {
           700: '#292D33',
           800: '#212327',
           900: '#1B1D20',
-          950: '#111B27',
+          950: '#0F1012',
         },
         neutral: {
           50: '#FAF7F1',
@@ -98,23 +99,23 @@ module.exports = {
           700: '#292D33',
           800: '#212327',
           900: '#1B1D20',
-          950: '#111B27',
+          950: '#0F1012',
         },
         /** Header / footer chrome */
         nav: {
-          bg: '#111B27',
+          bg: '#0F1012',
           text: '#FFFFFF',
           muted: '#A6A29B',
         },
         /** The four core brand colours by name, for the rare place a fixed brand colour is right. */
         brand: {
-          navy: '#111B27',
+          black: '#0F1012',
           /** Dark charcoal: dark-theme page and the cards that stay dark in both themes. */
           charcoal: '#141517',
           ivory: '#F6F1E8',
           carrot: '#F18F10',
           sand: '#D8C3A5',
-          dark: '#111B27',
+          dark: '#0F1012',
           darker: '#0C0D0F',
           deep: '#1B1D20',
           bg: '#F6F1E8',
@@ -166,7 +167,7 @@ module.exports = {
         'level-advanced': {
           DEFAULT: '#292D33',
           light: '#F2EDE4',
-          dark: '#111B27',
+          dark: '#0F1012',
         },
       },
       /**
@@ -192,9 +193,9 @@ module.exports = {
         128: '32rem',
       },
       boxShadow: {
-        soft: '0 1px 2px rgba(17, 27, 39, 0.05)',
-        card: '0 1px 2px rgba(17, 27, 39, 0.05), 0 8px 24px rgba(17, 27, 39, 0.05)',
-        raised: '0 1px 2px rgba(17, 27, 39, 0.06), 0 12px 32px -12px rgba(17, 27, 39, 0.2)',
+        soft: '0 1px 2px rgba(15, 16, 18, 0.05)',
+        card: '0 1px 2px rgba(15, 16, 18, 0.05), 0 8px 24px rgba(15, 16, 18, 0.05)',
+        raised: '0 1px 2px rgba(15, 16, 18, 0.06), 0 12px 32px -12px rgba(15, 16, 18, 0.2)',
         panel: 'var(--fo-shadow-panel)',
         lift: 'var(--fo-shadow-lift)',
         glow: '0 0 0 1px rgba(241, 143, 16, 0.35), 0 8px 24px -12px rgba(241, 143, 16, 0.35)',

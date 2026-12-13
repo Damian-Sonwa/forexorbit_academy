@@ -145,7 +145,7 @@ export default function Pricing() {
           </div>
 
           <div className="mx-auto grid max-w-5xl gap-6 px-4 pb-16 sm:px-6 sm:pb-20 lg:grid-cols-[1.1fr_1fr]">
-            <article className="flex flex-col rounded-3xl border-2 border-primary-500 bg-surface-1 p-8 shadow-[0_18px_40px_-24px_rgba(17,27,39,0.4)]">
+            <article className="flex flex-col rounded-3xl border-2 border-primary-500 bg-surface-1 p-8 shadow-[0_18px_40px_-24px_rgba(15,16,18,0.4)]">
               <h2 className="font-display text-xl font-bold">Full course</h2>
               <p className="mt-1 text-sm text-ink-muted">Per course, one-time payment, plus the Paystack service fee</p>
               <p className="mt-6 flex items-baseline gap-2">
@@ -235,7 +235,7 @@ export default function Pricing() {
             <h2 className="mx-auto mt-4 max-w-2xl text-center font-display text-3xl font-bold leading-[1.15] tracking-tight sm:text-4xl">From a locked lesson to an open course.</h2>
             <ol className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
               {steps.map((step, index) => (
-                <li key={step.title} className="flex flex-col rounded-2xl border border-line p-6 shadow-[0_10px_24px_-18px_rgba(17,27,39,0.28)]">
+                <li key={step.title} className="flex flex-col rounded-2xl border border-line p-6 shadow-[0_10px_24px_-18px_rgba(15,16,18,0.28)]">
                   <div className="flex items-center gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-500 text-neutral-950">
                       <step.icon className="h-5 w-5" aria-hidden />

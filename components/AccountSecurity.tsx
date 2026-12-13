@@ -46,7 +46,7 @@ function PasswordInput({ id, label, value, onChange, autoComplete, children }: {
 function Rule({ met, children }: { met: boolean; children: React.ReactNode }) {
   return (
     <span className={`inline-flex items-center gap-1.5 ${met ? 'font-medium text-ink' : ''}`}>
-      <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded-full ${met ? 'bg-[#F18F10] text-[#111B27]' : 'border border-[var(--fo-line-strong)]'}`}>{met && <Check className="h-2.5 w-2.5" strokeWidth={3.5} />}</span>
+      <span aria-hidden className={`flex h-4 w-4 items-center justify-center rounded-full ${met ? 'bg-[#F18F10] text-[#0F1012]' : 'border border-[var(--fo-line-strong)]'}`}>{met && <Check className="h-2.5 w-2.5" strokeWidth={3.5} />}</span>
       {children}
     </span>
   );

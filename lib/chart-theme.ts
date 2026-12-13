@@ -10,9 +10,9 @@ export const CHART_THEME = {
     axis: '#6b675f',
     tooltipBg: '#ffffff',
     tooltipBorder: '#d8c3a5',
-    tooltipText: '#111b27',
+    tooltipText: '#0F1012',
     accent: '#c96f00', // deeper carrot: 3.6:1 as a graphic on white (the #f18f10 fill is 2.4:1)
-    strong: '#111b27',
+    strong: '#0F1012',
     muted: '#a6a29b',
     up: '#0f7a55',
     down: '#b4323b',
