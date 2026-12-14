@@ -113,7 +113,7 @@ export default function HowItWorks() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
             href="/"
-            aria-label="FX Orbit Academy home"
+            aria-label="ForexOrbit Academy home"
             className="flex shrink-0 items-center rounded-md transition-opacity duration-200 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
             <BrandLogo priority className="h-8 sm:h-9" />
@@ -251,7 +251,7 @@ export default function HowItWorks() {
                   <ShieldAlert className="h-5 w-5 text-primary-600 dark:text-primary-400" aria-hidden />
                   <h3 className="font-display text-lg font-bold">Education only</h3>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-white/70">
+                <p className="mt-2 text-sm leading-relaxed text-white/70" data-nosnippet>
                   ForexOrbit Academy teaches and lets you practise with virtual money. It provides no brokerage service or financial advice. Trading forex carries a substantial risk of loss.
                 </p>
               </div>

@@ -45,7 +45,7 @@ export default function Footer() {
       <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-10 md:grid-cols-4 md:gap-12">
           <div className="col-span-2 md:col-span-1">
-            <Link href="/" aria-label="FX Orbit Academy home" className="mb-5 inline-flex transition-opacity duration-200 hover:opacity-85">
+            <Link href="/" aria-label="ForexOrbit Academy home" className="mb-5 inline-flex transition-opacity duration-200 hover:opacity-85">
               <BrandLogo className="h-10" />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-ink-muted">
@@ -81,7 +81,7 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {new Date().getFullYear()} ForexOrbit Academy. All rights reserved.</p>
-          <p>Educational content only. Not financial advice.</p>
+          <p data-nosnippet>Educational content only. Not financial advice.</p>
         </div>
       </div>
     </footer>

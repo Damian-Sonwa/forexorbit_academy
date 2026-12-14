@@ -82,7 +82,11 @@ export default function CoursePreviewPage({ data, description, slug }: Props) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const legacyOnly = !preview.blocks.length && Boolean(preview.legacyHtml);
-  const pageTitle = `${lesson.title}: free preview from ${course.title} | ForexOrbit Academy`;
+  // The longest form that fits a search result (~70 characters), always ending with the brand.
+  const pageTitle = [
+    `${lesson.title}: free preview from ${course.title} | ForexOrbit Academy`,
+    `${lesson.title}: free lesson preview | ForexOrbit Academy`,
+  ].find((t) => t.length <= 70) || `${lesson.title} | ForexOrbit Academy`;
   const previewPath = `${coursePath}/preview`;
   const ctaHref = isAuthenticated ? coursePath : signup;
 
@@ -219,7 +223,7 @@ export default function CoursePreviewPage({ data, description, slug }: Props) {
                 )}
               </div>
               <p className="mt-4 text-xs leading-relaxed text-ink-subtle">
-                The full lesson opens once you are enrolled. If the course is paid, you see the price before you pay. Education only, not financial advice.
+                The full lesson opens once you are enrolled. If the course is paid, you see the price before you pay. <span data-nosnippet>Education only, not financial advice.</span>
               </p>
             </div>
           </section>

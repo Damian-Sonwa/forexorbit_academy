@@ -161,7 +161,7 @@ export default function Header() {
         <div className="flex min-w-0 items-center gap-4">
           <Link
             href="/"
-            aria-label="FX Orbit Academy home"
+            aria-label="ForexOrbit Academy home"
             className="flex shrink-0 items-center rounded-md transition-opacity duration-200 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
             <BrandLogo priority className="h-8 lg:h-9" />

@@ -96,7 +96,8 @@ test('no section is forced light in the dark theme', () => {
 test('the theme follows the saved choice and other tabs', () => {
   const hook = read('hooks/useTheme.tsx');
   assert.match(hook, /window\.addEventListener\('storage', onStorage\)/);
-  assert.match(read('pages/_document.tsx'), /localStorage\.getItem\('theme'\)==='light'/);
+  // Light by default (December 2026); a saved dark choice applies before paint.
+  assert.match(read('pages/_document.tsx'), /localStorage\.getItem\('theme'\)==='dark'/);
 });
 
 test('charts take their colours from the theme', () => {

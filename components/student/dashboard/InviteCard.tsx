@@ -22,12 +22,12 @@ export default function InviteCard() {
   if (!data) return null;
 
   const link = `${typeof window === 'undefined' ? '' : window.location.origin}${data.invitePath}`;
-  const message = `I'm learning forex the careful way on FX Orbit Academy: short lessons, quizzes and a practice desk with virtual funds. Join me: ${link}`;
+  const message = `I'm learning forex the careful way on ForexOrbit Academy: short lessons, quizzes and a practice desk with virtual funds. Join me: ${link}`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* the field can still be selected */ }
   };
   const share = async () => {
-    try { await navigator.share({ title: 'FX Orbit Academy', text: message, url: link }); } catch { /* cancelled */ }
+    try { await navigator.share({ title: 'ForexOrbit Academy', text: message, url: link }); } catch { /* cancelled */ }
   };
 
   return (

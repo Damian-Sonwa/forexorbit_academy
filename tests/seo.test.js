@@ -178,7 +178,7 @@ test('structured data: organisation, site, breadcrumbs and course from real fiel
   const org = seo.organizationLd({ email: 'support@example.com' });
   assert.equal(org['@type'], 'EducationalOrganization');
   assert.equal(org.url, `${ORIGIN}/`);
-  assert.equal(org.logo, `${ORIGIN}/icons/icon-512.png`);
+  assert.equal(org.logo.url, `${ORIGIN}/icons/icon-512.png`);
   assert.ok(fs.existsSync(path.join(ROOT, 'public/icons/icon-512.png')));
   assert.equal(org.sameAs, undefined, 'no social profiles invented');
   const crumbs = seo.breadcrumbLd([['Home', '/'], ['Courses', '/courses']]);
@@ -659,7 +659,7 @@ test('robots.txt rules, as Google applies them: public pages and rendering asset
     '/login', '/signup', '/forgot-password', '/reset-password', '/verify-email',
     // What Google needs to render pages.
     '/_next/static/chunks/main-abc.js', '/_next/static/css/app.css', '/_next/image?url=x', '/images/og/forexorbit-academy-og.png',
-    '/images/landing/hero.webp', '/icons/icon-512.png', '/brand/fxorbit-logo.png', '/favicon.svg', '/manifest.json',
+    '/images/landing/hero.webp', '/icons/icon-512.png', '/brand/forexorbit-logo.png', '/favicon.svg', '/manifest.json',
     '/api/course-images/b9b9b30c42c2d8fa3a2a195510c56637.webp', '/sitemap.xml', '/robots.txt',
   ];
   for (const p of allowed) assert.equal(robotsAllows(robots, p), true, `${p} must be crawlable`);
@@ -777,4 +777,161 @@ test('favicon: square PNGs in multiples of 48px, a real ICO, one set of declarat
     assert.ok(fs.existsSync(path.join(ROOT, 'public', href)), `${href} exists`);
     assert.equal(robotsAllows(robots, href), true, `${href} is crawlable`);
   }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Brand visibility (docs/audits/FOREXORBIT_GOOGLE_BRAND_VISIBILITY_AUDIT.md)
+// ---------------------------------------------------------------------------------------------
+
+test('brand: key descriptions name ForexOrbit Academy and never lead with a disclaimer', () => {
+  for (const p of ['/', '/courses', '/about', '/how-it-works', '/pricing', '/help']) {
+    const { description } = seo.PAGE_SEO[p];
+    assert.match(description, /ForexOrbit Academy/, `${p} description names the brand`);
+    assert.doesNotMatch(description, /financial advice|risk of loss|Risk notice|not be suitable/i, `${p}: no disclaimer in the snippet text`);
+  }
+  // The live pricing description (it carries the real price) follows the same rule.
+  const pricing = read('pages/pricing.tsx');
+  assert.match(pricing, /description=\{`ForexOrbit Academy pricing: \$\{COURSE_PRICE_LABEL\} once per course/);
+  // Home: the positioning, in words the page itself uses.
+  assert.match(seo.PAGE_SEO['/'].description, /simulated market with virtual funds/);
+  assert.match(seo.PAGE_SEO['/'].title, /^ForexOrbit Academy: online forex trading education and practice$/);
+});
+
+test('brand: disclaimers stay visible but are excluded from search snippets (data-nosnippet)', () => {
+  assert.match(read('pages/index.tsx'), /data-testid="risk-notice" data-nosnippet>\s*<strong[^>]*>Risk notice\.<\/strong>/);
+  assert.match(read('components/Footer.tsx'), /<p data-nosnippet>Educational content only\. Not financial advice\.<\/p>/);
+  assert.match(read('components/auth/AuthFrame.tsx'), /data-nosnippet>Education only, not financial advice\./);
+  assert.match(read('pages/how-it-works.tsx'), /data-nosnippet>\s*ForexOrbit Academy teaches and lets you practise with virtual money\./);
+  assert.match(read('pages/courses/[id]/preview.tsx'), /<span data-nosnippet>Education only, not financial advice\.<\/span>/);
+  // The homepage shows the brand near the top, not only in the disclaimer.
+  assert.match(read('pages/index.tsx'), /<p className="lx-kicker lx-enter">ForexOrbit Academy · forex education and practice<\/p>/);
+});
+
+test('brand: Organization and WebSite schema are consistent, never name another business, and invent no profiles', () => {
+  const org = seo.organizationLd();
+  const site = seo.websiteLd();
+  for (const node of [org, site]) {
+    assert.equal(node.name, 'ForexOrbit Academy');
+    assert.equal(node.url, `${ORIGIN}/`);
+    assert.equal(node.description, seo.SITE_DESCRIPTION);
+    assert.deepEqual(node.alternateName, ['ForexOrbit']);
+    assert.doesNotMatch(JSON.stringify(node), /Orbit Forex/i, 'no other business named');
+  }
+  assert.deepEqual(org.logo, { '@type': 'ImageObject', url: `${ORIGIN}/icons/icon-512.png`, width: 512, height: 512 });
+  const [w, h] = (() => { const b = fs.readFileSync(path.join(ROOT, 'public/icons/icon-512.png')); return [b.readUInt32BE(16), b.readUInt32BE(20)]; })();
+  assert.deepEqual([w, h], [512, 512], 'logo dimensions are the real ones');
+  assert.deepEqual(seo.OFFICIAL_PROFILES, [], 'no unconfirmed social profiles');
+  assert.equal(org.sameAs, undefined);
+  for (const k of ['aggregateRating', 'review', 'award', 'foundingDate', 'address', 'telephone', 'numberOfEmployees']) assert.equal(org[k], undefined, k);
+  // One Organization and one WebSite node, on the home page only.
+  const home = read('pages/index.tsx');
+  assert.equal((home.match(/organizationLd\(/g) || []).length, 1);
+  assert.equal((home.match(/websiteLd\(/g) || []).length, 1);
+  for (const f of ['pages/courses/index.tsx', 'pages/courses/[id].tsx', 'pages/courses/[id]/preview.tsx', 'pages/about.tsx']) {
+    assert.doesNotMatch(read(f), /organizationLd\(|websiteLd\(/, `${f} adds no second Organization or WebSite`);
+  }
+});
+
+test('brand: public pages make no claims the product does not back (signals service, certificates)', () => {
+  const about = read('pages/about.tsx');
+  for (const claim of ['Market Signals', 'market signals', 'Certificates', 'certificates', 'real-time market insights']) {
+    assert.ok(!about.includes(claim), `about: "${claim}" removed`);
+  }
+  assert.match(about, /An online forex trading education and practice platform/);
+  assert.match(about, /A Practice Desk/);
+  assert.match(about, /Free Lessons to Start/);
+  assert.ok(!read('pages/help.tsx').includes('Earn certificates'), 'certificates are switched off');
+  assert.equal(require('../lib/feature-access').FEATURES.CERTIFICATES, false);
+});
+
+// ---------------------------------------------------------------------------------------------
+// ForexOrbit Academy logo (docs/brand/FOREXORBIT_LOGO.md)
+// ---------------------------------------------------------------------------------------------
+
+function renderBrandLogo(props) {
+  const code = ts.transpileModule(read('components/BrandLogo.tsx'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+  const mod = { exports: {} };
+  new Function('exports', 'require', 'module', code)(mod.exports, require, mod);
+  return renderToStaticMarkup(React.createElement(mod.exports.default, props));
+}
+
+test('logo: one inline SVG lockup, themable, named ForexOrbit Academy, in the brand colours', () => {
+  const auto = renderBrandLogo({ className: 'h-9' });
+  assert.match(auto, /^<svg viewBox="0 0 230 64" class="w-auto shrink-0 select-none h-9" role="img" aria-label="ForexOrbit Academy">/);
+  assert.match(auto, />ForexOrbit<\/text>/);
+  assert.match(auto, />ACADEMY<\/text>/);
+  assert.match(auto, /fill="var\(--fo-text\)"/, 'follows the theme');
+  assert.match(auto, /fill="var\(--fo-brand-strong\)"/);
+  assert.equal((auto.match(/#F18F10/g) || []).length, 3, 'orbit, front arc and satellite in carrot orange');
+  assert.match(renderBrandLogo({ variant: 'light' }), /#F6F1E8/);
+  assert.match(renderBrandLogo({ variant: 'dark' }), /#0F1012/);
+  const mark = renderBrandLogo({ mark: true, className: 'h-8' });
+  assert.match(mark, /viewBox="0 0 64 64"/);
+  assert.doesNotMatch(mark, /<text/);
+  // No raster logo or old name left in the app.
+  const files = [];
+  const walk = (dir) => { for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) { const rel = path.join(dir, e.name); if (e.isDirectory()) walk(rel); else if (/\.(tsx?|js)$/.test(e.name)) files.push(rel); } };
+  ['pages', 'components', 'lib', 'hooks'].forEach(walk);
+  for (const f of files) {
+    const src = read(f);
+    assert.ok(!/FX Orbit Academy(?! wording)/.test(src) || f === path.join('lib', 'seo.js'), `${f} still says FX Orbit Academy`);
+    assert.ok(!src.includes('fxorbit-logo') && !src.includes('fxorbit-mark'), `${f} uses a retired logo file`);
+  }
+  assert.doesNotMatch(read('pages/onboarding.tsx'), /brightness-0 invert/, 'the logo keeps its colours on onboarding');
+});
+
+test('logo assets: every file exists at its size; app icons are full-bleed for maskable use', () => {
+  const png = (rel) => {
+    const b = fs.readFileSync(path.join(ROOT, 'public', rel));
+    assert.equal(b.toString('latin1', 1, 4), 'PNG', rel);
+    return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  };
+  for (const [rel, w, h] of [
+    ['brand/forexorbit-logo.png', 920, 256], ['brand/forexorbit-logo-light.png', 920, 256],
+    ['brand/forexorbit-mark.png', 256, 256], ['brand/forexorbit-mark-light.png', 256, 256],
+    ['icons/icon-192.png', 192, 192], ['icons/icon-512.png', 512, 512], ['apple-touch-icon.png', 180, 180],
+    ['favicon-48.png', 48, 48], ['favicon-96.png', 96, 96], ['favicon-192.png', 192, 192],
+    ['images/og/forexorbit-academy-og.png', 1200, 630],
+  ]) assert.deepEqual(png(rel), { w, h }, rel);
+  for (const rel of ['brand/forexorbit-logo.svg', 'brand/forexorbit-logo-light.svg', 'brand/forexorbit-mark.svg', 'brand/forexorbit-mark-light.svg', 'favicon.svg']) {
+    const svg = read(path.join('public', rel));
+    assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 (64 64|230 64)">/, rel);
+    assert.match(svg, /#F18F10/, `${rel} uses the brand orange`);
+  }
+  for (const old of ['brand/fxorbit-logo.png', 'brand/fxorbit-logo-light.png', 'brand/fxorbit-mark.png', 'brand/favicon-64.png']) {
+    assert.ok(!fs.existsSync(path.join(ROOT, 'public', old)), `${old} retired`);
+  }
+  // The service worker re-caches the new icons.
+  assert.match(read('src/service-worker.js'), /const CACHE_VERSION = '2026-12-14-forexorbit-logo-v9';/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Default theme: light (December 2026)
+// ---------------------------------------------------------------------------------------------
+
+test('theme: light by default; dark only when the visitor saved it; same rule before paint and after', () => {
+  const doc = read('pages/_document.tsx');
+  assert.match(doc, /<Html lang="en">/, 'the server renders light');
+  assert.doesNotMatch(doc, /<Html lang="en" className="dark">/);
+  assert.match(doc, /<meta name="theme-color" content="#F6F1E8" \/>/);
+  // The pre-paint script, run as a browser would.
+  const script = doc.match(/__html: `([^`]+)`/)[1];
+  const run = (saved) => {
+    const classes = new Set();
+    const meta = { value: '#F6F1E8', setAttribute(_, v) { this.value = v; } };
+    const document = { documentElement: { classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } }, querySelector: () => meta };
+    const localStorage = { getItem: () => saved };
+    new Function('document', 'localStorage', script)(document, localStorage);
+    return { dark: classes.has('dark'), color: meta.value };
+  };
+  assert.deepEqual(run(null), { dark: false, color: '#F6F1E8' }, 'first visit: light');
+  assert.deepEqual(run('light'), { dark: false, color: '#F6F1E8' });
+  assert.deepEqual(run('dark'), { dark: true, color: '#141517' }, 'a saved dark choice wins');
+  const hook = read('hooks/useTheme.tsx');
+  assert.match(hook, /isDark: false,/);
+  assert.match(hook, /useState\(false\)/);
+  assert.match(hook, /return localStorage\.getItem\('theme'\) === 'dark';/);
+  const manifest = JSON.parse(read('public/manifest.json'));
+  assert.equal(manifest.theme_color, '#F6F1E8');
+  assert.equal(manifest.background_color, '#F6F1E8');
 });

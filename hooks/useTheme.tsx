@@ -10,9 +10,9 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
-// Black and orange is the default. A saved "light" choice still wins.
+// Light (warm ivory and carrot orange) is the default. A saved "dark" choice still wins.
 const defaultThemeContext: ThemeContextType = {
-  isDark: true,
+  isDark: false,
   toggleTheme: () => {},
 };
 
@@ -26,13 +26,13 @@ function applyTheme(isDark: boolean) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    // Same rule as the _document script that runs before paint: dark unless "light" is saved.
+    // Same rule as the _document script that runs before paint: light unless "dark" is saved.
     const readSaved = () => {
       try {
-        return localStorage.getItem('theme') !== 'light';
+        return localStorage.getItem('theme') === 'dark';
       } catch {
         return document.documentElement.classList.contains('dark');
       }

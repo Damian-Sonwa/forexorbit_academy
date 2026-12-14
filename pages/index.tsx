@@ -228,7 +228,7 @@ const FAQ = [
   },
   {
     q: 'Do you give signals or financial advice?',
-    a: 'No. ForexOrbit is an education platform. We teach how to read the market and manage risk; we do not tell you what to trade or manage money for you.',
+    a: 'No. ForexOrbit Academy is an education platform. We teach how to read the market and manage risk; we do not tell you what to trade or manage money for you.',
   },
 ];
 
@@ -319,7 +319,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
       <PageSeo path="/" jsonLd={[organizationLd({ email: SUPPORT_EMAIL }), websiteLd()]} />
       <header className="glass-bar sticky top-0 z-40">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3.5 sm:px-6">
-          <Link href="/" aria-label="FX Orbit Academy home" className="flex shrink-0 items-center rounded-md transition-opacity hover:opacity-85">
+          <Link href="/" aria-label="ForexOrbit Academy home" className="flex shrink-0 items-center rounded-md transition-opacity hover:opacity-85">
             <BrandLogo priority className="h-8 sm:h-9" />
           </Link>
           <nav aria-label="Main" className="ml-8 hidden items-center gap-1 text-sm lg:flex">
@@ -368,7 +368,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
           <div aria-hidden className="lx-grid lx-grid-quiet pointer-events-none absolute inset-0" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-12 pt-9 sm:gap-12 sm:px-6 sm:pb-16 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20">
             <div>
-              <p className="lx-kicker lx-enter">A forex academy for self-learners</p>
+              <p className="lx-kicker lx-enter">ForexOrbit Academy · forex education and practice</p>
               <h1 className="lx-serif lx-enter mt-4 text-[2.6rem] leading-[1.04] tracking-[-0.02em] sm:mt-6 sm:text-5xl sm:leading-[1.08] xl:text-[3.75rem]" style={{ ['--d' as string]: '0.08s' }}>
                 Learn the market <em className="text-[var(--fo-brand-strong)]">before</em> you trade it.
               </h1>
@@ -715,7 +715,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
       <footer className="border-t border-[var(--fo-line)] bg-[var(--fo-shell)]">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
           <div>
-            <Link href="/" aria-label="FX Orbit Academy home" className="inline-flex transition-opacity hover:opacity-85">
+            <Link href="/" aria-label="ForexOrbit Academy home" className="inline-flex transition-opacity hover:opacity-85">
               <BrandLogo className="h-10" />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--fo-text-muted)]">
@@ -749,7 +749,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
         </div>
         <div className="border-t border-[var(--fo-line)]">
           <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-xs leading-relaxed text-[var(--fo-text-subtle)] sm:px-6 md:flex-row md:items-start md:justify-between md:gap-12">
-            <p className="max-w-3xl" data-testid="risk-notice">
+            <p className="max-w-3xl" data-testid="risk-notice" data-nosnippet>
               <strong className="font-semibold text-[var(--fo-text-muted)]">Risk notice.</strong> Trading foreign exchange on margin carries a high level of risk and may not be suitable for everyone; you can lose more than you expect. ForexOrbit Academy provides education only and nothing on this site is financial advice. The practice desk uses virtual funds on a simulated market.
             </p>
             <p className="shrink-0">© {new Date().getFullYear()} ForexOrbit Academy</p>

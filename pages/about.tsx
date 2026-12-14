@@ -18,7 +18,7 @@ export default function About() {
         <div className="mb-12 text-center">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">About ForexOrbit Academy</h1>
           <p className="text-lg text-gray-600 dark:text-gray-400">
-            Empowering traders through expert education and real-time market insights
+            An online forex trading education and practice platform
           </p>
         </div>
 
@@ -26,9 +26,9 @@ export default function About() {
         <section className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 mb-8">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Our Mission</h2>
           <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-            ForexOrbit Academy is dedicated to providing comprehensive Forex trading education to traders of all levels. 
-            We combine expert instruction, interactive learning, and real-time market signals to create an immersive 
-            educational experience that prepares you for success in the Forex markets.
+            ForexOrbit Academy teaches forex trading to learners at every level. We combine structured courses, a
+            practice desk with virtual funds on a simulated market, and written feedback from instructors, so you can
+            build your skills and your routine before you risk real money.
           </p>
         </section>
 
@@ -68,16 +68,18 @@ export default function About() {
             </div>
 
             <div>
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">Real-Time Market Signals</h3>
+              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">A Practice Desk</h3>
               <p className="text-gray-600 dark:text-gray-400">
-                Stay updated with live market signals and analysis from our expert instructors.
+                Trade a simulated market with virtual funds and keep a journal. Instructors review your practice
+                trades and tasks in writing. The desk never places a real order.
               </p>
             </div>
 
             <div>
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">Certificates</h3>
+              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">Free Lessons to Start</h3>
               <p className="text-gray-600 dark:text-gray-400">
-                Earn digital certificates upon course completion to showcase your achievements.
+                A free course on spotting forex scams, and free lesson previews, let you try the teaching before
+                you pay for anything.
               </p>
             </div>
           </div>

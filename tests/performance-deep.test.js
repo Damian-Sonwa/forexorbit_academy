@@ -242,9 +242,10 @@ test('student dashboard: tasks and reminders start with the dashboard, for the s
 });
 
 test('images: logo requested near its display size; course covers under 80 KB', () => {
+  // The logo is inline SVG (December 2026): no image request at all, sharp at every size.
   const logo = read('components/BrandLogo.tsx');
-  assert.match(logo, /const LOGO_WIDTH = 183;/);
-  assert.match(logo, /const LOGO_HEIGHT = 40;/);
+  assert.doesNotMatch(logo, /next\/image|<Image|\.png/);
+  assert.match(logo, /<svg viewBox="0 0 230 64"/);
   const dir = path.join(ROOT, 'public', 'images', 'catalog');
   for (const f of fs.readdirSync(dir)) assert.ok(fs.statSync(path.join(dir, f)).size < 80_000, `${f} under 80 KB`);
 });

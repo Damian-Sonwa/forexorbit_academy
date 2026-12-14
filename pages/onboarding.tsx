@@ -200,7 +200,7 @@ export default function Onboarding() {
   const head = <Head><title key="title">{editing ? 'Edit your profile | ForexOrbit Academy' : 'Get started | ForexOrbit Academy'}</title></Head>;
   const topBar = (
     <div className="relative z-10 mx-auto flex w-full max-w-[76rem] items-center justify-between gap-3 px-4 py-3 sm:px-8 sm:py-5">
-      <Link href="/" aria-label="FX Orbit Academy home" className="inline-flex shrink-0"><BrandLogo variant="light" priority className="h-7 brightness-0 invert sm:h-9" /></Link>
+      <Link href="/" aria-label="ForexOrbit Academy home" className="inline-flex shrink-0"><BrandLogo variant="light" priority className="h-7 sm:h-9" /></Link>
       <div className="flex items-center text-sm font-medium sm:gap-1">
         {/* Onboarding has no dashboard header: support stays one click away while it is required. */}
         <a href={supportMailto('Help with getting started')} className="inline-flex min-h-[2.75rem] items-center whitespace-nowrap rounded-full px-2.5 hover:bg-white/10">Help</a>

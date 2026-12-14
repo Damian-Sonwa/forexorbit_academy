@@ -52,7 +52,7 @@ export function AuthFrame({
         <HeroContours />
       </div>
       <header className="flex items-center justify-between gap-4 px-5 pt-5 sm:px-10 sm:pt-6 lg:px-12">
-        <Link href="/" aria-label="FX Orbit Academy home" className="inline-flex transition-opacity duration-200 hover:opacity-85">
+        <Link href="/" aria-label="ForexOrbit Academy home" className="inline-flex transition-opacity duration-200 hover:opacity-85">
           <BrandLogo priority className="h-8 sm:h-10" />
         </Link>
         <ThemeToggle className="h-10 w-10 rounded-xl text-ink-muted hover:bg-tint hover:text-ink" />
@@ -78,7 +78,7 @@ export function AuthFrame({
                 </li>
               ))}
             </ul>
-            <p className="mt-10 border-t border-line pt-5 text-xs text-ink-subtle">Education only, not financial advice. The practice desk uses virtual funds.</p>
+            <p className="mt-10 border-t border-line pt-5 text-xs text-ink-subtle" data-nosnippet>Education only, not financial advice. The practice desk uses virtual funds.</p>
           </div>
         </section>
 

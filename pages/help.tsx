@@ -147,7 +147,7 @@ export default function HelpCenter() {
                 <li>Lesson completion status is saved in real-time</li>
                 <li>Quiz scores contribute to your overall progress</li>
                 <li>View detailed progress reports in the "Progress" section</li>
-                <li>Earn certificates upon course completion</li>
+                <li>Course completion is recorded on your account</li>
               </ul>
             </div>
           </div>

@@ -82,7 +82,7 @@ export default function Pricing() {
     <div className="landing-shell min-h-screen text-white">
       <Seo
         title="Pricing | ForexOrbit Academy"
-        description={`${COURSE_PRICE_LABEL} once per course, no subscription, plus the Paystack service fee. Free: sign-up, enrolling, the scam-awareness course, previews, the demo desk and community rooms.`}
+        description={`ForexOrbit Academy pricing: ${COURSE_PRICE_LABEL} once per course, no subscription, plus the Paystack fee. Sign-up, the scam-awareness course and the practice desk are free.`}
         path="/pricing"
       />
 
@@ -90,7 +90,7 @@ export default function Pricing() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
             href="/"
-            aria-label="FX Orbit Academy home"
+            aria-label="ForexOrbit Academy home"
             className="flex shrink-0 items-center rounded-md transition-opacity duration-200 hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
             <BrandLogo priority className="h-8 sm:h-9" />
