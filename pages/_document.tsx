@@ -11,8 +11,16 @@ export default function Document() {
       <Head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="alternate icon" type="image/png" href="/brand/favicon-64.png" />
+        {/*
+          Favicons (docs/audits/FOREXORBIT_GOOGLE_FAVICON_AUDIT.md). Google Search needs a square icon
+          whose size is a multiple of 48px, declared as an icon link. One set only: the brand orbit mark
+          on its dark tile, generated from the existing brand assets. /favicon.ico covers clients that
+          ask for it without reading the page.
+        */}
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+        <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
         <link rel="manifest" href="/manifest.json" />
         {/*
           Fonts load from here. The @import in globals.css came after other rules in the built
@@ -25,7 +33,7 @@ export default function Document() {
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
         />
-        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <meta name="theme-color" content="#141517" />
         <script
           dangerouslySetInnerHTML={{

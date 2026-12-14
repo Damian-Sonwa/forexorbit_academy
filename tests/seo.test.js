@@ -725,3 +725,56 @@ test('robots.txt route: 200 text/plain for GET and HEAD, no noindex header, othe
   assert.ok(!fs.existsSync(path.join(ROOT, 'public', 'robots.txt')), 'no static file shadows the generated one');
   assert.ok(!seo.noindexHeaderRules().some((r) => r.source === '/robots.txt' || r.source === '/sitemap.xml'));
 });
+
+test('about page: no unverified statistics (user counts, course counts, success rates)', () => {
+  const about = read('pages/about.tsx');
+  for (const claim of ['Active Users', 'Expert Courses', 'Success Rate', 'Our Impact', '500+', '50+', '95%']) {
+    assert.ok(!about.includes(claim), `"${claim}" is not on the about page`);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Google Search favicon (docs/audits/FOREXORBIT_GOOGLE_FAVICON_AUDIT.md)
+// ---------------------------------------------------------------------------------------------
+
+test('favicon: square PNGs in multiples of 48px, a real ICO, one set of declarations, crawlable', () => {
+  const pngSize = (file) => {
+    const b = fs.readFileSync(path.join(ROOT, 'public', file));
+    assert.equal(b.toString('latin1', 1, 4), 'PNG', `${file} is a PNG`);
+    return [b.readUInt32BE(16), b.readUInt32BE(20), b[25]];
+  };
+  for (const [file, size] of [['favicon-48.png', 48], ['favicon-96.png', 96], ['favicon-192.png', 192]]) {
+    const [w, h, colorType] = pngSize(file);
+    assert.deepEqual([w, h], [size, size], file);
+    assert.equal(w % 48, 0, `${file}: Google needs a multiple of 48px`);
+    assert.equal(colorType, 6, `${file}: RGBA, transparent corners`);
+  }
+  assert.deepEqual(pngSize('apple-touch-icon.png').slice(0, 2), [180, 180]);
+  // ICO: type 1, three PNG-encoded images 16, 32, 48.
+  const ico = fs.readFileSync(path.join(ROOT, 'public', 'favicon.ico'));
+  assert.equal(ico.readUInt16LE(0), 0);
+  assert.equal(ico.readUInt16LE(2), 1);
+  assert.equal(ico.readUInt16LE(4), 3);
+  const sizes = [0, 1, 2].map((i) => ico[6 + i * 16]);
+  assert.deepEqual(sizes, [16, 32, 48]);
+  for (let i = 0; i < 3; i += 1) {
+    const offset = ico.readUInt32LE(6 + i * 16 + 12);
+    assert.equal(ico.toString('latin1', offset + 1, offset + 4), 'PNG');
+  }
+
+  const doc = read('pages/_document.tsx');
+  assert.match(doc, /<link rel="icon" type="image\/png" sizes="48x48" href="\/favicon-48\.png" \/>/);
+  assert.match(doc, /<link rel="icon" type="image\/png" sizes="96x96" href="\/favicon-96\.png" \/>/);
+  assert.match(doc, /<link rel="icon" type="image\/png" sizes="192x192" href="\/favicon-192\.png" \/>/);
+  assert.match(doc, /<link rel="icon" href="\/favicon\.ico" sizes="16x16 32x32 48x48" \/>/);
+  assert.match(doc, /<link rel="apple-touch-icon" sizes="180x180" href="\/apple-touch-icon\.png" \/>/);
+  // No second, older set competing with it.
+  assert.doesNotMatch(doc, /alternate icon|favicon\.svg|favicon-64/);
+  assert.equal((doc.match(/rel="icon"/g) || []).length, 4);
+  // Every declared icon exists and robots.txt lets Google fetch it.
+  const robots = seo.robotsTxt(ORIGIN);
+  for (const href of [...doc.matchAll(/rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)].map((m) => m[1])) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', href)), `${href} exists`);
+    assert.equal(robotsAllows(robots, href), true, `${href} is crawlable`);
+  }
+});

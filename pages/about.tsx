@@ -83,29 +83,6 @@ export default function About() {
           </div>
         </section>
 
-        {/* Stats */}
-        <section className="bg-brand-charcoal rounded-xl shadow-md p-8 mb-8 text-white">
-          <h2 className="text-2xl font-bold mb-6 text-center">Our Impact</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div>
-              <div className="text-3xl font-bold mb-2">500+</div>
-              <div className="text-neutral-400">Active Users</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold mb-2">50+</div>
-              <div className="text-neutral-400">Expert Courses</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold mb-2">95%</div>
-              <div className="text-neutral-400">Success Rate</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold mb-2">24/7</div>
-              <div className="text-neutral-400">Support Available</div>
-            </div>
-          </div>
-        </section>
-
         {/* CTA */}
         <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-8 text-center">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Ready to Start Learning?</h2>
