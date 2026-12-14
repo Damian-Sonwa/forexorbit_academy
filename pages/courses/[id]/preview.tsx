@@ -2,8 +2,8 @@
  * Free text lesson preview (public): /courses/[id]/preview
  *
  * The opening of one real lesson from a published course, cut on the server (lib/lesson-preview.js)
- * and rendered with the same lesson renderer students use. Server-rendered, so visitors and search
- * engines get the preview without signing in; the props hold only the preview, never the rest of
+ * and rendered with the same lesson renderer students use. Pre-rendered on the server and cached
+ * (see getStaticProps), so visitors and search engines get the preview without signing in; the props hold only the preview, never the rest of
  * the lesson.
  *
  * Layout (one reading column, one decision):
@@ -15,7 +15,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import type { GetServerSideProps } from 'next';
+import type { GetStaticPaths, GetStaticProps } from 'next';
 import Seo from '@/components/Seo';
 import { breadcrumbLd, canonicalUrl, levelLabel } from '@/lib/seo';
 import Link from 'next/link';
@@ -35,23 +35,37 @@ const titleCase = (s: string) => s.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) =
 /** Tags for the closing sections of a lesson, so the reader sees what kind of material follows. */
 const tagFor = (heading: string) => (/^summary|^recap|takeaways/i.test(heading) ? 'Recap' : /^practi[cs]e|^exercise/i.test(heading) ? 'Exercises' : /quiz/i.test(heading) ? 'Quiz' : null);
 
-export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) => {
+/**
+ * Performance (December 2026): this page used to be rendered from the database on every request,
+ * which took up to 85 s in production. It is now pre-rendered on its first request and served from
+ * the cache, refreshed in the background at most every PREVIEW_REVALIDATE_SECONDS (an instructor's
+ * edit shows within that time). If a refresh fails, the last good page keeps being served.
+ * lib/page-warmup.js builds these pages after a server restart, so visitors rarely meet a cold one.
+ */
+const PREVIEW_REVALIDATE_SECONDS = 600;
+
+export const getStaticPaths: GetStaticPaths = async () => ({ paths: [], fallback: 'blocking' });
+
+export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const ref = typeof params?.id === 'string' ? params.id : '';
-  const [{ getDb }, { loadCoursePreview, previewDescription }, { publicCourseFilter }, { resolveCourseRef }] = await Promise.all([
-    import('@/lib/mongodb'),
-    import('@/lib/lesson-preview'),
-    import('@/lib/course-lifecycle'),
-    import('@/lib/course-slug'),
-  ]);
+  // require(): CommonJS modules, as in pages/index.tsx getStaticProps (see the note there).
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { getDb } = require('@/lib/mongodb') as typeof import('@/lib/mongodb');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { loadCoursePreview, previewDescription } = require('@/lib/lesson-preview') as typeof import('@/lib/lesson-preview');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { publicCourseFilter } = require('@/lib/course-lifecycle') as typeof import('@/lib/course-lifecycle');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { resolveCourseRef } = require('@/lib/course-slug') as typeof import('@/lib/course-slug');
   const db = await getDb();
   const publicFilter = publicCourseFilter();
   // Readable URL (lib/course-slug.js): /courses/<slug>/preview; the id URL moved there permanently.
   const found = await resolveCourseRef(db, ref, { publicFilter });
-  if (!found || found.kind !== 'public') return { notFound: true };
-  if (!found.canonical) return { redirect: { destination: `/courses/${found.slug}/preview`, permanent: true } };
+  if (!found || found.kind !== 'public') return { notFound: true, revalidate: PREVIEW_REVALIDATE_SECONDS };
+  if (!found.canonical) return { redirect: { destination: `/courses/${found.slug}/preview`, permanent: true }, revalidate: PREVIEW_REVALIDATE_SECONDS };
   const result = await loadCoursePreview(db, found.id, { publicFilter });
-  if (result.status !== 200) return { notFound: true };
-  return { props: { data: result.body, description: previewDescription(result.body), slug: found.slug } };
+  if (result.status !== 200) return { notFound: true, revalidate: PREVIEW_REVALIDATE_SECONDS };
+  return { props: { data: result.body, description: previewDescription(result.body), slug: found.slug }, revalidate: PREVIEW_REVALIDATE_SECONDS };
 };
 
 export default function CoursePreviewPage({ data, description, slug }: Props) {

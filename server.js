@@ -995,6 +995,17 @@ app.prepare().then(async () => {
 
   server.listen(port, hostname, (err) => {
     if (err) throw err;
+    // Public course and preview pages are built in the background after start, so the first
+    // visitor or crawler after a restart is not kept waiting (lib/page-warmup.js).
+    if (process.env.NODE_ENV === 'production') {
+      try {
+        const { schedulePageWarmup } = require('./lib/page-warmup');
+        const { SITE_ORIGIN } = require('./lib/seo');
+        schedulePageWarmup({ base: `http://127.0.0.1:${port}`, origin: SITE_ORIGIN });
+      } catch {
+        console.warn('Page warm-up not scheduled');
+      }
+    }
     const serverUrl = process.env.NODE_ENV === 'production' 
       ? (process.env.RENDER_EXTERNAL_URL || `http://${hostname}:${port}`)
       : `http://${hostname}:${port}`;

@@ -554,3 +554,85 @@ deploy.
 
 Updated screenshots: `after-course-page-desktop.png`, `after-course-page-phone.png` (price panel),
 `after-free-course-page-phone.png` (Free, no locks), `after-catalogue-phone.png`, `after-preview-phone.png`.
+
+---
+
+## 18. Preview page performance (14 December 2026)
+
+### What was measured in production (after deploy of 7aaf58e)
+
+| URL | Time |
+|---|---|
+| `/courses/technical-basics/preview` | 2.3 s |
+| `/courses/forex-trading-fundamentals/preview` | 12.5 s |
+| `/courses/algorithmic-trading-and-automation/preview` | 37.6 s |
+| `/courses/technical-analysis/preview` | 64.5 s |
+| `/courses/professional-forex-trading/preview` | 78.1 s |
+| `/courses/trading-strategies/preview` | 85.2 s |
+| `/api/courses/previews` (all courses) | > 90 s (timed out) |
+
+The same slowness hit two course pages on their first render (48 s and 78 s), and kept the preview pages out of the
+sitemap (the lookup ran past its 8 s limit).
+
+### Why
+
+1. **Rendered from the database on every request.** The preview page used per-request server rendering, with no
+   cache, unlike the course pages.
+2. **Every request read every lesson of the course in full**, including fields a block lesson never uses:
+   `content`, `description` and `resources` from the pre-builder era. All seven courses are block lessons. Their
+   visible content is small (about 20 KB per lesson, measured on `course-lessons/*/lesson.json`, and preview
+   building takes about 1 ms per lesson), so neither the text nor the CPU explains 2 to 85 s.
+3. The database is in another region (Atlas Paris, Render Oregon). Atlas served a 178 KB course image to the site in
+   about 2.5 s, so the link itself works. What makes a course slow is the **amount of hidden data in its lesson
+   documents**, which differs per course. That is consistent with old inline images (base64) left in the
+   pre-builder fields.
+
+The exact stored sizes need a read on production, which I don't have. `scripts/lesson-size-report.js`
+(read-only, new) prints, per course, the total lesson size and the size of `blocks`, `content`, `description` and
+`resources`:
+
+```
+SIZE_REPORT_MONGO_URI="<read-only prod URI>" SIZE_REPORT_DB=Forex_elearning node scripts/lesson-size-report.js
+```
+
+If `contentKB` is large for the slow courses, those old fields can be cleaned up later. That would be a data change
+and needs your approval. The fix below makes the pages fast whether or not you clean them up.
+
+### What changed
+
+| Layer | Change |
+|---|---|
+| Data read (`lib/lesson-preview.js`) | Three targeted reads instead of one full read. (1) For every lesson: title, order, module and only the type, url and asset id of each block, enough to count videos. (2) The block body of the preview's candidate lessons only (the first three, or the one the instructor pinned). (3) The pre-builder fields only for a candidate that has no blocks. The catalogue, sitemap and course-page lookup (`findPreviewSources`) use the same reads. The preview produced is **identical**; tests compare it with the old read-everything result. |
+| Preview page | Server-rendered on every request → **pre-rendered and cached** (`getStaticProps`, `fallback: 'blocking'`), refreshed in the background at most every 10 minutes. An instructor's edit shows within that time. A failed refresh keeps serving the last good page. |
+| Preview API `/api/courses/<id>/preview` | Five-minute in-process cache; concurrent requests share one read. |
+| Preview list `/api/courses/previews` | Cache 1 → 5 minutes; concurrent requests share one read. |
+| Restart warm-up (`lib/page-warmup.js`, `server.js`) | In production, 15 s after start, the server reads its own sitemap and requests each public course and preview page once, one at a time. The Render free instance sleeps and loses its page cache, so this means visitors and Googlebot usually find the pages ready. Read-only; it logs one line: `{"event":"pageWarmup","pages":N,"failed":N,"ms":N}`. |
+
+### Results (local production build, throwaway DB, lessons given 1.5 MB of old inline-image HTML each)
+
+| Measure | Before | After |
+|---|---|---|
+| Data read for one course's preview | 7,345 KB | **14 KB** |
+| Data read for the preview list (all 7 courses) | about 51 MB (7 × 7.3 MB) | **88 KB** |
+| Preview page response | rendered per request | **5 to 10 ms** (`x-nextjs-cache: HIT`) |
+| Preview API, repeat request | full read each time | **10 ms** |
+| Warm-up after start | none | 14 pages built in 1.5 s |
+
+In production, the remaining cost falls on the first build of each page after a restart, and the warm-up absorbs
+it. After deploy, check that the Render log shows the `pageWarmup` line and that the preview URLs answer in about
+a second.
+
+### Validation
+
+- `npm test`: **1539 / 1540** (the one failure is the known date-dependent test, which also fails on `origin/master`).
+- New tests (`tests/seo.test.js`), using a projection-aware test database. The preview is byte-for-byte the same as
+  the old full read. No pre-builder HTML is transferred for block lessons (under 60 KB read where it used to be
+  over 4 MB). Only candidate lessons' text is read. An old-format lesson still previews correctly, with its HTML
+  read for that lesson only. The page is cached; the API caches; the warm-up only follows this site's own course
+  and preview URLs.
+- TypeScript and production build pass. The preview route is now listed as pre-rendered on demand.
+- Browser: no console errors on preview pages; no horizontal overflow at 390 px.
+
+New files: `lib/page-warmup.js`, `scripts/lesson-size-report.js`. Changed: `lib/lesson-preview.js` (+ `.d.ts`),
+`pages/courses/[id]/preview.tsx`, `pages/api/courses/[id]/preview.ts`, `pages/api/courses/previews.ts`,
+`server.js`, `tests/seo.test.js`.

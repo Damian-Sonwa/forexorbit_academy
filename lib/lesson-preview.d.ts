@@ -1,6 +1,10 @@
 import type { Block } from './course-content';
 
 export const LESSON_OUTLINE_PROJECTION: Readonly<Record<string, 1>>;
+export const LESSON_SUPPORT_PROJECTION: Readonly<Record<string, 1>>;
+export const LESSON_BLOCK_PROJECTION: Readonly<Record<string, 1>>;
+export const LESSON_LEGACY_PROJECTION: Readonly<Record<string, 1>>;
+export function readLessonBodies(db: unknown, ids: unknown[]): Promise<Array<Record<string, any>>>;
 export const LESSON_PREVIEW_PROJECTION: Readonly<Record<string, 1>>;
 export const MAX_SHARE: number;
 export const MIN_LESSON_WORDS: number;

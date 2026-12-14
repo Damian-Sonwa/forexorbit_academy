@@ -32,8 +32,7 @@ const ORIGIN = 'https://forexorbit-academy.top';
 
 test('robots.txt: public pages and course images allowed; private areas disallowed; account pages crawlable', () => {
   const robots = seo.robotsTxt(ORIGIN);
-  assert.match(robots, /^User-agent: \*\n/);
-  for (const p of ['/', '/courses', '/about', '/pricing', '/how-it-works']) assert.match(robots, new RegExp(`\\nAllow: ${p.replace(/\//g, '\\/')}\\n`));
+  assert.match(robots, /^User-agent: \*\nAllow: \/\n/, 'everything allowed unless disallowed below');
   assert.match(robots, /\nAllow: \/api\/course-images\/\n/, 'covers and lesson illustrations on public pages can be fetched');
   for (const p of ['/api', '/admin', '/instructor', '/dashboard', '/settings', '/builder', '/saved', '/community', '/demo-trading']) assert.match(robots, new RegExp(`\\nDisallow: ${p}\\n`), p);
   assert.match(robots, /\nDisallow: \/courses\/\*\/lessons\/\n/);
@@ -399,7 +398,7 @@ test('course page: public view for visitors, member view after sign-in, noindex 
   assert.match(page, /const id = publicCourse\?\.id \?\? router\.query\.id;/, 'the member view works on a readable URL');
   assert.match(page, /\{ price: \{ amount: COURSE_PRICE_KOBO \/ 100, currency: COURSE_CURRENCY \} \}/);
   const preview = read('pages/courses/[id]/preview.tsx');
-  assert.match(preview, /if \(!found\.canonical\) return \{ redirect: \{ destination: `\/courses\/\$\{found\.slug\}\/preview`, permanent: true \} \};/);
+  assert.match(preview, /if \(!found\.canonical\) return \{ redirect: \{ destination: `\/courses\/\$\{found\.slug\}\/preview`, permanent: true \}, revalidate: PREVIEW_REVALIDATE_SECONDS \};/);
   assert.match(page, /revalidate: PUBLIC_COURSE_REVALIDATE_SECONDS/);
   assert.match(page, /if \(publicCourse\) return <PublicCourseView course=\{publicCourse\} \/>;/);
   assert.match(page, /!isAuthenticated && !publicCourse\) goToLogin\(\)/, 'only a non-public course sends visitors to sign in');
@@ -524,4 +523,205 @@ test('sitemap, catalogue links and structured data use readable URLs; prices onl
   assert.match(landing, /const coursePath = `\/courses\/\$\{course\.slug \|\| courseId\}`;/);
   assert.match(landing, /const courseHref = !isAuthenticated && free \? `\$\{signupHref\(coursePath\)\}&role=student` : coursePath;/);
   assert.match(read('components/CourseCard.tsx'), /const coursePath = `\/courses\/\$\{course\.slug \|\| courseId\}`;/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Preview performance: what is read from the database (December 2026)
+// ---------------------------------------------------------------------------------------------
+
+/** MongoDB-style projection, including dotted paths into arrays ("blocks.type"). */
+function project(doc, projection) {
+  if (!projection) return doc;
+  const out = { _id: doc._id };
+  for (const key of Object.keys(projection)) {
+    const [head, sub] = key.split('.');
+    if (!(head in doc)) continue;
+    if (!sub) { out[head] = doc[head]; continue; }
+    const value = doc[head];
+    if (Array.isArray(value)) {
+      out[head] = out[head] || value.map(() => ({}));
+      value.forEach((el, i) => { if (el && typeof el === 'object' && sub in el) out[head][i][sub] = el[sub]; });
+    }
+  }
+  return out;
+}
+
+/** Wraps a memory db so lesson reads honour projections and the bytes returned are counted. */
+function projectingDb(db) {
+  const lessons = db.collection('lessons');
+  const find = lessons.find.bind(lessons);
+  const stats = { bytes: 0, reads: [] };
+  lessons.find = (query, options) => {
+    const cursor = find(query, options);
+    return {
+      toArray: async () => {
+        const rows = (await cursor.toArray()).map((d) => project(d, options && options.projection));
+        stats.bytes += Buffer.byteLength(JSON.stringify(rows));
+        stats.reads.push({ projection: options && options.projection, rows });
+        return rows;
+      },
+    };
+  };
+  return { db, stats, rawFind: find };
+}
+
+test('preview performance: heavy pre-builder fields are never read for block lessons; the preview is unchanged', async () => {
+  const { db, id } = await seededCatalog();
+  // Old lessons still carry large pre-builder HTML (inline images) next to their blocks.
+  const heavy = `<p><img src="data:image/png;base64,${'A'.repeat(400000)}"></p>`;
+  await db.collection('lessons').updateMany({ courseId: id }, { $set: { content: heavy, description: heavy, resources: [{ url: heavy }] } });
+  // A video block in a later lesson, counted from its type and url alone.
+  const later = (await db.collection('lessons').find({ courseId: id }).toArray()).find((l) => l.title === 'Lesson 5');
+  await db.collection('lessons').updateOne({ _id: later._id }, { $set: { blocks: [...later.blocks, { id: 'v1', type: 'video', url: 'https://www.youtube.com/watch?v=x', caption: '' }, { id: 't1', type: 'table', rows: [['a', 'b']], header: true, caption: '' }] } });
+  const pf = publicCourseFilter();
+  // The answer from the old way: every lesson read in full.
+  const course = await db.collection('courses').findOne({ _id: new ObjectId(id) });
+  const everything = await db.collection('lessons').find({ courseId: id }).toArray();
+  const expected = P.presentCoursePreview(course, P.choosePreview(course, everything));
+
+  const { stats } = projectingDb(db);
+  const result = await P.loadCoursePreview(db, id, { publicFilter: pf });
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body, expected, 'identical preview, outline and support counts');
+  assert.equal(result.body.support.videos, 1);
+  const read = JSON.stringify(stats.reads.map((r) => r.rows));
+  assert.ok(!read.includes('AAAAAAAAAA'), 'no pre-builder HTML was transferred');
+  assert.ok(stats.bytes < 60000, `read ${stats.bytes} bytes (was > 4 MB)`);
+  assert.ok(stats.reads.length <= 3, 'outline, candidate bodies, (old-format fields only if needed)');
+  // Only the preview's candidates (the first three lessons) have their text read.
+  const bodyRead = stats.reads.find((r) => r.projection && r.projection.blocks === 1);
+  assert.ok(bodyRead.rows.length <= 3);
+
+  // The catalogue / sitemap lookup reads no pre-builder HTML either.
+  stats.reads.length = 0;
+  assert.deepEqual(await P.listPublicPreviews(db, { publicFilter: pf }), [{ courseId: id, lessonTitle: 'Lesson 2' }]);
+  assert.ok(!JSON.stringify(stats.reads.map((r) => r.rows)).includes('AAAAAAAAAA'));
+});
+
+test('preview performance: an old-format lesson (no blocks) still previews, its HTML read for that lesson only', async () => {
+  const { db, id } = await seededCatalog();
+  const html = `<p>${'Opening paragraph words here. '.repeat(20)}</p><h2>Part one</h2><p>${'More text follows here now. '.repeat(120)}</p>`;
+  const lessons = await db.collection('lessons').find({ courseId: id }).toArray();
+  const first = lessons.find((l) => l.order === 1);
+  await db.collection('lessons').updateOne({ _id: first._id }, { $set: { content: html, contentFormat: 'html' }, $unset: { blocks: '' } });
+  const pf = publicCourseFilter();
+  const course = await db.collection('courses').findOne({ _id: new ObjectId(id) });
+  const expected = P.presentCoursePreview(course, P.choosePreview(course, await db.collection('lessons').find({ courseId: id }).toArray()));
+  const { stats } = projectingDb(db);
+  const result = await P.loadCoursePreview(db, id, { publicFilter: pf });
+  assert.deepEqual(result.body, expected);
+  assert.ok(result.body.preview.legacyHtml.includes('Opening paragraph'));
+  const legacyRead = stats.reads.find((r) => r.projection && r.projection.content === 1);
+  assert.ok(legacyRead, 'the old-format fields were read');
+  assert.equal(legacyRead.rows.length, 1, 'for that one lesson only');
+});
+
+test('preview pages: pre-rendered and cached; the API caches; the server warms public pages after a restart', () => {
+  const page = read('pages/courses/[id]/preview.tsx');
+  assert.match(page, /export const getStaticPaths: GetStaticPaths = async \(\) => \(\{ paths: \[\], fallback: 'blocking' \}\)/);
+  assert.match(page, /export const getStaticProps: GetStaticProps<Props>/);
+  assert.doesNotMatch(page, /getServerSideProps/);
+  assert.match(page, /revalidate: PREVIEW_REVALIDATE_SECONDS/);
+  const api = read('pages/api/courses/[id]/preview.ts');
+  assert.match(api, /PREVIEW_CACHE_MS/);
+  const warm = require('../lib/page-warmup');
+  assert.deepEqual(warm.warmupPaths('<urlset><url><loc>https://forexorbit-academy.top/courses/a-b</loc></url><url><loc>https://forexorbit-academy.top/courses/a-b/preview</loc></url><url><loc>https://forexorbit-academy.top/about</loc></url><url><loc>https://evil.example/courses/x</loc></url></urlset>', 'https://forexorbit-academy.top'), ['/courses/a-b', '/courses/a-b/preview']);
+  assert.match(read('server.js'), /schedulePageWarmup\(/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// robots.txt audit (docs/audits/FOREXORBIT_ROBOTS_TXT_AUDIT.md)
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Google's robots.txt rule matching (RFC 9309): the longest matching rule wins; on a tie, Allow
+ * wins; "*" matches any run of characters and "$" anchors the end.
+ */
+function robotsAllows(robots, path) {
+  const rules = robots.split('\n')
+    .map((l) => /^(Allow|Disallow):\s*(\S*)$/.exec(l))
+    .filter(Boolean)
+    .map(([, kind, pattern]) => ({ allow: kind === 'Allow', pattern, re: new RegExp(`^${pattern.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\\\$$|\$$/, '$')}`) }));
+  let best = null;
+  for (const r of rules) {
+    if (!r.pattern || !r.re.test(path)) continue;
+    if (!best || r.pattern.length > best.pattern.length || (r.pattern.length === best.pattern.length && r.allow)) best = r;
+  }
+  return best ? best.allow : true;
+}
+
+test('robots.txt rules, as Google applies them: public pages and rendering assets allowed, private areas blocked', () => {
+  const robots = seo.robotsTxt(ORIGIN);
+  const allowed = [
+    '/', '/courses', '/about', '/how-it-works', '/pricing', '/help', '/support', '/legal', '/privacy', '/terms',
+    '/courses/forex-trading-fundamentals', '/courses/forex-trading-fundamentals/preview', '/courses/how-to-spot-forex-scams',
+    // Account pages: crawlable so their noindex is seen.
+    '/login', '/signup', '/forgot-password', '/reset-password', '/verify-email',
+    // What Google needs to render pages.
+    '/_next/static/chunks/main-abc.js', '/_next/static/css/app.css', '/_next/image?url=x', '/images/og/forexorbit-academy-og.png',
+    '/images/landing/hero.webp', '/icons/icon-512.png', '/brand/fxorbit-logo.png', '/favicon.svg', '/manifest.json',
+    '/api/course-images/b9b9b30c42c2d8fa3a2a195510c56637.webp', '/sitemap.xml', '/robots.txt',
+  ];
+  for (const p of allowed) assert.equal(robotsAllows(robots, p), true, `${p} must be crawlable`);
+  const blocked = [
+    '/dashboard', '/student-dashboard', '/student-dashboard/tasks/x', '/admin', '/admin/users/1', '/instructor/dashboard',
+    '/builder/abc', '/settings/communication', '/profile', '/progress', '/payments', '/certificates', '/notifications',
+    '/community/ask', '/consultations/chat/1', '/ai-assistant', '/onboarding', '/demo-trading', '/saved', '/badges', '/leaderboard', '/announcements',
+    '/courses/forex-trading-fundamentals/lessons/6936abea7f0e52d6109ce076',
+    '/api/courses', '/api/auth/me', '/api/student/dashboard', '/api/admin/users',
+  ];
+  for (const p of blocked) assert.equal(robotsAllows(robots, p), false, `${p} must be blocked`);
+  // Exactly one group, one sitemap, on the production origin.
+  assert.equal((robots.match(/^User-agent:/gm) || []).length, 1);
+  assert.deepEqual(robots.match(/^Sitemap: .*$/gm), ['Sitemap: https://forexorbit-academy.top/sitemap.xml']);
+  assert.ok(Buffer.byteLength(robots) < 500 * 1024, 'well under Google\'s 500 KiB limit');
+});
+
+test('every page route is classified: public, noindex account page, public course route, or private', () => {
+  const routes = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+      const rel = path.posix.join(dir, e.name);
+      if (e.isDirectory()) { if (rel !== 'pages/api') walk(rel); continue; }
+      if (!/\.tsx$/.test(e.name) || /^_/.test(e.name)) continue;
+      routes.push(rel.replace(/^pages/, '').replace(/\.tsx$/, '').replace(/\/index$/, '') || '/');
+    }
+  };
+  walk('pages');
+  const publicCourse = new Set(['/courses/[id]', '/courses/[id]/preview']);
+  for (const r of routes) {
+    const isPublic = seo.PUBLIC_PAGES.includes(r) || publicCourse.has(r);
+    const isNoindex = seo.NOINDEX_PAGES.includes(r);
+    const isPrivate = seo.PRIVATE_PREFIXES.some((p) => r === p || r.startsWith(`${p}/`)) || r.startsWith('/courses/[id]/lessons');
+    assert.ok(isPublic || isNoindex || isPrivate, `${r} is not classified in lib/seo.js`);
+  }
+  assert.ok(routes.length > 60, 'the scan found the pages');
+});
+
+test('robots.txt route: 200 text/plain for GET and HEAD, no noindex header, other methods refused', async () => {
+  const handler = loadModule('pages/api/seo/[file].ts', {
+    'lib/mongodb': { getDb: async () => { throw new Error('robots.txt must not need the database'); } },
+  }).default;
+  const call = async (method, file) => {
+    const res = { statusCode: 0, headers: {}, body: undefined, setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, status(c) { this.statusCode = c; return this; }, send(b) { this.body = b; return this; }, end() { return this; } };
+    await handler({ method, query: { file } }, res);
+    return res;
+  };
+  const get = await call('GET', 'robots');
+  assert.equal(get.statusCode, 200);
+  assert.equal(get.headers['content-type'], 'text/plain; charset=utf-8');
+  assert.equal(get.body, seo.robotsTxt(ORIGIN));
+  assert.equal(get.headers['x-robots-tag'], undefined);
+  assert.equal((await call('HEAD', 'robots')).statusCode, 200);
+  assert.equal((await call('POST', 'robots')).statusCode, 405);
+  // The sitemap still works when the database is unavailable (static pages listed, not cached).
+  const sitemap = await call('GET', 'sitemap');
+  assert.equal(sitemap.statusCode, 200);
+  assert.equal(sitemap.headers['content-type'], 'application/xml; charset=utf-8');
+  assert.match(sitemap.body, /<loc>https:\/\/forexorbit-academy\.top\/courses<\/loc>/);
+  // /robots.txt reaches this route, and no header rule marks it noindex.
+  const config = require('../next.config.js');
+  assert.ok((await config.rewrites()).some((r) => r.source === '/robots.txt' && r.destination === '/api/seo/robots'));
+  assert.ok(!fs.existsSync(path.join(ROOT, 'public', 'robots.txt')), 'no static file shadows the generated one');
+  assert.ok(!seo.noindexHeaderRules().some((r) => r.source === '/robots.txt' || r.source === '/sitemap.xml'));
 });

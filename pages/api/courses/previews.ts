@@ -3,7 +3,7 @@
  *
  * Which published, public courses have a free text preview, and the title of the lesson it comes
  * from, so the catalogue can link to it. Titles only: no lesson content. Computed from the stored
- * lessons (lib/lesson-preview.js listPublicPreviews) and kept for one minute in this process, since
+ * lessons (lib/lesson-preview.js listPublicPreviews) and kept for five minutes in this process, since
  * it reads every public course's lessons and the answer is the same for every visitor.
  */
 import type { NextApiRequest, NextApiResponse } from 'next';
@@ -13,7 +13,8 @@ import { listPublicPreviews } from '@/lib/lesson-preview';
 import { unexpectedBody } from '@/lib/public-error';
 
 type Row = { courseId: string; lessonTitle: string };
-const TTL_MS = 60_000;
+const TTL_MS = 5 * 60_000;
+let pending: Promise<Row[]> | null = null;
 let cached: { at: number; rows: Row[] } | null = null;
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -23,7 +24,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
   try {
     if (!cached || Date.now() - cached.at > TTL_MS) {
-      cached = { at: Date.now(), rows: await listPublicPreviews(await getDb(), { publicFilter: publicCourseFilter() }) };
+      pending = pending || (async () => listPublicPreviews(await getDb(), { publicFilter: publicCourseFilter() }))().finally(() => { pending = null; });
+      cached = { at: Date.now(), rows: await pending };
     }
     return res.status(200).json({ previews: cached.rows });
   } catch {
