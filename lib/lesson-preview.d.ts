@@ -1,5 +1,6 @@
 import type { Block } from './course-content';
 
+export const LESSON_OUTLINE_PROJECTION: Readonly<Record<string, 1>>;
 export const LESSON_PREVIEW_PROJECTION: Readonly<Record<string, 1>>;
 export const MAX_SHARE: number;
 export const MIN_LESSON_WORDS: number;
@@ -13,7 +14,7 @@ export type LessonPreviewResult =
 export type PreviewCheck = { lessonId: string; title: string; ok: boolean; code: string | null; reason: string | null; totalWords: number };
 
 export type CoursePreviewBody = {
-  course: { id: string; title: string; category: string; difficulty: string };
+  course: { id: string; title: string; category: string; difficulty: string; thumbnail: string };
   outline: Array<{ title: string; lessons: Array<{ title: string; preview: boolean }> }>;
   lesson: { id: string; title: string; tagline: string; titleSize: 'standard' | 'large' | 'display'; moduleTitle: string; position: number; total: number };
   preview: { blocks: Block[]; legacyHtml: string; previewWords: number; totalWords: number; upcoming: string[] };
@@ -25,6 +26,8 @@ export function buildLessonPreview(lesson: Record<string, unknown>): LessonPrevi
 export function choosePreview(course: Record<string, any>, lessons: Array<Record<string, any>>):
   | { ok: true; lesson: Record<string, any>; preview: Extract<LessonPreviewResult, { ok: true }>; position: number; total: number; moduleTitle: string; modules: unknown[] }
   | { ok: false; code: string; reason: string; checked: PreviewCheck[] };
+export function findPreviewSources(db: unknown, courses: Array<Record<string, any>>): Promise<Map<string, { lessonId: string; lessonTitle: string }>>;
+export function previewCandidateIds(course: Record<string, any>, outlineLessons: Array<Record<string, any>>): unknown[];
 export function listPublicPreviews(db: unknown, options: { publicFilter: Record<string, unknown>; limit?: number }): Promise<Array<{ courseId: string; lessonTitle: string }>>;
 export function loadCoursePreview(db: unknown, courseId: string, options: { publicFilter: Record<string, unknown> }): Promise<{ status: 200; body: CoursePreviewBody } | { status: 404; code?: string }>;
 export function presentCoursePreview(course: Record<string, any>, chosen: unknown): CoursePreviewBody;

@@ -227,8 +227,9 @@ test('SEO: previews are listed and indexable; student lesson pages are not', () 
   assert.ok(map.includes(`https://x.test/courses/${'a'.repeat(24)}/preview`));
   assert.ok(!map.includes(`${'b'.repeat(24)}/preview`));
   const page = read('pages/courses/[id]/preview.tsx');
-  assert.match(page, /<link rel="canonical" href=\{canonical\} \/>/);
-  assert.match(page, /<meta name="description" content=\{description\} \/>/);
+  // Keyed tags from components/Seo.tsx: canonical on the production origin, one description.
+  assert.match(page, /<Seo\s+title=\{pageTitle\}\s+description=\{description \|\|/);
+  assert.match(page, /path=\{previewPath\}/);
 });
 
 test('rendering: label, lesson, the opening, what follows and the sign-up, at desktop and phone widths', async () => {
@@ -241,6 +242,8 @@ test('rendering: label, lesson, the opening, what follows and the sign-up, at de
     if (id === '@/components/Header') return { __esModule: true, default: stub('header') };
     if (id === '@/components/Footer') return { __esModule: true, default: stub('footer') };
     if (id === '@/hooks/useAuth') return { useAuth: () => ({ isAuthenticated: false }) };
+    if (id === '@/components/Seo') return { __esModule: true, default: stub('seo') };
+    if (id === '@/lib/seo') return require('../lib/seo');
     if (id === 'next/head') return { __esModule: true, default: ({ children }) => React.createElement(React.Fragment, null, children) };
     if (id === 'next/link') return { __esModule: true, default: ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children) };
     if (id === '@/components/course/LessonBlocks') return { __esModule: true, default: ({ blocks }) => React.createElement('div', { 'data-blocks': blocks.map((b) => b.id).join(',') }, blocks.map((b) => (b.type === 'text' ? C.deltaText(b.ops) : b.text || '')).join(' ')) };
@@ -288,10 +291,10 @@ test('landing page: course cards lead visitors to the free lesson when the cours
   assert.match(page, /\) : !isAuthenticated && previewLesson && !course\.enrolled \? \(/);
   // A free course skips the preview: one "Open course" straight to sign-up, listed first.
   assert.match(page, /\{free && !course\.enrolled \? \(\s*<Link href=\{courseHref\}[^>]*data-testid="landing-free-open"/);
-  assert.match(page, /free \? `\$\{signupHref\(`\/courses\/\$\{courseId\}`\)\}&role=student`/);
+  assert.match(page, /!isAuthenticated && free \? `\$\{signupHref\(coursePath\)\}&role=student` : coursePath/);
   assert.match(page, /const gallery = freeFirst\(courses\);/);
   assert.match(page, /\{gallery\.map\(\(course, i\) => \{/);
-  assert.match(page, /const previewHref = `\/courses\/\$\{courseId\}\/preview`;/);
+  assert.match(page, /const previewHref = `\$\{coursePath\}\/preview`;/);
   assert.match(page, /data-testid="landing-preview-link"[^>]*>\s*Read a free lesson/);
   assert.match(page, /previewLesson=\{previews\[String\(course\._id \|\| course\.id\)\] \|\| null\}/);
 });

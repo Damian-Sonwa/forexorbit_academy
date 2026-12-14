@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react';
-import Head from 'next/head';
+import Seo from '@/components/Seo';
 import Link from 'next/link';
 import BrandLogo from '@/components/BrandLogo';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -80,13 +80,11 @@ export default function Pricing() {
 
   return (
     <div className="landing-shell min-h-screen text-white">
-      <Head>
-        <title>Pricing | ForexOrbit Academy</title>
-        <meta
-          name="description"
-          content={`ForexOrbit Academy pricing: ${COURSE_PRICE_LABEL} once per course plus the Paystack service fee. A free scam-awareness course, free previews on selected courses, demo lessons, offline reading, the demo desk, and the community are free.`}
-        />
-      </Head>
+      <Seo
+        title="Pricing | ForexOrbit Academy"
+        description={`${COURSE_PRICE_LABEL} once per course, no subscription, plus the Paystack service fee. Free: sign-up, enrolling, the scam-awareness course, previews, the demo desk and community rooms.`}
+        path="/pricing"
+      />
 
       <header className="sticky top-0 z-40 border-b border-white/10 bg-brand-charcoal/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">

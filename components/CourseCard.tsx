@@ -49,11 +49,13 @@ export default function CourseCard({ course, onEnroll, onUnenroll, previewLesson
   const completed = Boolean(course.completed || (course.enrolled && (course.progress ?? 0) >= 100));
   // A free course (every lesson a free preview): visitors go straight to sign-up, then to the course.
   const free = course.free === true;
-  const openHref = free && !isAuthenticated ? `${signupHref(`/courses/${courseId}`)}&role=student` : `/courses/${courseId}`;
+  // Readable URL when the course has one (lib/course-slug.js); id URLs redirect to it anyway.
+  const coursePath = `/courses/${course.slug || courseId}`;
+  const openHref = free && !isAuthenticated ? `${signupHref(coursePath)}&role=student` : coursePath;
 
   return (
     <article className="card card-interactive group flex h-full flex-col overflow-hidden !p-0">
-      <Link href={`/courses/${courseId}`} aria-label={course.title} tabIndex={-1} className="relative block overflow-hidden">
+      <Link href={coursePath} aria-label={course.title} tabIndex={-1} className="relative block overflow-hidden">
         <CourseCover course={course} onStockPhoto={setStockPhoto} className="rounded-none transition-transform duration-500 ease-orbit motion-safe:group-hover:scale-[1.03]" />
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[var(--fo-surface-1)] to-transparent" />
         {free && <span className="chip absolute right-3 top-3 border-transparent !bg-[var(--fo-brand)] font-semibold uppercase tracking-[0.08em] !text-action-on shadow-sm" data-testid="course-card-free">Free course</span>}
@@ -74,7 +76,7 @@ export default function CourseCard({ course, onEnroll, onUnenroll, previewLesson
 
         {/* Kept for screen readers and search even when the cover already shows the name. */}
         <h3 className={stockPhoto ? 'font-display text-lg font-semibold leading-snug tracking-tight text-ink' : 'sr-only'} data-testid="course-card-title">
-          <Link href={`/courses/${courseId}`} tabIndex={stockPhoto ? undefined : -1} className="transition-colors hover:text-primary-600 dark:hover:text-primary-400">
+          <Link href={coursePath} tabIndex={stockPhoto ? undefined : -1} className="transition-colors hover:text-primary-600 dark:hover:text-primary-400">
             {course.title}
           </Link>
         </h3>
@@ -114,7 +116,7 @@ export default function CourseCard({ course, onEnroll, onUnenroll, previewLesson
           )}
         </div>
         {previewLesson && !course.enrolled && !free && (
-          <Link href={`/courses/${courseId}/preview`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 hover:underline dark:text-primary-300" data-testid="course-card-preview">
+          <Link href={`${coursePath}/preview`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-700 hover:underline dark:text-primary-300" data-testid="course-card-preview">
             Read a free lesson: <span className="truncate font-medium text-ink-muted">{previewLesson}</span>
           </Link>
         )}

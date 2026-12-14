@@ -1,9 +1,17 @@
 /**
  * Courses Page
  * List all available courses
+ *
+ * Pre-rendered with the published catalogue and its free previews (as the landing page is) and
+ * refreshed in the background, so visitors and search engines get the course list and links in the
+ * HTML. Signed-in students then get the live list with their enrolments (hooks/useCourses.ts).
  */
 
 import { useEffect, useState } from 'react';
+import type { GetStaticProps } from 'next';
+import Seo from '@/components/Seo';
+import { PAGE_SEO, breadcrumbLd, courseListLd } from '@/lib/seo';
+import type { Course } from '@/hooks/useCourses';
 import { apiClient } from '@/lib/api-client';
 import { BookOpen } from 'lucide-react';
 import Header from '@/components/Header';
@@ -13,16 +21,52 @@ import CourseCard from '@/components/CourseCard';
 import { CourseCardSkeleton, LoadingStatus } from '@/components/loading';
 import { useCourses } from '@/hooks/useCourses';
 
-export default function CoursesPage() {
+/** How often the pre-rendered catalogue is refreshed in the background (seconds). */
+const CATALOG_REVALIDATE_SECONDS = 120;
+type Previews = Record<string, string>;
+type Props = { initialCourses: Course[]; initialPreviews: Previews };
+
+export const getStaticProps: GetStaticProps<Props> = async () => {
+  // No database at build time: the first request after a deploy fills the catalogue.
+  if (process.env.NEXT_PHASE === 'phase-production-build') {
+    return { props: { initialCourses: [], initialPreviews: {} }, revalidate: 1 };
+  }
+  try {
+    // require()/import() split as in pages/index.tsx getStaticProps (see the note there).
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { getDb } = require('@/lib/mongodb') as typeof import('@/lib/mongodb');
+    const { loadPublicCatalog } = await import('@/lib/public-catalog');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { listPublicPreviews } = require('@/lib/lesson-preview') as typeof import('@/lib/lesson-preview');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { publicCourseFilter } = require('@/lib/course-lifecycle') as typeof import('@/lib/course-lifecycle');
+    const db = await getDb();
+    const [initialCourses, previews] = await Promise.all([
+      loadPublicCatalog(db),
+      listPublicPreviews(db, { publicFilter: publicCourseFilter() }).catch(() => []),
+    ]);
+    return {
+      props: { initialCourses: initialCourses as Course[], initialPreviews: Object.fromEntries(previews.map((p) => [p.courseId, p.lessonTitle])) },
+      revalidate: CATALOG_REVALIDATE_SECONDS,
+    };
+  } catch {
+    console.error(JSON.stringify({ event: 'catalogPage', result: 'unavailable' }));
+    return { props: { initialCourses: [], initialPreviews: {} }, revalidate: 30 };
+  }
+};
+
+export default function CoursesPage({ initialCourses = [], initialPreviews = {} }: Partial<Props>) {
   // Courses with a free text preview (public; titles only), for the "Read a free lesson" links.
-  const [previews, setPreviews] = useState<Record<string, string>>({});
+  // Pre-rendered with the page; read in the browser only if the page was built without them.
+  const [previews, setPreviews] = useState<Previews>(initialPreviews);
   useEffect(() => {
+    if (Object.keys(initialPreviews).length) return;
     apiClient.get<{ previews: Array<{ courseId: string; lessonTitle: string }> }>('/courses/previews')
       .then((r) => setPreviews(Object.fromEntries((r.previews || []).map((p) => [p.courseId, p.lessonTitle]))))
       .catch(() => setPreviews({}));
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [filters, setFilters] = useState({ category: '', difficulty: '', search: '' });
-  const { courses, loading, error, enroll, unenroll, refetch } = useCourses(filters);
+  const { courses, loading, error, enroll, unenroll, refetch } = useCourses(filters, { initialCourses });
 
   const inProgress = courses.filter((course) => course.enrolled && (course.progress ?? 0) < 100);
   const completed = courses.filter((course) => course.enrolled && (course.progress ?? 0) >= 100);
@@ -35,15 +79,21 @@ export default function CoursesPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <Seo
+        title={PAGE_SEO['/courses'].title}
+        description={PAGE_SEO['/courses'].description}
+        path="/courses"
+        jsonLd={[courseListLd(initialCourses.map((c) => ({ id: String(c.id || c._id), slug: c.slug, title: c.title }))), breadcrumbLd([['Home', '/'], ['Courses', '/courses']])]}
+      />
       <Header />
       <div className="flex flex-1 lg:items-start">
         <Sidebar />
         <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pt-16 lg:pt-8 w-full">
           <div className="mb-8">
             <p className="page-kicker mb-2">Library</p>
-            <h1 className="page-title">Courses</h1>
+            <h1 className="page-title">Forex courses</h1>
             <p className="mt-2 max-w-xl text-sm text-neutral-600">
-              Courses you are studying stay separate from the rest of the catalog.
+              Structured courses from beginner to advanced. Courses you are studying stay separate from the rest of the catalog.
             </p>
           </div>
 

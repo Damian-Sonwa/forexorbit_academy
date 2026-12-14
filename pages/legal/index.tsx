@@ -4,12 +4,14 @@
  */
 
 import Header from '@/components/Header';
+import { PageSeo } from '@/components/Seo';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
 
 export default function Legal() {
   return (
     <div className="min-h-screen flex flex-col">
+      <PageSeo path="/legal" />
       <Header />
       
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -22,7 +24,7 @@ export default function Legal() {
 
         {/* Legal Documents Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-          <Link href="/legal/privacy-policy" className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow">
+          <Link href="/privacy" className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow">
             <div className="flex flex-col">
               <div className="w-16 h-16 bg-neutral-100 dark:bg-neutral-900 rounded-xl flex items-center justify-center mb-4">
                 <svg className="w-8 h-8 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -36,7 +38,7 @@ export default function Legal() {
             </div>
           </Link>
 
-          <Link href="/legal/terms-of-service" className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow">
+          <Link href="/terms" className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-md hover:shadow-lg transition-shadow">
             <div className="flex flex-col">
               <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-xl flex items-center justify-center mb-4">
                 <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -6,6 +6,7 @@
 
 import Link from 'next/link';
 import Header from '@/components/Header';
+import { PageSeo } from '@/components/Seo';
 import Footer from '@/components/Footer';
 import ContactChannels from '@/components/ContactChannels';
 
@@ -18,6 +19,7 @@ const SELF_SERVICE: Array<[string, string, string]> = [
 export default function ContactPage() {
   return (
     <div className="flex min-h-screen flex-col">
+      <PageSeo path="/support" />
       <Header />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-12 sm:px-6 lg:px-8 lg:pt-16">
         <div className="max-w-2xl">

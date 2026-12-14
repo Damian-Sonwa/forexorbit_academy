@@ -7,6 +7,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useHydrated } from '@/hooks/useHydrated';
 import Link from 'next/link';
 import Header from '@/components/Header';
+import { PageSeo } from '@/components/Seo';
 import Footer from '@/components/Footer';
 import { ButtonLoadingState } from '@/components/loading';
 import { apiClient } from '@/lib/api-client';
@@ -80,6 +81,7 @@ export default function ForgotPassword() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <PageSeo path="/forgot-password" />
       <Header />
 
       <main className="flex-1 flex items-center justify-center bg-neutral-50 py-8 sm:py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">

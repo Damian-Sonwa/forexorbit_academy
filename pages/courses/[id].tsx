@@ -1,7 +1,26 @@
 /**
  * Course Detail Page
- * Shows course information and lessons
+ *
+ * Signed-in students: the course with their lessons (lock state), progress and enrolment, read
+ * from the member APIs after sign-in, as before.
+ *
+ * Visitors and search engines: a published, public course is pre-rendered with its public details
+ * (lib/public-course.js, components/course/PublicCourseView.tsx) and refreshed in the background
+ * (incremental static regeneration). Until now a visitor was sent to sign in, so search engines saw
+ * only a loading screen. A course that is not public has no public view: the page then behaves as
+ * before and is marked noindex.
+ *
+ * URLs (lib/course-slug.js): a public course lives at /courses/<slug>. Its old id URL redirects
+ * there permanently. A course that is not public keeps its id URL (signed-in members only); a stored
+ * slug of such a course redirects to that id URL.
  */
+import type { GetStaticPaths, GetStaticProps } from 'next';
+import Head from 'next/head';
+import Seo from '@/components/Seo';
+import PublicCourseView from '@/components/course/PublicCourseView';
+import type { PublicCourse } from '@/lib/public-course';
+import { breadcrumbLd, courseLd, courseMeta } from '@/lib/seo';
+import { COURSE_CURRENCY, COURSE_PRICE_KOBO } from '@/lib/course-price';
 
 import { useRouter } from 'next/router';
 import Link from 'next/link';
@@ -31,9 +50,81 @@ import { useProgressSync } from '@/hooks/useProgressSync';
 import { loginHref } from '@/lib/login-redirect';
 import { PaystackCourseUnlock } from '@/components/monetization/PaystackCourseUnlock';
 
-export default function CourseDetailPage() {
+/** How often a public course page is refreshed in the background (seconds). */
+const PUBLIC_COURSE_REVALIDATE_SECONDS = 300;
+
+type PageProps = { publicCourse: PublicCourse | null };
+
+// No course page is built ahead of time (there is no database at build time); each is rendered on
+// its first request and then served from the cache.
+export const getStaticPaths: GetStaticPaths = async () => ({ paths: [], fallback: 'blocking' });
+
+export const getStaticProps: GetStaticProps<PageProps> = async ({ params }) => {
+  const ref = typeof params?.id === 'string' ? params.id : '';
+  try {
+    // require(): CommonJS modules, as in pages/index.tsx getStaticProps (see the note there).
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { getDb } = require('@/lib/mongodb') as typeof import('@/lib/mongodb');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { loadPublicCourse } = require('@/lib/public-course') as typeof import('@/lib/public-course');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { publicCourseFilter } = require('@/lib/course-lifecycle') as typeof import('@/lib/course-lifecycle');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { resolveCourseRef } = require('@/lib/course-slug') as typeof import('@/lib/course-slug');
+    const db = await getDb();
+    const publicFilter = publicCourseFilter();
+    const found = await resolveCourseRef(db, ref, { publicFilter });
+    // Neither a course id nor a known slug: a real 404, not a loading screen.
+    if (!found) return { notFound: true, revalidate: PUBLIC_COURSE_REVALIDATE_SECONDS };
+    // An id URL of a public course: moved permanently to its readable URL.
+    if (found.kind === 'public' && !found.canonical) {
+      return { redirect: { destination: `/courses/${found.slug}`, permanent: true }, revalidate: PUBLIC_COURSE_REVALIDATE_SECONDS };
+    }
+    // The stored slug of a course that is no longer public: members open it by id.
+    if (found.kind === 'stored') return { redirect: { destination: `/courses/${found.id}`, permanent: false }, revalidate: 30 };
+    if (found.kind === 'id') return { props: { publicCourse: null }, revalidate: PUBLIC_COURSE_REVALIDATE_SECONDS };
+    const publicCourse = await loadPublicCourse(db, found.id, { publicFilter });
+    return { props: { publicCourse }, revalidate: PUBLIC_COURSE_REVALIDATE_SECONDS };
+  } catch {
+    console.error(JSON.stringify({ event: 'publicCoursePage', result: 'unavailable' }));
+    // Members still get their course from the API; try the public view again soon.
+    return { props: { publicCourse: null }, revalidate: 30 };
+  }
+};
+
+export default function CoursePage({ publicCourse }: PageProps) {
+  return (
+    <>
+      {publicCourse ? <CourseSeo course={publicCourse} /> : (
+        <Head><meta key="robots" name="robots" content="noindex, nofollow" /></Head>
+      )}
+      <CourseDetailPage publicCourse={publicCourse ?? null} />
+    </>
+  );
+}
+
+function CourseSeo({ course }: { course: PublicCourse }) {
+  const { title, description } = courseMeta(course);
+  const path = `/courses/${course.slug}`;
+  return (
+    <Seo
+      title={title}
+      description={description}
+      path={path}
+      image={course.thumbnail}
+      imageAlt={`${course.title} course cover`}
+      jsonLd={[
+        courseLd({ ...course, syllabus: course.modules.filter((m) => m.title) }, { price: { amount: COURSE_PRICE_KOBO / 100, currency: COURSE_CURRENCY } }),
+        breadcrumbLd([['Home', '/'], ['Courses', '/courses'], [course.title, path]]),
+      ]}
+    />
+  );
+}
+
+function CourseDetailPage({ publicCourse }: PageProps) {
   const router = useRouter();
-  const { id } = router.query;
+  // The course id: from the public data on a readable URL (/courses/<slug>), else from the URL.
+  const id = publicCourse?.id ?? router.query.id;
   const { isAuthenticated, user, loading: authLoading } = useAuth();
   const canFetch = !authLoading && isAuthenticated;
   const { course, loading, error, refetch: refetchCourse } = useCourse(id, canFetch) as any;
@@ -44,8 +135,9 @@ export default function CourseDetailPage() {
   }, [router]);
 
   useEffect(() => {
-    if (router.isReady && !authLoading && !isAuthenticated) goToLogin();
-  }, [router.isReady, authLoading, isAuthenticated, goToLogin]);
+    // A visitor on a public course reads its public page; any other course needs a session.
+    if (router.isReady && !authLoading && !isAuthenticated && !publicCourse) goToLogin();
+  }, [router.isReady, authLoading, isAuthenticated, goToLogin, publicCourse]);
   const [enrolling, setEnrolling] = useState(false);
   const [enrollError, setEnrollError] = useState<string | null>(null);
   const [verifyBusy, setVerifyBusy] = useState(false);
@@ -149,6 +241,8 @@ export default function CourseDetailPage() {
   };
 
   if (!canFetch) {
+    // Visitors, search engines and the server render: the public course page.
+    if (publicCourse) return <PublicCourseView course={publicCourse} />;
     return <LoadingSpinner message={authLoading ? 'Loading course...' : 'Redirecting to sign in...'} fullScreen />;
   }
 

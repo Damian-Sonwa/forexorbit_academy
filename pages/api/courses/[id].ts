@@ -27,7 +27,8 @@ import { enrollmentDecisionRecord, isActiveEnrollment } from '@/lib/enrollment-s
 import { presentCourse } from '@/lib/course-response';
 import { stripCourseVisualAidsFields, stripLessonVisualAidsFields } from '@/lib/strip-visual-aids-html';
 import { buildLessonsListForCourse } from '@/lib/build-course-lessons-list';
-import { availableTransitions, canSeeCourse } from '@/lib/course-lifecycle';
+import { availableTransitions, canSeeCourse, publicCourseFilter } from '@/lib/course-lifecycle';
+import { isValidSlug, publicSlugMap } from '@/lib/course-slug';
 import { decideCourseDeletion, deleteCoursePermanently } from '@/lib/course-deletion';
 import { assetsInDocuments, cleanupUnreferencedAssets, removedAssets } from '@/lib/media-cleanup';
 import { allowRequest, authoringLimiter } from '@/lib/content-rate-limit';
@@ -174,7 +175,7 @@ async function updateCourse(req: AuthRequest, res: NextApiResponse) {
     const account = decideAccountAccess({ userId: req.user!.userId, record });
     const course = await db.collection('courses').findOne(
       { _id: new ObjectId(courseId) },
-      { projection: { instructorId: 1, status: 1, title: 1, description: 1, category: 1, difficulty: 1, thumbnail: 1, updatedAt: 1 } }
+      { projection: { instructorId: 1, status: 1, title: 1, slug: 1, description: 1, category: 1, difficulty: 1, thumbnail: 1, updatedAt: 1 } }
     );
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const requestedInstructor = typeof body.instructorId === 'string' ? body.instructorId.trim() : '';
@@ -239,9 +240,15 @@ async function updateCourse(req: AuthRequest, res: NextApiResponse) {
     const sameState = course!.status === undefined ? { status: { $exists: false } } : { status: course!.status };
     const sameVersion = typeof body.baseUpdatedAt === 'string' && course!.updatedAt ? { updatedAt: course!.updatedAt } : {};
     const savedAt = new Date();
+    // Readable URL: renaming a public course that has no stored slug yet (before
+    // scripts/course-slugs.js ran) keeps the URL it has now, derived from the old title.
+    let pinSlug: string | null = null;
+    if (typeof (decision.patch as Record<string, unknown>).title === 'string' && !isValidSlug(course!.slug)) {
+      pinSlug = (await publicSlugMap(db, { publicFilter: publicCourseFilter() })).get(String(course!._id)) || null;
+    }
     const updated = await db.collection('courses').updateOne(
       { _id: new ObjectId(decision.courseId), ...sameState, ...sameVersion },
-      { $set: { ...decision.patch, updatedAt: savedAt } }
+      { $set: { ...decision.patch, updatedAt: savedAt, ...(pinSlug ? { slug: pinSlug } : {}) } }
     );
     if (!updated.matchedCount) {
       return res.status(409).json({ error: 'The course changed while you were editing it. Reload and try again.', code: 'course_changed' });

@@ -16,7 +16,8 @@
 
 import { useEffect, useState } from 'react';
 import type { GetServerSideProps } from 'next';
-import Head from 'next/head';
+import Seo from '@/components/Seo';
+import { breadcrumbLd, canonicalUrl, levelLabel } from '@/lib/seo';
 import Link from 'next/link';
 import { ArrowRight, ChevronRight, ClipboardCheck, Clock, Image as ImageIcon, Layers, LineChart, ListChecks, Lock, PlayCircle } from 'lucide-react';
 import Header from '@/components/Header';
@@ -27,7 +28,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { loginHref, signupHref } from '@/lib/login-redirect';
 import type { CoursePreviewBody } from '@/lib/lesson-preview';
 
-type Props = { data: CoursePreviewBody; description: string; canonical: string | null };
+type Props = { data: CoursePreviewBody; description: string; slug: string };
 
 const READING_WPM = 200;
 const titleCase = (s: string) => s.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -35,21 +36,28 @@ const titleCase = (s: string) => s.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) =
 const tagFor = (heading: string) => (/^summary|^recap|takeaways/i.test(heading) ? 'Recap' : /^practi[cs]e|^exercise/i.test(heading) ? 'Exercises' : /quiz/i.test(heading) ? 'Quiz' : null);
 
 export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) => {
-  const id = typeof params?.id === 'string' ? params.id : '';
-  const [{ getDb }, { loadCoursePreview, previewDescription, previewCanonicalUrl }, { publicCourseFilter }] = await Promise.all([
+  const ref = typeof params?.id === 'string' ? params.id : '';
+  const [{ getDb }, { loadCoursePreview, previewDescription }, { publicCourseFilter }, { resolveCourseRef }] = await Promise.all([
     import('@/lib/mongodb'),
     import('@/lib/lesson-preview'),
     import('@/lib/course-lifecycle'),
+    import('@/lib/course-slug'),
   ]);
-  const result = await loadCoursePreview(await getDb(), id, { publicFilter: publicCourseFilter() });
+  const db = await getDb();
+  const publicFilter = publicCourseFilter();
+  // Readable URL (lib/course-slug.js): /courses/<slug>/preview; the id URL moved there permanently.
+  const found = await resolveCourseRef(db, ref, { publicFilter });
+  if (!found || found.kind !== 'public') return { notFound: true };
+  if (!found.canonical) return { redirect: { destination: `/courses/${found.slug}/preview`, permanent: true } };
+  const result = await loadCoursePreview(db, found.id, { publicFilter });
   if (result.status !== 200) return { notFound: true };
-  return { props: { data: result.body, description: previewDescription(result.body), canonical: previewCanonicalUrl(id) } };
+  return { props: { data: result.body, description: previewDescription(result.body), slug: found.slug } };
 };
 
-export default function CoursePreviewPage({ data, description, canonical }: Props) {
+export default function CoursePreviewPage({ data, description, slug }: Props) {
   const { isAuthenticated } = useAuth();
   const { course, lesson, preview, support } = data;
-  const coursePath = `/courses/${course.id}`;
+  const coursePath = `/courses/${slug || course.id}`;
   const signup = `${signupHref(coursePath)}&role=student`;
   const minutes = Math.max(1, Math.round(preview.totalWords / READING_WPM));
   const remainingWords = Math.max(0, preview.totalWords - preview.previewWords);
@@ -60,7 +68,8 @@ export default function CoursePreviewPage({ data, description, canonical }: Prop
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const legacyOnly = !preview.blocks.length && Boolean(preview.legacyHtml);
-  const pageTitle = `${lesson.title}: free preview from ${course.title} | FX Orbit Academy`;
+  const pageTitle = `${lesson.title}: free preview from ${course.title} | ForexOrbit Academy`;
+  const previewPath = `${coursePath}/preview`;
   const ctaHref = isAuthenticated ? coursePath : signup;
 
   // How the rest is taught, said only where it is true (support counts come from the server).
@@ -74,21 +83,34 @@ export default function CoursePreviewPage({ data, description, canonical }: Prop
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Head>
-        <title>{pageTitle}</title>
-        {description && <meta name="description" content={description} />}
-        {canonical && <link rel="canonical" href={canonical} />}
-        <meta property="og:type" content="article" />
-        <meta property="og:title" content={`${lesson.title} · ${course.title}`} />
-        {description && <meta property="og:description" content={description} />}
-        {canonical && <meta property="og:url" content={canonical} />}
-      </Head>
+      {/* Keyed tags (components/Seo.tsx) replace the site defaults instead of adding a second description. */}
+      <Seo
+        title={pageTitle}
+        description={description || `Read the opening of "${lesson.title}", a lesson from ${course.title}, free and without an account.`}
+        path={previewPath}
+        type="article"
+        image={course.thumbnail}
+        imageAlt={`${course.title} course cover`}
+        jsonLd={[
+          {
+            '@type': 'LearningResource',
+            name: lesson.title,
+            url: canonicalUrl(previewPath),
+            inLanguage: 'en',
+            isAccessibleForFree: true,
+            learningResourceType: 'Lesson preview',
+            ...(levelLabel(course.difficulty) ? { educationalLevel: levelLabel(course.difficulty) } : {}),
+            isPartOf: { '@type': 'Course', '@id': `${canonicalUrl(coursePath)}#course`, name: course.title, url: canonicalUrl(coursePath) },
+          },
+          breadcrumbLd([['Home', '/'], ['Courses', '/courses'], [course.title, coursePath], ['Free preview', previewPath]]),
+        ]}
+      />
       <Header />
       <main className="mx-auto w-full max-w-[44rem] flex-1 px-4 pb-20 pt-6 sm:px-6 sm:pt-8 lg:pt-10" data-testid="course-preview">
         <nav aria-label="Breadcrumb" className="mb-5 flex min-w-0 items-center gap-1 text-xs text-ink-subtle sm:mb-7 sm:text-sm">
           <Link href="/courses" className="shrink-0 hover:text-ink">Courses</Link>
           <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span className="min-w-0 truncate text-ink-muted">{course.title}</span>
+          <Link href={coursePath} className="min-w-0 truncate text-ink-muted hover:text-ink">{course.title}</Link>
           <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
           <span className="shrink-0 text-ink">Free preview</span>
         </nav>

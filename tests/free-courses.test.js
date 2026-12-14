@@ -53,7 +53,9 @@ test('catalogue: the API, the landing page and the library mark free courses', (
   assert.match(read('lib/public-catalog.ts'), /free: freeIds\.has\(id\),/);
   const card = read('components/CourseCard.tsx');
   assert.match(card, /data-testid="course-card-free">Free course</);
-  assert.match(card, /const openHref = free && !isAuthenticated \? `\$\{signupHref\(`\/courses\/\$\{courseId\}`\)\}&role=student` : `\/courses\/\$\{courseId\}`;/);
+  // Readable URLs (lib/course-slug.js): the card links to the slug when the course has one.
+  assert.match(card, /const coursePath = `\/courses\/\$\{course\.slug \|\| courseId\}`;/);
+  assert.match(card, /const openHref = free && !isAuthenticated \? `\$\{signupHref\(coursePath\)\}&role=student` : coursePath;/);
   assert.match(card, /\{previewLesson && !course\.enrolled && !free && \(/, 'no preview link on a free course');
   const landing = read('pages/index.tsx');
   assert.match(landing, /data-testid="landing-free-badge">Free course</);

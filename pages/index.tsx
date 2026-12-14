@@ -35,12 +35,14 @@ import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Check, ChevronDown, Cre
 import { useAuth } from '@/hooks/useAuth';
 import { useCourses, type Course } from '@/hooks/useCourses';
 import { apiClient } from '@/lib/api-client';
-import { loginHref, signupHref } from '@/lib/login-redirect';
+import { signupHref } from '@/lib/login-redirect';
 import { freeFirst } from '@/lib/free-courses';
 import { previewText } from '@/lib/plain-text';
 import CourseCover from '@/components/CourseCover';
 import HeroContours from '@/components/landing/HeroContours';
 import { coverCarriesTitle } from '@/lib/course-cover-title';
+import { PageSeo } from '@/components/Seo';
+import { organizationLd, websiteLd } from '@/lib/seo';
 
 const subjectLabels: Record<string, string> = {
   basics: 'Market structure',
@@ -87,8 +89,10 @@ function CatalogEntry({
   };
   // A free course (every lesson a free preview): no preview step, visitors go straight to sign-up.
   const free = course.free === true;
-  const courseHref = isAuthenticated ? `/courses/${courseId}` : free ? `${signupHref(`/courses/${courseId}`)}&role=student` : loginHref(`/courses/${courseId}`);
-  const previewHref = `/courses/${courseId}/preview`;
+  // Readable URL (lib/course-slug.js). Visitors open the public course page; a free course goes straight to sign-up.
+  const coursePath = `/courses/${course.slug || courseId}`;
+  const courseHref = !isAuthenticated && free ? `${signupHref(coursePath)}&role=student` : coursePath;
+  const previewHref = `${coursePath}/preview`;
   const [titleOnCover, setTitleOnCover] = useState(() => coverCarriesTitle(course));
   const description = previewText(course.description);
   const lessonCount = course.lessons?.length;
@@ -311,6 +315,8 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
 
   return (
     <div className="lx min-h-screen">
+      {/* Who publishes the site: name, logo and the support address shown in the footer. */}
+      <PageSeo path="/" jsonLd={[organizationLd({ email: SUPPORT_EMAIL }), websiteLd()]} />
       <header className="glass-bar sticky top-0 z-40">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3.5 sm:px-6">
           <Link href="/" aria-label="FX Orbit Academy home" className="flex shrink-0 items-center rounded-md transition-opacity hover:opacity-85">

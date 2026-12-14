@@ -11,7 +11,8 @@ import { ObjectId } from 'mongodb';
 import { withAuth, AuthRequest } from '@/lib/auth-middleware';
 import { getDb } from '@/lib/mongodb';
 import { isStoredId } from '@/lib/account-access';
-import { decideCourseTransition } from '@/lib/course-lifecycle';
+import { decideCourseTransition, publicCourseFilter } from '@/lib/course-lifecycle';
+import { isValidSlug, slugToStore } from '@/lib/course-slug';
 import { courseReadiness } from '@/lib/course-content';
 import { quizSummaries } from '@/lib/course-curriculum';
 import { AUDIT_COLLECTION } from '@/lib/course-payment';
@@ -31,7 +32,7 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
     if (!(await allowRequest(authoringLimiter, { userId: req.user!.userId, res, getDb }))) return;
     const course = await db.collection('courses').findOne(
       { _id: new ObjectId(courseId) },
-      { projection: { instructorId: 1, status: 1, title: 1, description: 1, category: 1, difficulty: 1, summary: 1, thumbnail: 1, objectives: 1, modules: 1, assets: 1 } }
+      { projection: { instructorId: 1, status: 1, title: 1, slug: 1, description: 1, category: 1, difficulty: 1, summary: 1, thumbnail: 1, objectives: 1, modules: 1, assets: 1 } }
     );
     const member = { userId: req.user!.userId, role: req.user!.role };
     const to = req.body && typeof req.body === 'object' ? req.body.status : undefined;
@@ -59,9 +60,13 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
       }
     }
     const now = new Date();
+    // Readable URL (lib/course-slug.js): a course gets its permanent slug when it is first published.
+    const slug = decision.to === 'published' && !isValidSlug(course!.slug)
+      ? await slugToStore(db, { _id: course!._id, title: course!.title, slug: course!.slug }, { publicFilter: publicCourseFilter() })
+      : null;
     const written = await db.collection('courses').updateOne(
       { _id: new ObjectId(decision.courseId), ...decision.filter },
-      { $set: { status: decision.to, statusChangedAt: now, statusChangedBy: String(member.userId), updatedAt: now } }
+      { $set: { status: decision.to, statusChangedAt: now, statusChangedBy: String(member.userId), updatedAt: now, ...(slug ? { slug } : {}) } }
     );
     if (!written.matchedCount) {
       return res.status(409).json({ error: 'The course changed meanwhile. Reload and try again.', code: 'course_changed' });

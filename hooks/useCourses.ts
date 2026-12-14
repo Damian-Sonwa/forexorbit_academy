@@ -9,6 +9,8 @@ import { apiClient, isUnauthorizedError } from '@/lib/api-client';
 export interface Course {
   _id?: string;
   id?: string;
+  /** Readable URL segment for public courses (lib/course-slug.js). */
+  slug?: string;
   title: string;
   description: string;
   category: string;

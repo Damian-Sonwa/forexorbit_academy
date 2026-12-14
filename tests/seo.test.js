@@ -1,0 +1,527 @@
+'use strict';
+
+/**
+ * SEO audit and implementation (docs/audits/FOREXORBIT_COMPREHENSIVE_SEO_AUDIT_AND_IMPLEMENTATION.md):
+ * robots.txt, the sitemap, noindex headers, canonical URLs, unique page metadata, structured data,
+ * the public course page (what it shows and what it never shows) and the preview lookup that made
+ * the production sitemap time out.
+ */
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const React = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+const { ObjectId } = require('mongodb');
+const seo = require('../lib/seo');
+const P = require('../lib/lesson-preview');
+const { loadPublicCourse, paragraphs, relatedCourses } = require('../lib/public-course');
+const { publicCourseFilter } = require('../lib/course-lifecycle');
+const { paymentMemoryDb } = require('./helpers/payment-memory-db');
+const { loadModule } = require('./helpers/ts-loader');
+
+const ROOT = path.join(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const ORIGIN = 'https://forexorbit-academy.top';
+
+// ---------------------------------------------------------------------------------------------
+// robots.txt, sitemap, headers
+// ---------------------------------------------------------------------------------------------
+
+test('robots.txt: public pages and course images allowed; private areas disallowed; account pages crawlable', () => {
+  const robots = seo.robotsTxt(ORIGIN);
+  assert.match(robots, /^User-agent: \*\n/);
+  for (const p of ['/', '/courses', '/about', '/pricing', '/how-it-works']) assert.match(robots, new RegExp(`\\nAllow: ${p.replace(/\//g, '\\/')}\\n`));
+  assert.match(robots, /\nAllow: \/api\/course-images\/\n/, 'covers and lesson illustrations on public pages can be fetched');
+  for (const p of ['/api', '/admin', '/instructor', '/dashboard', '/settings', '/builder', '/saved', '/community', '/demo-trading']) assert.match(robots, new RegExp(`\\nDisallow: ${p}\\n`), p);
+  assert.match(robots, /\nDisallow: \/courses\/\*\/lessons\/\n/);
+  // A crawler must be able to fetch a noindex page to see the noindex.
+  for (const p of seo.NOINDEX_PAGES) assert.doesNotMatch(robots, new RegExp(`Disallow: ${p}\\n`), p);
+  assert.match(robots, /\nSitemap: https:\/\/forexorbit-academy\.top\/sitemap\.xml\n$/);
+  // Every line is a known directive (no stray text).
+  for (const line of robots.split('\n').filter(Boolean)) assert.match(line, /^(User-agent|Allow|Disallow|Sitemap): \S+$/, line);
+});
+
+test('sitemap: well-formed; public pages and public courses only; real lastmod dates only; ids validated', () => {
+  const a = 'a'.repeat(24);
+  const b = 'b'.repeat(24);
+  const xml = seo.sitemapXml(ORIGIN, [{ id: a, preview: true, updatedAt: '2026-12-01T10:00:00.000Z' }, { id: b }, { id: '../admin' }, { id: 'x' }]);
+  assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\n/);
+  assert.match(xml, /<\/urlset>\n$/);
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(new Set(locs).size, locs.length, 'no duplicate URLs');
+  assert.ok(locs.includes(`${ORIGIN}/`));
+  assert.ok(locs.includes(`${ORIGIN}/courses`));
+  assert.ok(locs.includes(`${ORIGIN}/courses/${a}`) && locs.includes(`${ORIGIN}/courses/${b}`));
+  assert.ok(locs.includes(`${ORIGIN}/courses/${a}/preview`) && !locs.includes(`${ORIGIN}/courses/${b}/preview`));
+  for (const p of seo.NOINDEX_PAGES) assert.ok(!locs.includes(`${ORIGIN}${p}`), `${p} is not listed`);
+  for (const loc of locs) {
+    assert.ok(loc.startsWith(`${ORIGIN}/`), loc);
+    assert.ok(!/[?#]/.test(loc), `${loc}: no query or fragment`);
+    for (const p of seo.PRIVATE_PREFIXES) assert.ok(!new URL(loc).pathname.startsWith(p), `${loc} is private`);
+  }
+  assert.ok(!xml.includes('../admin'));
+  // Only the course with a stored date has one; static pages get none rather than "today".
+  assert.equal((xml.match(/<lastmod>/g) || []).length, 2);
+  assert.match(xml, new RegExp(`<loc>${ORIGIN}/courses/${a}</loc><lastmod>2026-12-01</lastmod>`));
+  assert.ok(!xml.includes('<priority>'));
+  // Balanced <url> entries.
+  assert.equal((xml.match(/<url>/g) || []).length, (xml.match(/<\/url>/g) || []).length);
+});
+
+test('headers: private areas noindex,nofollow; account pages noindex,follow; public and course pages untouched', async () => {
+  const rules = seo.noindexHeaderRules();
+  const value = (source) => rules.find((r) => r.source === source)?.headers.find((h) => h.key === 'X-Robots-Tag')?.value;
+  for (const s of ['/admin/:path*', '/dashboard', '/builder/:path*', '/saved', '/courses/:id/lessons/:path*']) assert.equal(value(s), 'noindex, nofollow', s);
+  for (const s of ['/login', '/signup', '/forgot-password', '/reset-password', '/verify-email']) assert.equal(value(s), 'noindex, follow', s);
+  for (const s of ['/', '/courses', '/courses/:id', '/courses/:path*', '/about', '/pricing']) assert.equal(value(s), undefined, s);
+  const config = require('../next.config.js');
+  const all = await config.headers();
+  assert.ok(all.some((r) => r.source === '/signup' && r.headers.some((h) => h.value === 'noindex, follow')));
+});
+
+test('canonical URLs: production origin, no query, fragment or trailing slash', () => {
+  assert.equal(seo.canonicalUrl('/'), `${ORIGIN}/`);
+  assert.equal(seo.canonicalUrl(''), `${ORIGIN}/`);
+  assert.equal(seo.canonicalUrl('/courses/'), `${ORIGIN}/courses`);
+  assert.equal(seo.canonicalUrl('/courses?category=technical&utm_source=x'), `${ORIGIN}/courses`);
+  assert.equal(seo.canonicalUrl('/about#mission'), `${ORIGIN}/about`);
+  assert.equal(seo.canonicalUrl('courses//abc/'), `${ORIGIN}/courses/abc`);
+  assert.equal(seo.absoluteUrl('/api/course-images/x.png'), `${ORIGIN}/api/course-images/x.png`);
+  assert.equal(seo.absoluteUrl('https://res.cloudinary.com/x.png'), 'https://res.cloudinary.com/x.png');
+  assert.equal(seo.absoluteUrl('//evil.example/x.png'), null);
+  assert.equal(seo.absoluteUrl('javascript:alert(1)'), null);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Page metadata
+// ---------------------------------------------------------------------------------------------
+
+test('page metadata: every public page has its own title and description, of a sensible length', () => {
+  const entries = Object.entries(seo.PAGE_SEO);
+  const titles = entries.map(([, m]) => m.title);
+  const descriptions = entries.map(([, m]) => m.description);
+  assert.equal(new Set(titles).size, titles.length, 'titles are unique');
+  assert.equal(new Set(descriptions).size, descriptions.length, 'descriptions are unique');
+  for (const p of seo.PUBLIC_PAGES) assert.ok(seo.PAGE_SEO[p], `${p} has metadata`);
+  for (const [p, m] of entries) {
+    assert.ok(m.title.length >= 10 && m.title.length <= 75, `${p} title length ${m.title.length}`);
+    assert.ok(m.description.length >= 40 && m.description.length <= 180, `${p} description length ${m.description.length}`);
+    assert.match(m.title, /ForexOrbit Academy/, `${p} names the site`);
+    assert.doesNotMatch(`${m.title} ${m.description}`, /\b(best|#1|guaranteed|\d+[,\d]* (students|learners))\b/i, `${p}: no unsupported claims`);
+  }
+});
+
+test('page metadata: each public page renders its own tags (no page falls back to the site default)', () => {
+  const uses = {
+    '/': ['pages/index.tsx', /<PageSeo path="\/" /],
+    '/courses': ['pages/courses/index.tsx', /path="\/courses"/],
+    '/about': ['pages/about.tsx', /<PageSeo path="\/about" \/>/],
+    '/how-it-works': ['pages/how-it-works.tsx', /<PageSeo path="\/how-it-works" \/>/],
+    '/pricing': ['pages/pricing.tsx', /path="\/pricing"/],
+    '/help': ['pages/help.tsx', /<PageSeo path="\/help" \/>/],
+    '/support': ['pages/support/index.tsx', /<PageSeo path="\/support" \/>/],
+    '/legal': ['pages/legal/index.tsx', /<PageSeo path="\/legal" \/>/],
+    '/privacy': ['pages/privacy.tsx', /<PageSeo path="\/privacy" \/>/],
+    '/terms': ['pages/terms.tsx', /<PageSeo path="\/terms" \/>/],
+    '/forgot-password': ['pages/forgot-password.tsx', /<PageSeo path="\/forgot-password" \/>/],
+    '/reset-password': ['pages/reset-password.tsx', /<PageSeo path="\/reset-password" \/>/],
+  };
+  for (const [p, [file, pattern]] of Object.entries(uses)) assert.match(read(file), pattern, `${p} in ${file}`);
+  // Sign-in, sign-up and verification render through AuthFrame, which marks them noindex.
+  assert.match(read('components/auth/AuthFrame.tsx'), /<PageSeo path=\{pathname\} noindex \/>/);
+  for (const f of ['pages/login.tsx', 'pages/signup.tsx', 'pages/verify-email.tsx']) assert.match(read(f), /<AuthFrame/);
+  // The old un-keyed tags that produced a second description are gone.
+  for (const f of ['pages/how-it-works.tsx', 'pages/pricing.tsx', 'pages/courses/[id]/preview.tsx']) assert.doesNotMatch(read(f), /<meta\s+name="description"/, f);
+  // Fixed broken links on /legal.
+  assert.doesNotMatch(read('pages/legal/index.tsx'), /\/legal\/(privacy-policy|terms-of-service)/);
+});
+
+function renderSeo(props) {
+  const code = ts.transpileModule(read('components/Seo.tsx'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+  const mod = { exports: {} };
+  const localRequire = (id) => {
+    if (id === 'next/head') return { __esModule: true, default: ({ children }) => React.createElement(React.Fragment, null, children) };
+    if (id === '@/lib/seo') return seo;
+    return require(id);
+  };
+  new Function('exports', 'require', 'module', code)(mod.exports, localRequire, mod);
+  return renderToStaticMarkup(React.createElement(mod.exports.default, props));
+}
+
+test('Seo component: keyed title, description, canonical, Open Graph, card and escaped JSON-LD', () => {
+  const html = renderSeo({ title: 'T', description: 'D', path: '/courses?x=1', jsonLd: [{ '@type': 'Thing', name: '</script><script>alert(1)</script>' }] });
+  assert.match(html, /<title>T<\/title>/);
+  assert.match(html, /<meta name="description" content="D"\/>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/forexorbit-academy\.top\/courses"\/>/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/forexorbit-academy\.top\/courses"\/>/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/forexorbit-academy\.top\/images\/og\/forexorbit-academy-og\.png"\/>/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image"\/>/);
+  assert.match(html, /<meta name="robots" content="index, follow, max-image-preview:large"\/>/);
+  assert.ok(!html.includes('</script><script>'), 'JSON-LD cannot close its script tag');
+  const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+  assert.equal(JSON.parse(json)['@graph'][0].name, '</script><script>alert(1)</script>');
+  const noindex = renderSeo({ title: 'Sign in', description: 'x', path: '/login', noindex: true });
+  assert.match(noindex, /<meta name="robots" content="noindex, follow"\/>/);
+  assert.ok(!noindex.includes('rel="canonical"'), 'no canonical on a noindex page');
+  // The default image exists and is 1200x630.
+  const png = fs.readFileSync(path.join(ROOT, 'public', seo.DEFAULT_OG_IMAGE));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Structured data
+// ---------------------------------------------------------------------------------------------
+
+test('structured data: organisation, site, breadcrumbs and course from real fields only; nothing invented', () => {
+  const org = seo.organizationLd({ email: 'support@example.com' });
+  assert.equal(org['@type'], 'EducationalOrganization');
+  assert.equal(org.url, `${ORIGIN}/`);
+  assert.equal(org.logo, `${ORIGIN}/icons/icon-512.png`);
+  assert.ok(fs.existsSync(path.join(ROOT, 'public/icons/icon-512.png')));
+  assert.equal(org.sameAs, undefined, 'no social profiles invented');
+  const crumbs = seo.breadcrumbLd([['Home', '/'], ['Courses', '/courses']]);
+  assert.deepEqual(crumbs.itemListElement.map((i) => [i.position, i.item]), [[1, `${ORIGIN}/`], [2, `${ORIGIN}/courses`]]);
+  const course = {
+    id: 'c'.repeat(24), title: 'Technical Basics', difficulty: 'beginner', category: 'technical', thumbnail: '/api/course-images/x.webp',
+    summaryText: 'Read candlesticks and support and resistance.', descriptionText: '', objectives: ['Read a candlestick'], prerequisites: '', free: false,
+    syllabus: [{ title: 'Module 1', lessons: [{ title: 'Candles', preview: true }] }],
+  };
+  const ld = seo.courseLd(course);
+  assert.equal(ld['@type'], 'Course');
+  assert.equal(ld.name, 'Technical Basics');
+  assert.equal(ld.url, `${ORIGIN}/courses/${'c'.repeat(24)}`);
+  assert.equal(ld.provider.name, 'ForexOrbit Academy');
+  assert.equal(ld.educationalLevel, 'Beginner');
+  assert.deepEqual(ld.teaches, ['Read a candlestick']);
+  assert.equal(ld.image, `${ORIGIN}/api/course-images/x.webp`);
+  assert.equal(ld.syllabusSections[0].description, 'Candles');
+  for (const invented of ['offers', 'aggregateRating', 'review', 'hasCourseInstance', 'numberOfCredits', 'educationalCredentialAwarded', 'instructor', 'isAccessibleForFree', 'coursePrerequisites']) {
+    assert.equal(ld[invented], undefined, `${invented} is not claimed`);
+  }
+  assert.equal(seo.courseLd({ ...course, free: true }).isAccessibleForFree, true, 'free only when every lesson is free');
+  const list = seo.courseListLd([{ id: 'c'.repeat(24), title: 'A' }, { id: 'bad', title: 'B' }]);
+  assert.equal(list.itemListElement.length, 1);
+});
+
+test('course metadata: unique per course, from the course\'s own words, within display length', () => {
+  const live = [
+    ['How to Spot Forex Scams', 'beginner', 'Forex is real, and so are the people who use it as a story to take money from beginners. This free course teaches you to recognise the most common scams.'],
+    ['Forex Trading Fundamentals', 'beginner', 'Complete introduction to Forex trading covering market basics, currency pairs, market operations, chart reading, risk management, and trading psychology.'],
+    ['Technical Basics', 'beginner', 'Learn essential technical analysis tools including candlestick patterns, support & resistance.'],
+    ['Technical Analysis', 'intermediate', 'Master technical analysis techniques including advanced candlestick patterns, indicators.'],
+    ['Trading Strategies', 'intermediate', 'Learn intermediate trading strategies including risk-reward ratios, position sizing.'],
+    ['Algorithmic Trading & Automation', 'advanced', 'Master algorithmic trading, Forex bots, backtesting, strategy optimization.'],
+    ['Professional Forex Trading', 'advanced', 'Advanced professional trading covering market sentiment analysis, hedging & leverage.'],
+  ];
+  const metas = live.map(([title, difficulty, descriptionText]) => seo.courseMeta({ title, difficulty, descriptionText, lessonCount: 10 }));
+  assert.equal(new Set(metas.map((m) => m.title)).size, live.length);
+  assert.equal(new Set(metas.map((m) => m.description)).size, live.length);
+  for (const [i, m] of metas.entries()) {
+    assert.ok(m.title.startsWith(live[i][0]), m.title);
+    assert.ok(m.title.length <= 70, m.title);
+    assert.ok(m.description.length <= 160, m.description);
+    assert.ok(m.description.startsWith(live[i][2].slice(0, 40)), 'the course\'s own description');
+  }
+  assert.equal(metas[1].title, 'Forex Trading Fundamentals: beginner forex course | ForexOrbit Academy');
+  assert.match(metas[2].description, /Beginner level, 10 lessons\.$/, 'a short description gains the course facts');
+  const bare = seo.courseMeta({ title: 'X', difficulty: 'odd' });
+  assert.equal(bare.title, 'X: forex course | ForexOrbit Academy');
+  assert.match(bare.description, /^X: a forex course at ForexOrbit Academy\.$/);
+});
+
+// ---------------------------------------------------------------------------------------------
+// The public course page
+// ---------------------------------------------------------------------------------------------
+
+const para = (marker, n = 60) => `${marker} ${Array.from({ length: n - 1 }, (_, i) => `word${i}`).join(' ')}.`;
+const textBlock = (id, lines) => ({ id, type: 'text', ops: lines.flatMap((l) => (typeof l === 'string' ? [{ insert: l }, { insert: '\n' }] : [{ insert: l.text }, { insert: '\n', attributes: l.attributes }])) });
+const headingBlock = (id, t, level = 2) => ({ id, type: 'heading', text: t, level });
+function previewableLesson(courseId, order, extra = {}) {
+  return {
+    _id: new ObjectId(), courseId, order, moduleId: 'm1', title: `Lesson ${order}`, contentFormat: 'blocks', description: 'LESSONDESCRIPTIONSECRET',
+    blocks: [
+      textBlock('b1', ['Intro line for the lesson.']),
+      headingBlock('b2', 'What you will learn', 3),
+      textBlock('b3', [{ text: 'Read a quote', attributes: { list: 'bullet' } }, { text: 'Spot a pip', attributes: { list: 'bullet' } }]),
+      headingBlock('b4', 'Part 1'),
+      textBlock('b5', [para('BODYSECRET', 500)]),
+    ],
+    ...extra,
+  };
+}
+
+async function seededCatalog() {
+  const db = paymentMemoryDb();
+  const main = new ObjectId();
+  const sameCategory = new ObjectId();
+  const sameLevel = new ObjectId();
+  const other = new ObjectId();
+  const draft = new ObjectId();
+  await db.collection('courses').insertMany([
+    {
+      _id: main, title: 'Technical Basics', status: 'published', category: 'technical', difficulty: 'beginner', thumbnail: '/api/course-images/t.webp',
+      summary: 'Read candlesticks and levels.', description: '<p>First paragraph &amp; more.</p><p>Second paragraph.</p>', objectives: ['Read a candlestick', 'Mark support'],
+      prerequisites: 'None', estimatedHours: 4, modules: [{ id: 'm1', title: 'Charts' }], updatedAt: new Date('2026-12-02T00:00:00Z'), internalNotes: 'STAFFSECRET',
+    },
+    { _id: other, title: 'Professional Forex Trading', status: 'published', category: 'trading', difficulty: 'advanced' },
+    { _id: sameLevel, title: 'Forex Trading Fundamentals', status: 'published', category: 'basics', difficulty: 'beginner' },
+    { _id: sameCategory, title: 'Technical Analysis', status: 'published', category: 'technical', difficulty: 'intermediate' },
+    { _id: draft, title: 'DRAFTCOURSE', status: 'draft', category: 'technical', difficulty: 'beginner' },
+  ]);
+  const id = String(main);
+  await db.collection('lessons').insertMany([1, 2, 3, 4, 5].map((n) => previewableLesson(id, n, n === 1 ? { title: 'Short opener', blocks: [textBlock('x', ['Too short to preview.'])] } : {})));
+  await db.collection('lessons').insertOne(previewableLesson(String(draft), 1));
+  return { db, id, draft: String(draft), sameCategory: String(sameCategory), sameLevel: String(sameLevel), other: String(other) };
+}
+
+test('public course: published course details, outline titles and preview flag; never lesson bodies or staff fields', async () => {
+  const { db, id, draft, sameCategory, sameLevel, other } = await seededCatalog();
+  const c = await loadPublicCourse(db, id, { publicFilter: publicCourseFilter() });
+  assert.equal(c.title, 'Technical Basics');
+  assert.equal(c.summaryText, 'Read candlesticks and levels.');
+  assert.deepEqual(c.descriptionParagraphs, ['First paragraph & more.', 'Second paragraph.']);
+  assert.deepEqual(c.objectives, ['Read a candlestick', 'Mark support']);
+  assert.equal(c.estimatedHours, 4);
+  assert.equal(c.lessonCount, 5);
+  assert.deepEqual(c.modules.map((m) => m.title), ['Charts']);
+  assert.deepEqual(c.modules[0].lessons.map((l) => l.title), ['Short opener', 'Lesson 2', 'Lesson 3', 'Lesson 4', 'Lesson 5']);
+  // The first lesson is too short, so the preview comes from the second (same rule as the preview page).
+  assert.deepEqual(c.modules[0].lessons.map((l) => l.preview), [false, true, false, false, false]);
+  assert.equal(c.previewLessonTitle, 'Lesson 2');
+  assert.equal(c.free, false);
+  assert.equal(c.updatedAt, '2026-12-02T00:00:00.000Z');
+  assert.deepEqual(c.related.map((r) => r.id), [sameCategory, sameLevel, other], 'same category, then same level');
+  const json = JSON.stringify(c);
+  for (const secret of ['BODYSECRET', 'LESSONDESCRIPTIONSECRET', 'STAFFSECRET', 'DRAFTCOURSE', 'What you will learn', 'Read a quote']) assert.ok(!json.includes(secret), `${secret} is not public`);
+  // Drafts, unknown ids and malformed ids have no public page.
+  assert.equal(await loadPublicCourse(db, draft, { publicFilter: publicCourseFilter() }), null);
+  assert.equal(await loadPublicCourse(db, new ObjectId().toHexString(), { publicFilter: publicCourseFilter() }), null);
+  assert.equal(await loadPublicCourse(db, '../x', { publicFilter: publicCourseFilter() }), null);
+});
+
+test('public course: free when every lesson is free; helpers', async () => {
+  const { db, id } = await seededCatalog();
+  await db.collection('lessons').updateMany({ courseId: id }, { $set: { isFreePreview: true } });
+  assert.equal((await loadPublicCourse(db, id, { publicFilter: publicCourseFilter() })).free, true);
+  assert.deepEqual(paragraphs('<h2>A</h2><p>B<br>C</p>'), ['A', 'B', 'C']);
+  assert.deepEqual(paragraphs(''), []);
+  assert.deepEqual(relatedCourses({ id: '1', category: 'x', difficulty: 'y' }, [{ id: '1', category: 'x', difficulty: 'y' }, { id: '2', category: 'z', difficulty: 'y' }]).map((r) => r.id), ['2']);
+});
+
+test('preview lookup: reads the bodies of candidate lessons only, with the same result as reading every lesson', async () => {
+  const { db, id } = await seededCatalog();
+  const lessons = db.collection('lessons');
+  const find = lessons.find.bind(lessons);
+  const calls = [];
+  lessons.find = (query, options) => { calls.push({ query, projection: options && options.projection }); return find(query, options); };
+  const rows = await P.listPublicPreviews(db, { publicFilter: publicCourseFilter() });
+  assert.deepEqual(rows, [{ courseId: id, lessonTitle: 'Lesson 2' }]);
+  const bodyReads = calls.filter((c) => c.projection && c.projection.blocks);
+  assert.equal(bodyReads.length, 1, 'one body read');
+  assert.ok(bodyReads[0].query._id.$in.length <= 3, 'at most the first three lessons per course');
+  assert.ok(calls.filter((c) => !(c.projection && c.projection.blocks)).every((c) => !c.projection.content && !c.projection.description), 'the outline read has no bodies');
+  // Same answer as choosePreview over every full lesson.
+  const course = await db.collection('courses').findOne({ _id: new ObjectId(id) });
+  const all = await find({ courseId: id }).toArray();
+  assert.equal(P.choosePreview(course, all).lesson.title, 'Lesson 2');
+  // A pinned lesson: only that one is read.
+  const pinned = all.find((l) => l.title === 'Lesson 4');
+  await db.collection('courses').updateOne({ _id: new ObjectId(id) }, { $set: { textPreview: { enabled: true, lessonId: String(pinned._id) } } });
+  calls.length = 0;
+  assert.deepEqual(await P.listPublicPreviews(db, { publicFilter: publicCourseFilter() }), [{ courseId: id, lessonTitle: 'Lesson 4' }]);
+  assert.equal(calls.find((c) => c.projection && c.projection.blocks).query._id.$in.length, 1);
+  // Switched off: no body is read at all.
+  await db.collection('courses').updateOne({ _id: new ObjectId(id) }, { $set: { textPreview: { enabled: false } } });
+  calls.length = 0;
+  assert.deepEqual(await P.listPublicPreviews(db, { publicFilter: publicCourseFilter() }), []);
+  assert.equal(calls.filter((c) => c.projection && c.projection.blocks).length, 0);
+});
+
+function renderPublicCourse(course) {
+  const code = ts.transpileModule(read('components/course/PublicCourseView.tsx'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
+  const mod = { exports: {} };
+  const stub = (name) => () => React.createElement('div', { 'data-stub': name });
+  const localRequire = (id) => {
+    if (id === '@/components/Header') return { __esModule: true, default: stub('header') };
+    if (id === '@/components/Footer') return { __esModule: true, default: stub('footer') };
+    if (id === '@/components/CourseHeroCover') return { __esModule: true, default: ({ title }) => React.createElement('h1', null, title) };
+    if (id === '@/components/course/CourseIntro') return { __esModule: true, default: ({ summary, objectives }) => React.createElement('div', null, React.createElement('p', null, summary), React.createElement('h2', null, 'What you will learn'), ...(objectives || []).map((o) => React.createElement('li', { key: o }, o))) };
+    if (id === '@/lib/difficulty-style') return { difficultyChip: () => 'chip-x' };
+    if (id === '@/lib/course-price') return require('../lib/course-price');
+    if (id === 'next/link') return { __esModule: true, default: ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children) };
+    if (id === '@/lib/login-redirect') return loadModule('lib/login-redirect.ts');
+    return require(id);
+  };
+  new Function('exports', 'require', 'module', code)(mod.exports, localRequire, mod);
+  return renderToStaticMarkup(React.createElement(mod.exports.default, { course }));
+}
+
+test('public course page: one H1, real details, outline, sign-up, preview and related links', async () => {
+  const { db, id, sameCategory } = await seededCatalog();
+  const course = await loadPublicCourse(db, id, { publicFilter: publicCourseFilter() });
+  const html = renderPublicCourse(course);
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
+  assert.match(html, /<h1>Technical Basics<\/h1>/);
+  assert.match(html, /Read candlesticks and levels\./);
+  assert.match(html, /Mark support/);
+  assert.match(html, /First paragraph &amp; more\./);
+  assert.match(html, /Course outline/);
+  assert.match(html, /Lesson 5/);
+  // Readable URLs everywhere on the page (lib/course-slug.js).
+  assert.equal(course.slug, 'technical-basics');
+  assert.match(html, /href="\/signup\?next=%2Fcourses%2Ftechnical-basics&amp;role=student"/);
+  assert.match(html, /href="\/login\?next=%2Fcourses%2Ftechnical-basics"/);
+  assert.match(html, /href="\/courses\/technical-basics\/preview"/);
+  assert.match(html, /href="\/courses\/technical-analysis"/);
+  assert.ok(!html.includes(`/courses/${id}`) && !html.includes(`/courses/${sameCategory}`), 'no id URLs');
+  // The price checkout charges (lib/course-price.js), with the fee wording.
+  assert.match(html, /data-testid="public-course-price"[\s\S]*₦10,000[\s\S]*One payment unlocks every lesson in this course\. No subscription\. Paystack adds its service fee at checkout\./);
+  const free = renderPublicCourse({ ...course, free: true });
+  assert.match(free, /data-testid="public-course-price"[\s\S]*>Free<[\s\S]*Every lesson, quizzes included, with a free account\./);
+  assert.ok(!free.includes('₦10,000'));
+  assert.ok(!free.includes('Unlocked with the full course'), 'no locks on a free course');
+  assert.match(html, /aria-label="Unlocked with the full course"/);
+  assert.match(html, /aria-label="Breadcrumb"[\s\S]*href="\/"[\s\S]*href="\/courses"/);
+  assert.ok(!html.includes('BODYSECRET'));
+});
+
+test('course page: public view for visitors, member view after sign-in, noindex when the course is not public', () => {
+  const page = read('pages/courses/[id].tsx');
+  assert.match(page, /export const getStaticPaths: GetStaticPaths = async \(\) => \(\{ paths: \[\], fallback: 'blocking' \}\)/);
+  assert.match(page, /const found = await resolveCourseRef\(db, ref, \{ publicFilter \}\);/);
+  assert.match(page, /if \(!found\) return \{ notFound: true/);
+  assert.match(page, /if \(found\.kind === 'public' && !found\.canonical\) \{\s+return \{ redirect: \{ destination: `\/courses\/\$\{found\.slug\}`, permanent: true \}/, 'id URLs move permanently');
+  assert.match(page, /if \(found\.kind === 'stored'\) return \{ redirect: \{ destination: `\/courses\/\$\{found\.id\}`, permanent: false \}/);
+  assert.match(page, /loadPublicCourse\(db, found\.id, \{ publicFilter \}\)/);
+  assert.match(page, /const id = publicCourse\?\.id \?\? router\.query\.id;/, 'the member view works on a readable URL');
+  assert.match(page, /\{ price: \{ amount: COURSE_PRICE_KOBO \/ 100, currency: COURSE_CURRENCY \} \}/);
+  const preview = read('pages/courses/[id]/preview.tsx');
+  assert.match(preview, /if \(!found\.canonical\) return \{ redirect: \{ destination: `\/courses\/\$\{found\.slug\}\/preview`, permanent: true \} \};/);
+  assert.match(page, /revalidate: PUBLIC_COURSE_REVALIDATE_SECONDS/);
+  assert.match(page, /if \(publicCourse\) return <PublicCourseView course=\{publicCourse\} \/>;/);
+  assert.match(page, /!isAuthenticated && !publicCourse\) goToLogin\(\)/, 'only a non-public course sends visitors to sign in');
+  assert.match(page, /<meta key="robots" name="robots" content="noindex, nofollow" \/>/);
+  // The member view still loads lessons and the course from the authenticated APIs.
+  assert.match(page, /useCourse\(id, canFetch\)/);
+  assert.match(page, /useLessons\(id, canFetch\)/);
+  const catalogue = read('pages/courses/index.tsx');
+  assert.match(catalogue, /export const getStaticProps/);
+  assert.match(catalogue, /useCourses\(filters, \{ initialCourses \}\)/);
+});
+
+test('sitemap route: canonical origin, cached, and the preview lookup has a time limit', () => {
+  const route = read('pages/api/seo/[file].ts');
+  assert.match(route, /robotsTxt\(SITE_ORIGIN\)/);
+  assert.match(route, /sitemapXml\(SITE_ORIGIN, courses\)/);
+  assert.match(route, /withTimeout\(listPublicPreviews\(/);
+  assert.match(route, /SITEMAP_TTL_MS/);
+  assert.equal(seo.SITE_ORIGIN, ORIGIN);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Readable URLs (lib/course-slug.js) and course prices
+// ---------------------------------------------------------------------------------------------
+
+const S = require('../lib/course-slug');
+
+test('slugs: readable, ASCII, bounded, never an id; collisions get a stable id suffix', () => {
+  assert.equal(S.slugify('Algorithmic Trading & Automation'), 'algorithmic-trading-and-automation');
+  assert.equal(S.slugify('How to Spot Forex Scams'), 'how-to-spot-forex-scams');
+  assert.equal(S.slugify('Trader’s Psychology: Ça va?'), 'traders-psychology-ca-va');
+  assert.equal(S.slugify('   '), 'course');
+  assert.equal(S.slugify('b'.repeat(24)), 'course', 'a slug can never look like an id');
+  assert.ok(S.slugify('word '.repeat(40)).length <= S.MAX_SLUG - 7);
+  assert.equal(S.isValidSlug('technical-basics'), true);
+  for (const bad of ['Technical', 'a--b', '-a', 'a b', '../x', 'f'.repeat(24), '', null]) assert.equal(S.isValidSlug(bad), false, String(bad));
+  const a = `${'a'.repeat(23)}1`;
+  const b = `${'a'.repeat(23)}2`;
+  const c = `${'a'.repeat(23)}3`;
+  const map = S.assignSlugs([{ _id: b, title: 'Forex Basics' }, { _id: a, title: 'Forex Basics' }, { _id: c, title: 'Other', slug: 'forex-basics-x' }]);
+  assert.equal(map.get(a), 'forex-basics', 'the older course keeps the plain slug');
+  assert.equal(map.get(b), 'forex-basics-aaaaa2');
+  assert.equal(map.get(c), 'forex-basics-x', 'a stored slug is used as it is');
+  // A derived slug never takes a stored one.
+  const m2 = S.assignSlugs([{ _id: a, title: 'X', slug: 'forex-basics' }, { _id: b, title: 'Forex Basics' }]);
+  assert.equal(m2.get(b), 'forex-basics-aaaaa2');
+  assert.equal(S.coursePathSegment({ id: a, slug: 'x-y' }), 'x-y');
+  assert.equal(S.coursePathSegment({ id: a, slug: 'Bad Slug' }), a);
+});
+
+test('slugs: a URL resolves to a public course, an id to its redirect, a stored slug of a hidden course to its id', async () => {
+  const { db, id, draft } = await seededCatalog();
+  const pf = publicCourseFilter();
+  assert.deepEqual(await S.resolveCourseRef(db, 'technical-basics', { publicFilter: pf }), { kind: 'public', id, slug: 'technical-basics', canonical: true });
+  assert.deepEqual(await S.resolveCourseRef(db, id, { publicFilter: pf }), { kind: 'public', id, slug: 'technical-basics', canonical: false });
+  assert.deepEqual(await S.resolveCourseRef(db, draft, { publicFilter: pf }), { kind: 'id', id: draft }, 'a draft keeps its id URL, no redirect');
+  assert.equal(await S.resolveCourseRef(db, 'draftcourse', { publicFilter: pf }), null, 'a draft has no readable URL');
+  assert.equal(await S.resolveCourseRef(db, 'no-such-course', { publicFilter: pf }), null);
+  assert.equal(await S.resolveCourseRef(db, '../admin', { publicFilter: pf }), null);
+  await db.collection('courses').updateOne({ _id: new ObjectId(draft) }, { $set: { slug: 'old-archived-course' } });
+  assert.deepEqual(await S.resolveCourseRef(db, 'old-archived-course', { publicFilter: pf }), { kind: 'stored', id: draft });
+});
+
+test('slugs: publishing stores the URL a course already has; a new title never takes another course\'s URL', async () => {
+  const { db, id, draft } = await seededCatalog();
+  const pf = publicCourseFilter();
+  // A public course without a stored slug keeps the derived one it is served at.
+  const course = await db.collection('courses').findOne({ _id: new ObjectId(id) });
+  assert.equal(await S.slugToStore(db, course, { publicFilter: pf }), 'technical-basics');
+  // A draft titled like a live course gets the suffix, so the live course's URL does not move.
+  await db.collection('courses').updateOne({ _id: new ObjectId(draft) }, { $set: { title: 'Technical Basics' } });
+  const d = await db.collection('courses').findOne({ _id: new ObjectId(draft) });
+  assert.equal(await S.slugToStore(db, d, { publicFilter: pf }), `technical-basics-${draft.slice(-6)}`);
+  // Routes: publish stores it; a rename of a public course without a stored slug pins its current URL.
+  const status = read('pages/api/courses/[id]/status.ts');
+  assert.match(status, /decision\.to === 'published' && !isValidSlug\(course!\.slug\)\s+\? await slugToStore\(/);
+  assert.match(status, /\.\.\.\(slug \? \{ slug \} : \{\}\)/);
+  const update = read('pages/api/courses/[id].ts');
+  assert.match(update, /pinSlug = \(await publicSlugMap\(db, \{ publicFilter: publicCourseFilter\(\) \}\)\)\.get\(String\(course!\._id\)\)/);
+});
+
+test('backfill script: dry run plans the live slugs; apply writes only `slug` where missing; rollback removes it', async () => {
+  const { db, id } = await seededCatalog();
+  const script = require('../scripts/course-slugs.js');
+  const before = await db.collection('courses').findOne({ _id: new ObjectId(id) });
+  const rows = await script.plan(db);
+  assert.equal(rows.length, 4, 'the four published courses');
+  assert.ok(rows.find((r) => r.id === id && r.slug === 'technical-basics' && !r.conflict));
+  const written = await script.apply(db, rows);
+  assert.equal(written.length, 4);
+  const after = await db.collection('courses').findOne({ _id: new ObjectId(id) });
+  assert.equal(after.slug, 'technical-basics');
+  assert.deepEqual({ ...after, slug: undefined }, { ...before, slug: undefined }, 'nothing else changed, not even updatedAt');
+  assert.equal((await script.plan(db)).length, 0, 'a second run has nothing to do');
+  assert.equal(await script.rollback(db, written), 4);
+  assert.equal((await db.collection('courses').findOne({ _id: new ObjectId(id) })).slug, undefined);
+});
+
+test('sitemap, catalogue links and structured data use readable URLs; prices only as shown on the page', () => {
+  const a = 'a'.repeat(24);
+  const xml = seo.sitemapXml(ORIGIN, [{ id: a, slug: 'technical-basics', preview: true }, { id: 'b'.repeat(24), slug: 'BAD SLUG' }]);
+  assert.ok(xml.includes(`<loc>${ORIGIN}/courses/technical-basics</loc>`));
+  assert.ok(xml.includes(`<loc>${ORIGIN}/courses/technical-basics/preview</loc>`));
+  assert.ok(!xml.includes(`/courses/${a}`));
+  assert.ok(xml.includes(`/courses/${'b'.repeat(24)}</loc>`), 'an invalid slug falls back to the id');
+  const base = { id: a, slug: 'technical-basics', title: 'Technical Basics', difficulty: 'beginner', summaryText: 'x' };
+  const paid = seo.courseLd(base, { price: { amount: 10000, currency: 'NGN' } });
+  assert.equal(paid.url, `${ORIGIN}/courses/technical-basics`);
+  assert.deepEqual(paid.offers, [{ '@type': 'Offer', category: 'Paid', price: 10000, priceCurrency: 'NGN', url: `${ORIGIN}/courses/technical-basics` }]);
+  assert.equal(paid.hasCourseInstance, undefined, 'no workload is guessed');
+  const free = seo.courseLd({ ...base, free: true, estimatedHours: 1.5 }, { price: { amount: 10000, currency: 'NGN' } });
+  assert.equal(free.offers[0].category, 'Free');
+  assert.equal(free.offers[0].price, 0);
+  assert.deepEqual(free.hasCourseInstance, [{ '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: 'PT90M' }]);
+  assert.equal(seo.courseListLd([{ id: a, slug: 'technical-basics', title: 'T' }]).itemListElement[0].url, `${ORIGIN}/courses/technical-basics`);
+  // The displayed price is the checkout price.
+  const price = require('../lib/course-price');
+  assert.equal(price.COURSE_PRICE_KOBO / 100, 10000);
+  assert.equal(price.COURSE_CURRENCY, 'NGN');
+  // Public links: landing and catalogue cards use the slug; visitors open the course page, not sign-in.
+  const landing = read('pages/index.tsx');
+  assert.match(landing, /const coursePath = `\/courses\/\$\{course\.slug \|\| courseId\}`;/);
+  assert.match(landing, /const courseHref = !isAuthenticated && free \? `\$\{signupHref\(coursePath\)\}&role=student` : coursePath;/);
+  assert.match(read('components/CourseCard.tsx'), /const coursePath = `\/courses\/\$\{course\.slug \|\| courseId\}`;/);
+});

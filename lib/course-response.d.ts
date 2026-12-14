@@ -15,5 +15,7 @@ export function presentCourse(
     owned?: boolean;
     completed?: boolean;
     lessons?: unknown[];
+    /** Readable URL segment to report (lib/course-slug.js); else a stored valid slug is used. */
+    slug?: string;
   }
 ): { [key: string]: any };

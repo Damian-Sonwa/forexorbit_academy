@@ -9,6 +9,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Header from '@/components/Header';
+import { PageSeo } from '@/components/Seo';
 import Footer from '@/components/Footer';
 import { PasswordField } from '@/components/auth/PasswordField';
 import { ButtonLoadingState } from '@/components/loading';
@@ -95,6 +96,7 @@ export default function ResetPassword() {
       <Head>
         <meta name="referrer" content="no-referrer" />
       </Head>
+      <PageSeo path="/reset-password" />
       <Header />
 
       <main className="flex-1 flex items-center justify-center bg-neutral-50 py-8 sm:py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">

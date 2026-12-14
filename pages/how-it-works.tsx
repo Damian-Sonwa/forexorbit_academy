@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react';
-import Head from 'next/head';
+import { PageSeo } from '@/components/Seo';
 import Link from 'next/link';
 import BrandLogo from '@/components/BrandLogo';
 import ThemeToggle from '@/components/ThemeToggle';
@@ -107,13 +107,7 @@ export default function HowItWorks() {
 
   return (
     <div className="landing-shell min-h-screen text-white">
-      <Head>
-        <title>How it works | ForexOrbit Academy</title>
-        <meta
-          name="description"
-          content="How ForexOrbit Academy works: create an account, enroll in a course, learn lesson by lesson, practise on the demo desk, and track your progress."
-        />
-      </Head>
+      <PageSeo path="/how-it-works" />
 
       <header className="sticky top-0 z-40 border-b border-white/10 bg-brand-charcoal/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">

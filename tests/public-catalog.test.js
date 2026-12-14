@@ -70,9 +70,9 @@ test('reads only the card fields, in the stored order', async () => {
   assert.equal(db.calls[0].name, 'courses');
   // Published courses only, including courses stored before the lifecycle existed (Phase 4).
   assert.deepEqual(db.calls[0].query, { $or: [{ status: 'published' }, { status: { $exists: false } }] });
-  assert.deepEqual(db.calls[0].options.projection, { title: 1, description: 1, category: 1, difficulty: 1, thumbnail: 1 });
+  assert.deepEqual(db.calls[0].options.projection, { title: 1, description: 1, category: 1, difficulty: 1, thumbnail: 1, slug: 1 });
   assert.deepEqual(courses.map((c) => c.id), ['a1', 'b2']);
-  assert.deepEqual(Object.keys(courses[0]).sort(), ['_id', 'category', 'description', 'difficulty', 'free', 'id', 'thumbnail', 'title']);
+  assert.deepEqual(Object.keys(courses[0]).sort(), ['_id', 'category', 'description', 'difficulty', 'free', 'id', 'slug', 'thumbnail', 'title']);
 });
 
 test('a course whose every lesson is a free preview is marked free and listed first', async () => {
@@ -96,6 +96,6 @@ test('descriptions become short plain-text previews with entities decoded', asyn
 
 test('missing or non-string fields become empty strings so the page props serialize', async () => {
   const [course] = await loadPublicCatalog(recordingDb([{ _id: { toString: () => 'oid1' }, title: 7 }]));
-  assert.deepEqual(course, { _id: 'oid1', id: 'oid1', title: '', description: '', category: '', difficulty: '', thumbnail: '', free: false });
+  assert.deepEqual(course, { _id: 'oid1', id: 'oid1', title: '', description: '', category: '', difficulty: '', thumbnail: '', free: false, slug: 'course' });
   assert.doesNotThrow(() => JSON.stringify(course));
 });

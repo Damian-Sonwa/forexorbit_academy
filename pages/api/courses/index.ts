@@ -7,6 +7,8 @@ import { unexpectedBody } from '@/lib/public-error';
 
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { withAuth, AuthRequest } from '@/lib/auth-middleware';
+import { publicSlugMap } from '@/lib/course-slug';
+import { publicCourseFilter } from '@/lib/course-lifecycle';
 import { getDb } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
 import { decideCourseCreate, isStoredId } from '@/lib/account-access';
@@ -90,7 +92,10 @@ async function getCourses(req: AuthRequest, res: NextApiResponse) {
       thumbnail: 1,
       instructorId: 1,
       status: 1,
+      slug: 1,
     }).toArray();
+    // Readable URLs for public courses (lib/course-slug.js), derived where none is stored yet.
+    const slugs = await publicSlugMap(db, { publicFilter: publicCourseFilter() }).catch(() => new Map<string, string>());
     // Courses whose every lesson is a free preview are free (lib/free-courses.js).
     const freeIds = await freeCourseIds(db, coursesList.map((c) => String(c._id)));
     const views = [];
@@ -112,7 +117,7 @@ async function getCourses(req: AuthRequest, res: NextApiResponse) {
           } : {}),
         };
       }
-      views.push({ ...presentCourse({ ...course, description }, extras), ...(freeIds.has(String(course._id)) ? { free: true } : {}) });
+      views.push({ ...presentCourse({ ...course, description }, { ...extras, slug: slugs.get(String(course._id)) }), ...(freeIds.has(String(course._id)) ? { free: true } : {}) });
     }
 
     res.json(freeFirst(views));

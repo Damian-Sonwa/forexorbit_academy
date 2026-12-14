@@ -54,10 +54,17 @@ test('every HTML sink renders through the sanitizer (or is a fixed script)', () 
     for (const match of source.matchAll(re)) {
       sinks += 1;
       const value = match[1];
-      const ok = /sanitize(Html|ForStudentView)\(/.test(value) || /^lesson(Desc|Body)Student\b/.test(value.trim()) || (file.endsWith('_document.tsx') && value.trim().startsWith('`(function(){'));
+      // JSON-LD (components/Seo.tsx) is JSON, not HTML: lib/seo.js jsonLdScript escapes <, > and &,
+      // so its text can never close the script tag (checked below).
+      const ok = /sanitize(Html|ForStudentView)\(/.test(value) || /^lesson(Desc|Body)Student\b/.test(value.trim()) || (file.endsWith('_document.tsx') && value.trim().startsWith('`(function(){'))
+        || (file === path.join('components', 'Seo.tsx') && value.trim().startsWith('jsonLdScript('));
       assert.ok(ok, `${file}: ${value.trim().slice(0, 60)}`);
     }
   }
+  const { jsonLdScript } = require('../lib/seo');
+  const escaped = jsonLdScript({ name: '</script><img src=x onerror=alert(1)>&' });
+  assert.equal(/[<>&]/.test(escaped), false);
+  assert.equal(JSON.parse(escaped).name, '</script><img src=x onerror=alert(1)>&');
   // A floor, so the scan cannot silently match nothing. Phase 11: the student dashboard shows titles
   // as plain text (lib/plain-text.ts previewText) instead of sanitized HTML, removing two sinks.
   // Course builder: the duplicate course/lesson editors (instructor course page, lessons page and

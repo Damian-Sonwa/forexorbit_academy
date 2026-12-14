@@ -4,6 +4,7 @@
  */
 
 import Header from '@/components/Header';
+import { PageSeo } from '@/components/Seo';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
 import ContactChannels from '@/components/ContactChannels';
@@ -11,6 +12,7 @@ import ContactChannels from '@/components/ContactChannels';
 export default function HelpCenter() {
   return (
     <div className="min-h-screen flex flex-col">
+      <PageSeo path="/help" />
       <Header />
       
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

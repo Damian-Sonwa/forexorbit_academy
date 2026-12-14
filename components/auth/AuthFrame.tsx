@@ -7,6 +7,8 @@
  * (body[data-surface='auth']) supplies the glow and a quieter grid.
  */
 import Link from 'next/link';
+import { useRouter } from 'next/router';
+import { PageSeo } from '@/components/Seo';
 import type { ReactNode } from 'react';
 import { BookOpen, LineChart, MessageSquareText } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
@@ -40,8 +42,11 @@ export function AuthFrame({
   children: ReactNode;
   switcher: ReactNode;
 }) {
+  // Sign-in, sign-up and verification pages: own title, noindex (lib/seo.js NOINDEX_PAGES).
+  const { pathname } = useRouter();
   return (
     <div className="relative isolate flex min-h-screen flex-col text-ink">
+      <PageSeo path={pathname} noindex />
       {/* The homepage's contour lines, fixed behind the page (decorative). */}
       <div aria-hidden className="lx-auth-contours pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <HeroContours />
