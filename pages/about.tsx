@@ -3,7 +3,7 @@
  * can expect, and the line between education and trading services.
  *
  * Verified facts only (lib/site-identity.ts). The platform is independently founded and operated by
- * an individual and is not a registered company, broker or financial institution. The founder card
+ * an individual; it is not a broker, bank or financial institution. The founder card
  * shows only the details the owner approved in OPERATOR (name, a short descriptor and story), with an
  * abstract emblem instead of a photo; the page states the operating model either way.
  */
@@ -91,7 +91,7 @@ export default function About() {
 
         <div className="mt-10">
           <TrustSection id="who" title="Who runs ForexOrbit Academy">
-            <p>ForexOrbit Academy is <strong>independently founded and operated by an individual</strong>{hasFounder ? <>, {OPERATOR.founderName}</> : null}. It is not a registered company, a bank, a broker or a regulated investment firm, and it does not claim to be. Lessons are written and reviewed by instructors on the platform, whose accounts are approved before they can teach.</p>
+            <p>ForexOrbit Academy is <strong>independently founded and operated by an individual</strong>{hasFounder ? <>, {OPERATOR.founderName}</> : null}. It is not a bank, a broker or a regulated investment firm, and it does not claim to be. Lessons are written and reviewed by instructors on the platform, whose accounts are approved before they can teach.</p>
             {hasFounder && (
               <figure id="founder" className="!mt-6 flex scroll-mt-28 flex-col gap-5 overflow-hidden rounded-panel border border-line bg-surface-1 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6" data-testid="founder-card">
                 {OPERATOR.founderPhoto ? (

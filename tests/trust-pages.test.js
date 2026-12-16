@@ -68,7 +68,7 @@ test('trust pages: never claim a company registration, licence, regulation or gu
   // The operating model is stated plainly where it matters.
   for (const file of ['pages/about.tsx', 'pages/support/index.tsx', 'pages/terms.tsx', 'pages/privacy.tsx']) {
     assert.match(read(file), /independently founded and operated by an individual/, file);
-    assert.match(read(file), /not a registered company/, file);
+    assert.doesNotMatch(read(file), /registered company/, `${file}: the phrase was removed at the owner's request`);
   }
 });
 
@@ -146,7 +146,7 @@ test('policies: no phone number; 18+ (or older where the law requires); services
 test('governing law: Nigeria; talk first, voluntary mediation, Nigerian courts; consumers keep home protections', () => {
   const terms = read('pages/terms.tsx');
   assert.match(terms, /are governed by the laws of the Federal Republic of Nigeria\./);
-  assert.match(terms, /independently founded and operated by an individual in Nigeria, and is not a registered company/);
+  assert.match(terms, /independently founded and operated by an individual in Nigeria\./);
   assert.match(terms, /Mediation is voluntary and does not stop either of us from going to court\./);
   assert.match(terms, /The courts of Nigeria have jurisdiction over disputes\. If you are a consumer living outside Nigeria, you may also bring a claim in the courts where you live, and the mandatory consumer law of that country still protects you\./);
   assert.match(terms, /Federal Competition and Consumer Protection Act 2018/);

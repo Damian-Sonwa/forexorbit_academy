@@ -53,7 +53,7 @@ const ENQUIRIES: Enquiry[] = [
     Icon: Briefcase,
     title: 'Business enquiries',
     text: 'Partnerships, teaching on the platform, media or other professional requests.',
-    include: 'ForexOrbit Academy is operated by an individual, not a registered company, so there are no company registration details to share.',
+    include: 'Tell us who you are, what you have in mind, and how to reach you.',
     actions: [{ label: 'Send a business enquiry', href: supportMailto('Business enquiry'), address: SUPPORT_EMAIL, primary: true }],
   },
   {
@@ -115,7 +115,7 @@ export default function ContactPage() {
         <section aria-labelledby="who-title" className="mt-10 rounded-panel border border-line bg-surface-2 p-5 sm:p-6">
           <h2 id="who-title" className="text-base font-semibold text-ink">Who you are writing to</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-            ForexOrbit Academy is an online forex education platform, independently founded and operated by an individual. It is not a registered company, a broker or a financial institution. We cannot give personal trading or investment advice, and we never ask for your card details or passwords by email.
+            ForexOrbit Academy is an online forex education platform, independently founded and operated by an individual. It is not a broker or a financial institution. We cannot give personal trading or investment advice, and we never ask for your card details or passwords by email.
           </p>
           <p className="mt-2 text-sm"><Link href="/about#who" className="font-medium text-[var(--fo-brand-strong)] underline-offset-4 hover:underline">More about who runs ForexOrbit Academy</Link></p>
         </section>

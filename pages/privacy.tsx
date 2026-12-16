@@ -53,7 +53,7 @@ export default function Privacy() {
         updated={POLICY_UPDATED.privacy}
       >
         <TrustSection id="who" title="1. Who is responsible for your data">
-          <p>ForexOrbit Academy is independently founded and operated by an individual{OPERATOR.founderName ? <>, {OPERATOR.founderName},</> : null} who is responsible for the personal data described here (the &ldquo;controller&rdquo;). It is not a registered company. You can reach us about privacy at <a href={supportMailto('Privacy request')}>{SUPPORT_EMAIL}</a>.</p>
+          <p>ForexOrbit Academy is independently founded and operated by an individual{OPERATOR.founderName ? <>, {OPERATOR.founderName},</> : null} who is responsible for the personal data described here (the &ldquo;controller&rdquo;). You can reach us about privacy at <a href={supportMailto('Privacy request')}>{SUPPORT_EMAIL}</a>.</p>
         </TrustSection>
 
         <TrustSection id="laws" title="2. Which laws apply">

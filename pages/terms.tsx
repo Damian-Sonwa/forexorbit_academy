@@ -31,7 +31,7 @@ export default function Terms() {
         updated={POLICY_UPDATED.terms}
       >
         <TrustSection id="about" title="1. About these terms">
-          <p>ForexOrbit Academy (&ldquo;ForexOrbit&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is an online forex education platform offering educational materials, courses and simulated trading. It is independently founded and operated by an individual in Nigeria, and is not a registered company. These terms are an agreement between you and the operator of ForexOrbit Academy.</p>
+          <p>ForexOrbit Academy (&ldquo;ForexOrbit&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is an online forex education platform offering educational materials, courses and simulated trading. It is independently founded and operated by an individual in Nigeria. These terms are an agreement between you and the operator of ForexOrbit Academy.</p>
           <p>By creating an account or using the platform you accept these terms and our <Link href="/privacy">privacy policy</Link>. Our <Link href="/cookies">Cookie Policy</Link> explains the cookies we use and your choices about them. If you do not accept these terms, please do not use ForexOrbit Academy.</p>
         </TrustSection>
 
