@@ -27,6 +27,7 @@ const TRUST_FILES = {
   '/refunds': 'pages/refunds.tsx',
   '/risk-disclosure': 'pages/risk-disclosure.tsx',
   '/disclaimer': 'pages/disclaimer.tsx',
+  '/cookies': 'pages/cookies.tsx',
   '/legal': 'pages/legal/index.tsx',
 };
 
@@ -71,14 +72,27 @@ test('trust pages: never claim a company registration, licence, regulation or gu
   }
 });
 
-test('founder: no personal details until the owner supplies and approves them', () => {
-  for (const field of ['founderName', 'founderRole', 'founderStory', 'founderPhoto']) {
-    assert.match(identity, new RegExp(`\\b${field}: null,`), `${field} stays null until approved`);
+test('founder: only the details the owner approved (16 Dec 2026); abstract emblem, no photo', () => {
+  // Approved: name, a descriptor, role and a short story. Nothing else personal.
+  assert.match(identity, /founderName: 'Mr\. Damian SM',/);
+  assert.match(identity, /founderPlainName: 'Damian SM',/);
+  assert.match(identity, /founderHonorific: 'Mr\.',/);
+  assert.match(identity, /founderDescriptor: 'Software developer with a passion for the currency markets',/);
+  assert.match(identity, /founderPhoto: null,/, 'no photograph');
+  for (const field of ['Address', 'Phone', 'Email', 'Birth', 'Qualification', 'Employer']) {
+    assert.doesNotMatch(identity, new RegExp(`founder${field}`), `no founder${field}`);
   }
   const about = read('pages/about.tsx');
   assert.match(about, /const hasFounder = Boolean\(OPERATOR\.founderName\);/);
   assert.match(about, /\{hasFounder && \(/, 'the founder card renders only with an approved name');
-  // Structured data never carries a person, address or phone number.
+  assert.match(about, /<FounderEmblem className=/, 'the abstract emblem stands in for a photo');
+  assert.match(read('components/trust/FounderEmblem.tsx'), /role="img" aria-label=\{title\}/);
+  // The Person node carries only the visible, approved facts.
+  const person = about.slice(about.indexOf("'@type': 'Person'"), about.indexOf('breadcrumbLd(['));
+  for (const key of ['image', 'address', 'telephone', 'email', 'sameAs', 'alumniOf', 'hasCredential', 'award', 'birthDate']) {
+    assert.ok(!person.includes(`${key}:`), `founder has no ${key}`);
+  }
+  // The site-wide organization never carries a person, address or phone number.
   const org = seo.organizationLd({ email: 'support@mail.forexorbit-academy.top' });
   for (const key of ['founder', 'address', 'telephone', 'legalName', 'taxID', 'vatID', 'aggregateRating', 'award']) {
     assert.ok(!(key in org), `organization has no ${key}`);
@@ -116,4 +130,34 @@ test('risk disclosure: substantial risk stated and simulated results never prese
   assert.match(risk, /do not represent real trading performance/);
   assert.match(risk, /data-nosnippet/, 'the warning box stays out of search snippets');
   assert.match(read('pages/disclaimer.tsx'), /not financial, investment, tax or legal advice/);
+});
+
+test('policies: no phone number; 18+ (or older where the law requires); services match what is live', () => {
+  for (const file of ['pages/terms.tsx', 'pages/privacy.tsx', 'pages/support/index.tsx', 'pages/about.tsx']) {
+    assert.doesNotMatch(read(file), /tel:|\+234|813 244/, `${file}: no phone number`);
+  }
+  assert.match(read('pages/terms.tsx'), /at least 18 years old to create an account, or older if the law where you live sets a higher age/);
+  const privacy = read('pages/privacy.tsx');
+  assert.match(privacy, /\['Zoom or Google Meet', 'Consultation meetings'/);
+  // No in-app video-call or advertising provider is listed (none is live); the policy may say it uses no ad cookies.
+  assert.doesNotMatch(privacy, /Agora|\['Advertising|ad network|ads in some free lessons/i, 'no in-app video calls or ads are live');
+});
+
+test('governing law: Nigeria; talk first, voluntary mediation, Nigerian courts; consumers keep home protections', () => {
+  const terms = read('pages/terms.tsx');
+  assert.match(terms, /are governed by the laws of the Federal Republic of Nigeria\./);
+  assert.match(terms, /independently founded and operated by an individual in Nigeria, and is not a registered company/);
+  assert.match(terms, /Mediation is voluntary and does not stop either of us from going to court\./);
+  assert.match(terms, /The courts of Nigeria have jurisdiction over disputes\. If you are a consumer living outside Nigeria, you may also bring a claim in the courts where you live, and the mandatory consumer law of that country still protects you\./);
+  assert.match(terms, /Federal Competition and Consumer Protection Act 2018/);
+  assert.match(terms, /Nigeria Data Protection Act 2023/);
+  // Never a forced-arbitration clause or a class-action waiver against consumers.
+  assert.doesNotMatch(terms, /arbitrat|class action|waive your right/i);
+  // Education only: no licence or regulatory approval is claimed.
+  assert.match(terms, /It holds no licence from, and is not regulated by, any financial regulator, including the Securities and Exchange Commission, Nigeria and the Central Bank of Nigeria, and it does not claim to be\./);
+  const privacy = read('pages/privacy.tsx');
+  assert.match(privacy, /<TrustSection id="laws" title="2\. Which laws apply">/);
+  assert.match(privacy, /the <strong>Nigeria Data Protection Act 2023<\/strong> applies/);
+  assert.match(privacy, /the <strong>GDPR<\/strong> or the <strong>UK GDPR<\/strong> also applies to your data/);
+  assert.match(read('pages/refunds.tsx'), /Federal Competition and Consumer Protection Commission/);
 });

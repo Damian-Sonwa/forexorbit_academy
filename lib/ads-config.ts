@@ -1,39 +1,39 @@
 /**
  * Client-side ad configuration (NEXT_PUBLIC_* only).
+ *
+ * Ads need two things: the deployment must configure a provider, AND the visitor must have opted in
+ * to advertising cookies (lib/consent.ts). Without consent every ad component renders nothing and
+ * no ad script is requested. No provider is configured in production today (December 2026).
  */
 
 import { isPropellerAdsConfigured } from '@/lib/propeller-ads-placements';
+import { hasConsent } from '@/lib/consent';
 
 export type AdsProvider = 'adsense' | 'admob' | 'propellerads' | 'none';
 
-export function getClientAdsConfig(): {
+type AdsConfig = {
   enabled: boolean;
   provider: AdsProvider;
   adsenseClient?: string;
   adsenseBannerSlot?: string;
   admobBannerSlot?: string;
-} {
-  if (typeof window === 'undefined') {
-    return { enabled: false, provider: 'none' };
-  }
-  if (process.env.NEXT_PUBLIC_ADS_ENABLED === 'false') {
-    return { enabled: false, provider: 'none' };
-  }
+};
+
+const OFF: AdsConfig = { enabled: false, provider: 'none' };
+
+/** What this deployment configures, ignoring consent (cookie settings use it to show the category). */
+export function getConfiguredAdsConfig(): AdsConfig {
+  if (process.env.NEXT_PUBLIC_ADS_ENABLED === 'false') return OFF;
 
   const raw = (process.env.NEXT_PUBLIC_ADS_PROVIDER || 'none').toLowerCase();
   const provider = raw as AdsProvider;
   const safeProvider: AdsProvider =
     provider === 'adsense' || provider === 'admob' || provider === 'propellerads' ? provider : 'none';
 
-  if (safeProvider === 'none') {
-    return { enabled: false, provider: 'none' };
-  }
+  if (safeProvider === 'none') return OFF;
 
   if (safeProvider === 'propellerads') {
-    return {
-      enabled: isPropellerAdsConfigured(),
-      provider: 'propellerads',
-    };
+    return isPropellerAdsConfigured() ? { enabled: true, provider: 'propellerads' } : OFF;
   }
 
   return {
@@ -43,4 +43,16 @@ export function getClientAdsConfig(): {
     adsenseBannerSlot: process.env.NEXT_PUBLIC_ADSENSE_BANNER_SLOT || undefined,
     admobBannerSlot: process.env.NEXT_PUBLIC_ADMOB_WEB_BANNER_SLOT || undefined,
   };
+}
+
+/** True when this deployment has an ad provider configured. */
+export function adsConfigured(): boolean {
+  return getConfiguredAdsConfig().enabled;
+}
+
+/** The ad configuration to use now: off on the server and until the visitor consents to advertising. */
+export function getClientAdsConfig(): AdsConfig {
+  if (typeof window === 'undefined') return OFF;
+  if (!hasConsent('advertising')) return OFF;
+  return getConfiguredAdsConfig();
 }

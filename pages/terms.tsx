@@ -3,8 +3,13 @@
  * education platform independently operated by an individual (lib/site-identity.ts); one-time course
  * payments through Paystack; a simulated practice desk; certificates not offered.
  *
+ * Governing law (owner decision, 16 December 2026): Nigeria is the country of operation and the
+ * laws of the Federal Republic of Nigeria govern these terms; Nigerian courts have jurisdiction,
+ * while consumers keep the mandatory protections and courts of the country where they live
+ * (section 14). Consumer law: the Federal Competition and Consumer Protection Act 2018.
+ *
  * NEEDS PROFESSIONAL REVIEW before relying on it: liability limits, the user-content licence,
- * termination, and the governing law and courts (not stated until the owner confirms the country).
+ * termination, and the dispute clause.
  * See docs/audits/FOREXORBIT_FOUNDER_IDENTITY_AND_TRUST_IMPLEMENTATION.md.
  */
 import Link from 'next/link';
@@ -26,17 +31,17 @@ export default function Terms() {
         updated={POLICY_UPDATED.terms}
       >
         <TrustSection id="about" title="1. About these terms">
-          <p>ForexOrbit Academy (&ldquo;ForexOrbit&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is an online forex education platform, independently founded and operated by an individual. It is not a registered company. These terms are an agreement between you and the operator of ForexOrbit Academy.</p>
-          <p>By creating an account or using the platform you accept these terms and our <Link href="/privacy">privacy policy</Link>. If you do not accept them, please do not use ForexOrbit Academy.</p>
+          <p>ForexOrbit Academy (&ldquo;ForexOrbit&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) is an online forex education platform offering educational materials, courses and simulated trading. It is independently founded and operated by an individual in Nigeria, and is not a registered company. These terms are an agreement between you and the operator of ForexOrbit Academy.</p>
+          <p>By creating an account or using the platform you accept these terms and our <Link href="/privacy">privacy policy</Link>. Our <Link href="/cookies">Cookie Policy</Link> explains the cookies we use and your choices about them. If you do not accept these terms, please do not use ForexOrbit Academy.</p>
         </TrustSection>
 
         <TrustSection id="service" title="2. What ForexOrbit Academy provides">
           <p>ForexOrbit Academy provides forex education: courses, lessons, quizzes, practical tasks, a simulated practice desk with virtual funds, instructor feedback, community rooms and consultations.</p>
-          <p><strong>It is education only.</strong> ForexOrbit Academy is not a broker, bank, investment adviser or regulated financial firm. It does not execute trades, hold or manage money, or give personal financial advice. See the <Link href="/disclaimer">educational disclaimer</Link> and the <Link href="/risk-disclosure">risk disclosure</Link>.</p>
+          <p><strong>It is education only.</strong> ForexOrbit Academy is not a broker, bank, investment adviser or regulated financial firm. It does not execute trades, hold or manage money, or give personal financial advice. It holds no licence from, and is not regulated by, any financial regulator, including the Securities and Exchange Commission, Nigeria and the Central Bank of Nigeria, and it does not claim to be. See the <Link href="/disclaimer">educational disclaimer</Link> and the <Link href="/risk-disclosure">risk disclosure</Link>.</p>
         </TrustSection>
 
         <TrustSection id="eligibility" title="3. Who can use it">
-          <p>You must be at least 18 years old to create an account. You must give accurate information when you register and keep it up to date.</p>
+          <p>You must be at least 18 years old to create an account, or older if the law where you live sets a higher age for financial services or for agreeing to these terms. Brokers set their own minimum ages for real trading, often higher. You must give accurate information when you register and keep it up to date.</p>
         </TrustSection>
 
         <TrustSection id="accounts" title="4. Accounts and roles">
@@ -94,7 +99,7 @@ export default function Terms() {
           <ul>
             <li>The platform and its content are provided for education &ldquo;as is&rdquo;. We do not guarantee any learning outcome or trading result.</li>
             <li>We are not responsible for trading losses or financial decisions you make, whether or not they are based on anything you learned here.</li>
-            <li>To the extent the law allows, we are not liable for indirect or consequential losses. Nothing in these terms limits liability that cannot be limited by law, or takes away your statutory rights.</li>
+            <li>To the extent the law allows, we are not liable for indirect or consequential losses. Nothing in these terms limits liability that cannot be limited by law, or takes away your statutory rights (section 13).</li>
           </ul>
         </TrustSection>
 
@@ -102,13 +107,39 @@ export default function Terms() {
           <p>We may suspend or close an account that breaks these terms or is used for fraud. You can ask us to close your account at any time by <a href={supportMailto('Close my account')}>emailing support</a>. What happens to your data is described in the <Link href="/privacy#retention">privacy policy</Link>.</p>
         </TrustSection>
 
-        <TrustSection id="changes" title="13. Changes to these terms">
+        <TrustSection id="consumer-rights" title="13. Your rights as a consumer">
+          <p>Nothing in these terms removes or limits rights you have by law and cannot give up, including:</p>
+          <ul>
+            <li>your rights under Nigeria&rsquo;s <strong>Federal Competition and Consumer Protection Act 2018</strong>, such as the right to services of the quality described and to fair and honest dealing;</li>
+            <li>if you live outside Nigeria, the <strong>mandatory consumer protections of the country where you live</strong> (for example the 14-day right to cancel for consumers in the United Kingdom and the European Union, described in the <Link href="/refunds#rights">refund policy</Link>);</li>
+            <li>your data-protection rights under the Nigeria Data Protection Act 2023 and, where it applies to you, the GDPR or UK GDPR (see the <Link href="/privacy">privacy policy</Link>).</li>
+          </ul>
+        </TrustSection>
+
+        <TrustSection id="law" title="14. Governing law and disputes">
+          <ul>
+            <li><strong>Governing law.</strong> These terms, and any dispute about them or about ForexOrbit Academy, are governed by the laws of the Federal Republic of Nigeria.</li>
+            <li><strong>Talk to us first.</strong> Most problems are solved quickly by email. Write to <a href={supportMailto('Complaint')}>{SUPPORT_EMAIL}</a>, say what happened and what you would like us to do, and we will try in good faith to resolve it with you within 30 days.</li>
+            <li><strong>Mediation.</strong> If that does not resolve it, either of us may suggest mediation, for example at a Multi-Door Courthouse in Nigeria. Mediation is voluntary and does not stop either of us from going to court.</li>
+            <li><strong>Courts.</strong> The courts of Nigeria have jurisdiction over disputes. If you are a consumer living outside Nigeria, you may also bring a claim in the courts where you live, and the mandatory consumer law of that country still protects you.</li>
+            <li><strong>Regulators.</strong> You can also complain to the Federal Competition and Consumer Protection Commission (consumer matters) or the Nigeria Data Protection Commission (personal data), or to the consumer or data-protection authority where you live.</li>
+          </ul>
+        </TrustSection>
+
+        <TrustSection id="general" title="15. General">
+          <ul>
+            <li>If a court finds part of these terms invalid, the rest stays in force.</li>
+            <li>If we do not enforce a term straight away, we can still enforce it later.</li>
+            <li>These terms, the policies they link to, and anything shown to you at checkout are the whole agreement about using ForexOrbit Academy. They are written in English.</li>
+          </ul>
+        </TrustSection>
+
+        <TrustSection id="changes" title="16. Changes to these terms">
           <p>We may update these terms. The date at the top shows the latest version. If a change is significant we will tell signed-in users. Using the platform after a change means you accept the updated terms.</p>
         </TrustSection>
 
-        <TrustSection id="contact" title="14. Contact">
+        <TrustSection id="contact" title="17. Contact">
           <p>Questions about these terms: <a href={supportMailto('Terms of service')}>{SUPPORT_EMAIL}</a>, or see the <Link href="/support">contact page</Link>.</p>
-          <p>Phone: <a href="tel:+2348132446354">+234 813 244 6354</a></p>
         </TrustSection>
       </TrustLayout>
     </>

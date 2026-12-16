@@ -102,10 +102,12 @@ test('page: the new styles are scoped and the display face is loaded once', () =
   // Owner's choice (December 2026): an education app reads in plain, reading-friendly faces.
   // Headings use Poppins and labels Inter, the fonts the whole app already loads; the decorative
   // serif, condensed display face and monospace were tried and removed.
+  // The fonts are self-hosted since the cookie review (styles/fonts.css; tests/cookie-consent.test.js).
   const doc = read('pages/_document.tsx');
-  assert.match(doc, /family=Inter:/);
-  assert.match(doc, /family=Poppins:/);
-  for (const gone of ['Instrument+Serif', 'IBM+Plex+Mono', 'Big+Shoulders']) assert.ok(!doc.includes(gone), gone);
+  const fonts = read('styles/fonts.css');
+  assert.match(fonts, /font-family: 'Inter';/);
+  assert.match(fonts, /font-family: 'Poppins';/);
+  for (const gone of ['Instrument', 'IBM Plex', 'Big Shoulders']) assert.ok(!doc.includes(gone) && !fonts.includes(gone), gone);
   assert.match(css, /--lx-serif: 'Poppins', 'Inter', system-ui, sans-serif;/);
   assert.match(css, /--lx-mono: 'Inter', system-ui, sans-serif;/);
   assert.match(css, /\.lx em,\s*\.lx-dash em \{\s*font-style: normal;/, 'no decorative italics in headings');
@@ -177,8 +179,9 @@ test('dashboard: the market card uses the tested session logic', () => {
 
 test('app: one pair of reading fonts everywhere; monospace only where characters must be told apart', () => {
   // Inter for text, Poppins for headings (tailwind fontFamily sans and display); nothing else loads.
-  const doc = read('pages/_document.tsx');
-  const families = [...doc.matchAll(/family=([A-Za-z+]+)/g)].map((m) => m[1]);
+  // Self-hosted (styles/fonts.css): exactly these two families are declared.
+  const fonts = read('styles/fonts.css');
+  const families = [...new Set([...fonts.matchAll(/font-family: '([^']+)'/g)].map((m) => m[1]))];
   assert.deepEqual(families.sort(), ['Inter', 'Poppins']);
   const tw = read('tailwind.config.js');
   assert.match(tw, /sans: \['Inter'/);

@@ -21,6 +21,7 @@ import { messageFromUnknown } from '@/lib/public-error';
 import type { GetStaticProps } from 'next';
 import Link from 'next/link';
 import BrandLogo from '@/components/BrandLogo';
+import CookieSettingsButton from '@/components/CookieSettingsButton';
 import { FEEDBACK_EMAIL, SUPPORT_EMAIL, feedbackMailto, supportMailto } from '@/lib/contact';
 import ThemeToggle from '@/components/ThemeToggle';
 import HeroVisual from '@/components/landing/HeroVisual';
@@ -735,7 +736,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
           {[
             ['Learn', [['/courses', 'Courses'], ['/demo-trading', 'Practice desk'], ['/community', 'Community'], ['/consultations', 'Consultations']]],
             ['Information', [['/about', 'About & founder'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/help', 'Help'], ['/support', 'Contact']]],
-            ['Legal', [['/terms', 'Terms'], ['/privacy', 'Privacy'], ['/refunds', 'Refunds'], ['/risk-disclosure', 'Risk disclosure'], ['/disclaimer', 'Disclaimer']]],
+            ['Legal', [['/terms', 'Terms'], ['/privacy', 'Privacy'], ['/refunds', 'Refunds'], ['/risk-disclosure', 'Risk disclosure'], ['/disclaimer', 'Disclaimer'], ['/cookies', 'Cookie policy']]],
             ['Account', [['/login', 'Sign in'], ['/signup', 'Create an account'], ['/dashboard', 'Dashboard']]],
           ].map(([title, links]) => (
             <div key={title as string}>
@@ -753,7 +754,10 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
             <p className="max-w-3xl" data-testid="risk-notice" data-nosnippet>
               <strong className="font-semibold text-[var(--fo-text-muted)]">Risk notice.</strong> Trading foreign exchange on margin carries a high level of risk and may not be suitable for everyone; you can lose more than you expect. ForexOrbit Academy provides education only and nothing on this site is financial advice. The practice desk uses virtual funds on a simulated market.
             </p>
-            <p className="shrink-0">© {new Date().getFullYear()} ForexOrbit Academy</p>
+            <p className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
+              <span>© {new Date().getFullYear()} ForexOrbit Academy</span>
+              <CookieSettingsButton className="underline-offset-4 hover:text-[var(--fo-text)] hover:underline" />
+            </p>
           </div>
         </div>
       </footer>

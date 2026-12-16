@@ -86,19 +86,22 @@ test('sign-up: email and Google accounts record the inviter from the invite cook
   assert.match(signup, /\.\.\.referralFields\(referrerId, now\),/);
   assert.match(signup, /if \(referrerId\) appendSetCookie\(res, clearedReferralCookie\(\)\);/);
   const callback = read('pages/api/auth/google/callback.ts');
-  assert.match(callback, /flow\.mode === 'signup' \? await resolveReferrer\(db, referralCodeFromCookie\(req\.headers\.cookie\)\) : null/);
+  // The code sealed into the sign-in state comes first (no cookie consent needed), then the fo_ref cookie.
+  assert.match(callback, /flow\.mode === 'signup' \? await resolveReferrer\(db, flow\.ref \|\| referralCodeFromCookie\(req\.headers\.cookie\)\) : null/);
   assert.match(read('lib/google-oauth.js'), /\.\.\.\(referrerId \? require\('\.\/referrals'\)\.referralFields\(referrerId, now\) : \{\}\)/);
   assert.match(read('pages/_app.tsx'), /captureReferralFromUrl\(\);/);
 });
 
-test('invite link capture keeps a valid code for 30 days, nothing else', () => {
+test('invite link capture keeps a valid code for 30 days, nothing else (with functional cookie consent)', () => {
   const cookies = [];
-  global.document = { set cookie(v) { cookies.push(v); } };
-  global.window = { location: { protocol: 'https:', search: '' } };
+  // The visitor accepted functional cookies (lib/consent.ts); without that, see tests/cookie-consent.test.js.
+  global.document = { get cookie() { return 'fo_consent=v1.f1.m0.a0.1765843200'; }, set cookie(v) { cookies.push(v); } };
+  global.window = { location: { protocol: 'https:', search: '' }, addEventListener() {} };
   try {
-    const { captureReferralFromUrl } = loadModule('lib/referral-capture.ts');
+    const { captureReferralFromUrl, pendingReferralCode } = loadModule('lib/referral-capture.ts');
     assert.equal(captureReferralFromUrl('?ref=abcd2345'), 'ABCD2345');
     assert.match(cookies[0], /^fo_ref=ABCD2345; Path=\/; Max-Age=2592000; SameSite=Lax; Secure$/);
+    assert.equal(pendingReferralCode(), 'ABCD2345');
     assert.equal(captureReferralFromUrl('?ref=<script>'), null);
     assert.equal(captureReferralFromUrl('?x=1'), null);
     assert.equal(cookies.length, 1);

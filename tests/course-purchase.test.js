@@ -281,8 +281,9 @@ test('source contract: pricing and checkout say the customer pays the service fe
     assert.match(source, /COURSE_LOCAL_CARD_TOTAL_KOBO/, file);
     assert.doesNotMatch(source, /ForexOrbit (covers|absorbs|pays)/i, file);
   }
-  // Refunds are discretionary: said plainly, with the three steps a student goes through.
-  assert.match(page, /Refunds are not automatic\. Each request is looked at by our team, and whether to refund is our decision\./);
+  // Refunds are reviewed case by case (refund policy, Dec 2026): said plainly, with the three steps a student goes through.
+  assert.match(page, /Refunds are not automatic\. Each request is reviewed individually, with no fixed time limit, and a full refund includes the Paystack fee you paid\./);
+  assert.match(page, /href="\/refunds"/);
   assert.match(page, /decides whether to refund all of the payment, part of it, or none of it/);
   assert.match(page, /A full refund may end your access to that course/);
   assert.match(page, /Selected courses offer free preview lessons/);

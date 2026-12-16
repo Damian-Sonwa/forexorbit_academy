@@ -80,7 +80,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       sessionUserId = session.ok ? session.user.userId : null;
     }
     // An invite code carried from an invite link (lib/referrals.js), used only if an account is created.
-    const referrerId = flow.mode === 'signup' ? await resolveReferrer(db, referralCodeFromCookie(req.headers.cookie)) : null;
+    const referrerId = flow.mode === 'signup' ? await resolveReferrer(db, flow.ref || referralCodeFromCookie(req.headers.cookie)) : null;
     const result = await resolveGoogleAccount(db, { flow, claims: verified.claims, sessionUserId, referrerId });
 
     if (result.action === 'created' && referrerId) appendSetCookie(res, clearedReferralCookie());

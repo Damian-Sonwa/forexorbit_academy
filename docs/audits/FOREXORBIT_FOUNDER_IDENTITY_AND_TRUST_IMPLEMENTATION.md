@@ -138,3 +138,16 @@ Nothing below has been invented. Until it is supplied, the site states only the 
 3. Have the policies professionally reviewed (section 8).
 4. Then approve commit → push to origin/master → deploy. Nothing has been committed or pushed.
 5. After deploy: run the trust pages through Google's Rich Results Test, and request indexing for `/about`, `/support`, `/refunds`, `/risk-disclosure` and `/disclaimer` in Search Console.
+
+---
+
+## 10. Owner decisions, 16 December 2026 (applied)
+
+| Item (section 7) | Decision | Where |
+|---|---|---|
+| 1. Founder details | Publish the name **Mr. Damian SM**, described as a "software developer with a passion for the currency markets". **No photograph:** an abstract 3D emblem (orbital rings around a lit sphere, geometric accents, brand colours) stands in for it. | `lib/site-identity.ts`, `components/trust/FounderEmblem.tsx`, `pages/about.tsx` (founder card, and a `Person` node in structured data with name, honorific, role and description only) |
+| 4. Phone number | **Removed** from Terms and Privacy. It is not published anywhere. | `pages/terms.tsx`, `pages/privacy.tsx` |
+| 5. Age limit | **18+**, or older where local law requires. The Terms note that brokers set their own, often higher, minimum ages. | `pages/terms.tsx` §3, `pages/privacy.tsx` §10 |
+| 6. Optional services | **No in-app video calls** and **no ads** are live, so the Agora and advertising rows and the ad-cookie note were removed. Consultations use **Zoom or Google Meet** links (matches `lib/consultation-booking.js`). | `pages/privacy.tsx` §4, §9 |
+
+Still open: 2 (country and governing law), 3 (refund rules and the Paystack fee), the "where enabled" status of Cloudinary/R2 and the AI provider, and the professional review in section 8.

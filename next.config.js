@@ -30,8 +30,8 @@ try {
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://js.paystack.co https://*.paystack.co https://pagead2.googlesyndication.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.paystack.co",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline' https://*.paystack.co",
+  "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   "connect-src 'self' wss: https://api.paystack.co https://*.paystack.co https://*.agora.io wss://*.agora.io https://*.sd-rtn.com wss://*.sd-rtn.com https://api.cloudinary.com https://res.cloudinary.com",

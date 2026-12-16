@@ -14,6 +14,7 @@ const UPDATED: Record<string, string> = {
   '/refunds': POLICY_UPDATED.refunds,
   '/risk-disclosure': POLICY_UPDATED.risk,
   '/disclaimer': POLICY_UPDATED.disclaimer,
+  '/cookies': POLICY_UPDATED.cookies,
 };
 
 export default function Legal() {

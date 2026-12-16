@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { PageSeo } from '@/components/Seo';
 import Link from 'next/link';
+import CookieSettingsButton from '@/components/CookieSettingsButton';
 import BrandLogo from '@/components/BrandLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 import {
@@ -283,6 +284,8 @@ export default function HowItWorks() {
             <Link href="/help" className="hover:text-white">Help</Link>
             <Link href="/privacy" className="hover:text-white">Privacy</Link>
             <Link href="/terms" className="hover:text-white">Terms</Link>
+            <Link href="/cookies" className="hover:text-white">Cookies</Link>
+            <CookieSettingsButton className="hover:text-white" />
           </nav>
         </div>
       </footer>

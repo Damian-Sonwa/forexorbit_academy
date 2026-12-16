@@ -5,6 +5,7 @@
 
 import Link from 'next/link';
 import BrandLogo from '@/components/BrandLogo';
+import CookieSettingsButton from '@/components/CookieSettingsButton';
 import { FEEDBACK_EMAIL, SUPPORT_EMAIL, feedbackMailto, supportMailto } from '@/lib/contact';
 
 const columns = [
@@ -33,6 +34,7 @@ const columns = [
       { href: '/refunds', label: 'Refund Policy' },
       { href: '/risk-disclosure', label: 'Risk Disclosure' },
       { href: '/disclaimer', label: 'Educational Disclaimer' },
+      { href: '/cookies', label: 'Cookie Policy' },
     ],
   },
 ];
@@ -83,7 +85,10 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} ForexOrbit Academy. All rights reserved.</p>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>&copy; {new Date().getFullYear()} ForexOrbit Academy. All rights reserved.</span>
+            <CookieSettingsButton className="underline-offset-4 hover:text-ink hover:underline" />
+          </p>
           <p data-nosnippet>Educational content only. Not financial advice.</p>
         </div>
       </div>

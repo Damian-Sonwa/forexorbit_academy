@@ -32,7 +32,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (!session.ok) return res.status(401).json({ error: 'Sign in first.' });
       userId = session.user.userId;
     }
-    const started = startFlow({ mode: body.mode, role: body.role, next: safeNextPath(body.next), userId });
+    // An invite code from this visit, sealed into the short-lived sign-in state (strictly necessary
+    // for the sign-in the visitor asked for), so invites work without the optional fo_ref cookie.
+    const started = startFlow({ mode: body.mode, role: body.role, next: safeNextPath(body.next), userId, ref: body.ref });
     if (!started.ok) return res.status(started.status).json({ error: started.error, code: started.code });
     appendSetCookie(res, started.cookie);
     return res.status(200).json({ url: started.url });

@@ -6,10 +6,20 @@
  * browser comes back online), and resume from the last position where the player supports
  * seeking (lib/playback-position.ts). Playback never marks a lesson complete: `onEnded` only
  * tells the page the video finished; completion is the student's explicit action.
+ *
+ * Privacy (Cookie Policy /cookies): YouTube and Vimeo players are third parties that can set their
+ * own cookies, so they load only after the visitor allows video embeds (cookie settings) or asks for
+ * this one video. YouTube plays from youtube-nocookie.com and Vimeo with Do Not Track. Videos stored
+ * on this site or our file storage play directly and need no consent.
  */
 
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { PlayCircle } from 'lucide-react';
+import { useConsent } from '@/hooks/useConsent';
+import { openCookieSettings, saveConsent } from '@/lib/consent';
+import { thirdPartyVideoHost } from '@/lib/video-host';
 import {
   SAVE_INTERVAL_MS,
   browserStorage,
@@ -30,6 +40,12 @@ interface VideoPlayerProps {
   onEnded?: () => void;
 }
 
+/** Privacy-friendlier embeds: no-cookie YouTube domain, Vimeo Do Not Track. */
+const PLAYER_CONFIG = {
+  youtube: { embedOptions: { host: 'https://www.youtube-nocookie.com' } },
+  vimeo: { playerOptions: { dnt: true } },
+};
+
 type SeekablePlayer = { seekTo: (amount: number, type?: 'seconds' | 'fraction') => void; getDuration: () => number };
 
 function formatTime(seconds: number): string {
@@ -49,6 +65,10 @@ export default function VideoPlayer({ url, resumeKey = null, onProgress, onEnded
   const playerRef = useRef<SeekablePlayer | null>(null);
   const lastSaved = useRef(0);
   const resumed = useRef(false);
+  const { ready: consentKnown, allows, consent } = useConsent();
+  const [allowedOnce, setAllowedOnce] = useState(false);
+  const host = url ? thirdPartyVideoHost(url) : null;
+  const needsConsent = Boolean(host) && !allows('media') && !allowedOnce;
 
   // A new video (next lesson) starts from a clean state.
   useEffect(() => {
@@ -56,6 +76,7 @@ export default function VideoPlayer({ url, resumeKey = null, onProgress, onEnded
     setBuffering(false);
     setFailed(false);
     setResumedAt(null);
+    setAllowedOnce(false);
     resumed.current = false;
     lastSaved.current = 0;
   }, [url, resumeKey]);
@@ -137,6 +158,35 @@ export default function VideoPlayer({ url, resumeKey = null, onProgress, onEnded
     );
   }
 
+  if (needsConsent) {
+    return (
+      <div data-testid="lesson-video">
+        <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-lg bg-brand-charcoal p-5 text-center" data-testid="video-consent">
+          <PlayCircle className="h-10 w-10 text-[#F18F10]" aria-hidden />
+          <p className="text-sm font-semibold text-white">This video is hosted on {host}</p>
+          <p className="max-w-md text-xs leading-relaxed text-gray-300">
+            Playing it loads {host}&rsquo;s player, which may set its own cookies and receive your IP address. See our <Link href="/cookies#media" className="underline underline-offset-2 hover:text-white">Cookie Policy</Link>.
+          </p>
+          {consentKnown && (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" onClick={() => setAllowedOnce(true)} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-100">
+                Load this video
+              </button>
+              <button
+                type="button"
+                onClick={() => saveConsent({ functional: Boolean(consent?.functional), media: true, advertising: Boolean(consent?.advertising) })}
+                className="rounded-lg border border-white/30 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
+              >
+                Always allow video embeds
+              </button>
+            </div>
+          )}
+          <button type="button" onClick={openCookieSettings} className="text-xs text-gray-400 underline underline-offset-2 hover:text-white">Cookie settings</button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div data-testid="lesson-video">
       <div className="relative w-full aspect-video bg-brand-charcoal rounded-lg overflow-hidden">
@@ -144,6 +194,7 @@ export default function VideoPlayer({ url, resumeKey = null, onProgress, onEnded
           <ReactPlayer
             key={attempt}
             url={url}
+            config={PLAYER_CONFIG}
             controls
             playsinline
             width="100%"

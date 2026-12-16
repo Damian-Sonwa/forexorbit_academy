@@ -5,6 +5,7 @@
 
 import { usePwaInstall } from '@/contexts/PwaInstallContext';
 import { useCallback, useEffect, useState } from 'react';
+import { useConsent } from '@/hooks/useConsent';
 
 const IOS_HINT_KEY = 'forexorbit-pwa-ios-hint-dismissed';
 const IOS_HINT_DELAY_MS = 4500;
@@ -27,7 +28,11 @@ export function PwaInstallModal() {
 
   const [iosHintOpen, setIosHintOpen] = useState(false);
 
-  const showChromiumModal = canShowInstallUi && nativeInstallAvailable;
+  // Wait until the visitor has answered the cookie banner (components/CookieConsent.tsx), so the
+  // two never cover each other.
+  const { ready: consentReady, consent } = useConsent();
+  const consentPending = !consentReady || !consent;
+  const showChromiumModal = canShowInstallUi && nativeInstallAvailable && !consentPending;
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -41,7 +46,7 @@ export function PwaInstallModal() {
   }, [showChromiumModal, iosHintOpen]);
 
   useEffect(() => {
-    if (!canShowInstallUi || nativeInstallAvailable) return;
+    if (!canShowInstallUi || nativeInstallAvailable || consentPending) return;
     if (!isIOSDevice()) return;
     if (typeof window === 'undefined') return;
     if (localStorage.getItem(IOS_HINT_KEY)) return;
@@ -50,7 +55,7 @@ export function PwaInstallModal() {
       setIosHintOpen(true);
     }, IOS_HINT_DELAY_MS);
     return () => window.clearTimeout(t);
-  }, [canShowInstallUi, nativeInstallAvailable]);
+  }, [canShowInstallUi, nativeInstallAvailable, consentPending]);
 
   const dismissIosHint = useCallback(() => {
     try {
@@ -69,7 +74,7 @@ export function PwaInstallModal() {
     dismissDeferredPrompt();
   }, [dismissDeferredPrompt]);
 
-  if (!canShowInstallUi) return null;
+  if (!canShowInstallUi || consentPending) return null;
 
   return (
     <>

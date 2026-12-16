@@ -2,7 +2,12 @@
  * Video resume position (Phase 7). Kept in this browser's localStorage, per signed-in account and
  * lesson; it is never sent to the server and never counts as completion. Completing a lesson is
  * a separate, explicit action (POST /api/progress). Cross-device sync is Phase 8.
+ *
+ * Remembering the position is optional (functional cookies, lib/consent.ts): without that consent
+ * nothing is read or written and videos start from the beginning.
  */
+
+import { hasConsent } from '@/lib/consent';
 
 export const PLAYBACK_KEY_PREFIX = 'fo-playback:v1:';
 /** Positions saved at most this often while playing. */
@@ -63,7 +68,7 @@ export function clearPosition(storage: StorageLike | null | undefined, key: stri
 
 export function browserStorage(): StorageLike | null {
   try {
-    return typeof window !== 'undefined' ? window.localStorage : null;
+    return typeof window !== 'undefined' && hasConsent('functional') ? window.localStorage : null;
   } catch {
     return null;
   }

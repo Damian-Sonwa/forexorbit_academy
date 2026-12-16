@@ -15,6 +15,7 @@ import { KEEPALIVE_CHECK_MS, shouldKeepAlive } from '@/lib/session-keepalive';
 import { sessionChangeSettled } from '@/lib/session-change';
 import { clearEarly } from '@/lib/early-requests';
 import { clearOfflineLessons } from '@/lib/offline-lessons';
+import { pendingReferralCode } from '@/lib/referral-capture';
 
 interface User {
   id: string;
@@ -287,6 +288,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       name,
       role,
       ...(next ? { next } : {}),
+      // An invite code from this visit (lib/referral-capture.ts); works without the fo_ref cookie.
+      ...(pendingReferralCode() ? { ref: pendingReferralCode() } : {}),
     });
 
     // Students are approved and signed in at once (the server set the cookie). Instructors wait for

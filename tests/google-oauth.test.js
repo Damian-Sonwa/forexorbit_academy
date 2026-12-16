@@ -578,7 +578,8 @@ test('frontend: the button renders the label and Google mark with no secrets', (
   const ts = require('typescript');
   const src = ts.transpileModule(read('components/auth/GoogleButton.tsx'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
   const mod = { exports: {} };
-  new Function('exports', 'require', 'module', src)(mod.exports, (id) => (id === '@/lib/api-client' ? { apiClient: { get: async () => ({ enabled: true }), post: async () => ({}) } } : require(id)), mod);
+  const stubs = { '@/lib/api-client': { apiClient: { get: async () => ({ enabled: true }), post: async () => ({}) } }, '@/lib/referral-capture': { pendingReferralCode: () => null } };
+  new Function('exports', 'require', 'module', src)(mod.exports, (id) => (id in stubs ? stubs[id] : require(id)), mod);
   const html = renderToStaticMarkup(React.createElement(mod.exports.default, { mode: 'signup', label: 'Sign up with Google' }));
   assert.match(html, /data-testid="google-signup"/);
   assert.match(html, /Sign up with Google/);

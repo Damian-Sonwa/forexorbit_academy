@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import Seo from '@/components/Seo';
 import Link from 'next/link';
+import CookieSettingsButton from '@/components/CookieSettingsButton';
 import BrandLogo from '@/components/BrandLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { ArrowRight, Check, CreditCard, Lock, Menu, Receipt, RotateCcw, ShieldCheck, X } from 'lucide-react';
@@ -256,7 +257,7 @@ export default function Pricing() {
                 <h2 className="font-display text-lg font-bold">Refunds</h2>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-white/80">
-                Refunds are not automatic. Each request is looked at by our team, and whether to refund is our decision.
+                Refunds are not automatic. Each request is reviewed individually, with no fixed time limit, and a full refund includes the Paystack fee you paid.
               </p>
               <ol className="mt-4 space-y-3 text-sm leading-relaxed text-white/70">
                 <li className="flex gap-3">
@@ -272,8 +273,8 @@ export default function Pricing() {
                   <span><strong className="font-semibold text-white">If approved.</strong> The money goes back through Paystack and the refund shows on your Payments page. A full refund may end your access to that course.</span>
                 </li>
               </ol>
-              <Link href="/support" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400">
-                Contact support <ArrowRight className="h-4 w-4" aria-hidden />
+              <Link href="/refunds" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400">
+                Read the refund policy <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
             <div>
@@ -314,6 +315,8 @@ export default function Pricing() {
             <Link href="/help" className="hover:text-white">Help</Link>
             <Link href="/privacy" className="hover:text-white">Privacy</Link>
             <Link href="/terms" className="hover:text-white">Terms</Link>
+            <Link href="/cookies" className="hover:text-white">Cookies</Link>
+            <CookieSettingsButton className="hover:text-white" />
           </nav>
         </div>
       </footer>

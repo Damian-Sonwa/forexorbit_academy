@@ -5,6 +5,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { RegisterPwa } from '@/components/RegisterPwa';
 import { PwaInstallModal } from '@/components/PwaInstallModal';
+import CookieConsent from '@/components/CookieConsent';
 import { RouteProgress } from '@/components/loading/RouteProgress';
 import { PwaInstallProvider } from '@/contexts/PwaInstallContext';
 import { AuthProvider } from '@/hooks/useAuth';
@@ -13,6 +14,7 @@ import { SocketProvider } from '@/hooks/useSocket';
 import { ThemeProvider } from '@/hooks/useTheme';
 import { surfaceFor } from '@/lib/design-surface';
 import { captureReferralFromUrl } from '@/lib/referral-capture';
+import '@/styles/fonts.css';
 import '@/styles/globals.css';
 import '@/styles/studio.css';
 import '@/styles/landing.css';
@@ -43,6 +45,8 @@ export default function App({ Component, pageProps }: AppProps) {
             <RouteProgress />
             <RegisterPwa />
             <PwaInstallModal />
+            {/* Cookie banner and settings (lib/consent.ts); nothing optional runs before a choice. */}
+            <CookieConsent />
             {/* New students finish required onboarding first (lib/onboarding-route.ts). */}
             <OnboardingGate>
               <Component {...pageProps} />

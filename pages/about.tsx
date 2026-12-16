@@ -4,13 +4,14 @@
  *
  * Verified facts only (lib/site-identity.ts). The platform is independently founded and operated by
  * an individual and is not a registered company, broker or financial institution. The founder card
- * appears only when the owner has supplied and approved the details in OPERATOR; until then the page
- * states the operating model without any personal information.
+ * shows only the details the owner approved in OPERATOR (name, a short descriptor and story), with an
+ * abstract emblem instead of a photo; the page states the operating model either way.
  */
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Check, GraduationCap, LineChart, MessageSquareText, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { PageSeo } from '@/components/Seo';
 import TrustLayout, { TrustSection } from '@/components/trust/TrustLayout';
+import FounderEmblem from '@/components/trust/FounderEmblem';
 import { OPERATOR } from '@/lib/site-identity';
 import { breadcrumbLd, canonicalUrl } from '@/lib/seo';
 
@@ -47,7 +48,18 @@ export default function About() {
             url: canonicalUrl('/about'),
             name: 'About ForexOrbit Academy',
             about: { '@id': `${canonicalUrl('/')}#organization` },
+            ...(hasFounder ? { mainEntity: { '@id': `${canonicalUrl('/about')}#founder` } } : {}),
             inLanguage: 'en',
+          },
+          // Only the approved, visible facts: name and role. No image, address, contact or credentials.
+          hasFounder && {
+            '@type': 'Person',
+            '@id': `${canonicalUrl('/about')}#founder`,
+            name: OPERATOR.founderPlainName || OPERATOR.founderName,
+            ...(OPERATOR.founderHonorific ? { honorificPrefix: OPERATOR.founderHonorific } : {}),
+            ...(OPERATOR.founderRole ? { jobTitle: OPERATOR.founderRole } : {}),
+            ...(OPERATOR.founderDescriptor ? { description: OPERATOR.founderDescriptor } : {}),
+            worksFor: { '@id': `${canonicalUrl('/')}#organization` },
           },
           breadcrumbLd([['Home', '/'], ['About', '/about']]),
         ]}
@@ -79,19 +91,22 @@ export default function About() {
 
         <div className="mt-10">
           <TrustSection id="who" title="Who runs ForexOrbit Academy">
-            <p>ForexOrbit Academy is <strong>independently founded and operated by an individual</strong>. It is not a registered company, a bank, a broker or a regulated investment firm, and it does not claim to be. Lessons are written and reviewed by instructors on the platform, whose accounts are approved before they can teach.</p>
+            <p>ForexOrbit Academy is <strong>independently founded and operated by an individual</strong>{hasFounder ? <>, {OPERATOR.founderName}</> : null}. It is not a registered company, a bank, a broker or a regulated investment firm, and it does not claim to be. Lessons are written and reviewed by instructors on the platform, whose accounts are approved before they can teach.</p>
             {hasFounder && (
-              <div className="!mt-5 flex flex-col gap-4 rounded-panel border border-line bg-surface-1 p-5 sm:flex-row sm:items-start" data-testid="founder-card">
-                {OPERATOR.founderPhoto && (
+              <figure id="founder" className="!mt-6 flex scroll-mt-28 flex-col gap-5 overflow-hidden rounded-panel border border-line bg-surface-1 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6" data-testid="founder-card">
+                {OPERATOR.founderPhoto ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={OPERATOR.founderPhoto} alt={OPERATOR.founderName || ''} width={96} height={96} className="h-24 w-24 shrink-0 rounded-full object-cover" />
+                  <img src={OPERATOR.founderPhoto} alt={OPERATOR.founderName || ''} width={128} height={128} className="h-28 w-28 shrink-0 rounded-[1.75rem] object-cover sm:h-32 sm:w-32" />
+                ) : (
+                  <FounderEmblem className="h-28 w-28 shrink-0 drop-shadow-[0_10px_24px_rgba(241,143,16,0.18)] sm:h-32 sm:w-32" />
                 )}
-                <div>
-                  <p className="font-semibold text-ink">{OPERATOR.founderName}</p>
+                <figcaption className="min-w-0">
+                  {OPERATOR.founderDescriptor && <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--fo-brand-strong)]">{OPERATOR.founderDescriptor}</p>}
+                  <p className="mt-1.5 font-display text-xl font-semibold tracking-[-0.01em] text-ink">{OPERATOR.founderName}</p>
                   {OPERATOR.founderRole && <p className="text-sm text-ink-subtle">{OPERATOR.founderRole}, ForexOrbit Academy</p>}
-                  {OPERATOR.founderStory && <p className="mt-2 whitespace-pre-line">{OPERATOR.founderStory}</p>}
-                </div>
-              </div>
+                  {OPERATOR.founderStory && <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-muted">{OPERATOR.founderStory}</p>}
+                </figcaption>
+              </figure>
             )}
             <p>Questions about who we are, or a business enquiry? <Link href="/support#business">Contact us</Link>.</p>
           </TrustSection>

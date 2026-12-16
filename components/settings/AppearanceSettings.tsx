@@ -1,9 +1,13 @@
 /**
- * Appearance: the same theme choice as the header toggle (hooks/useTheme), kept on this browser.
+ * Appearance: the same theme choice as the header toggle (hooks/useTheme), kept on this browser,
+ * and this browser's cookie choices (lib/consent.ts), which can be changed here at any time.
  */
 
+import Link from 'next/link';
 import { SettingGroup, SettingsSection } from '@/components/settings/SettingsParts';
 import { useTheme } from '@/hooks/useTheme';
+import { useConsent } from '@/hooks/useConsent';
+import { openCookieSettings } from '@/lib/consent';
 
 const THEMES = [
   { dark: true, label: 'Dark', hint: 'Dark charcoal and carrot orange', bg: '#141517', panel: '#212327', line: 'rgba(216,195,165,.2)', text: '#F3EEE5' },
@@ -30,8 +34,10 @@ function Preview({ bg, panel, line, text }: { bg: string; panel: string; line: s
 
 export default function AppearanceSettings() {
   const { isDark, toggleTheme } = useTheme();
+  const { ready, consent } = useConsent();
+  const allowed = consent ? [consent.functional && 'functional', consent.media && 'video embeds', consent.advertising && 'advertising'].filter(Boolean) : [];
   return (
-    <SettingsSection title="Appearance" lede="How the academy looks on this browser.">
+    <SettingsSection title="Appearance" lede="How the academy looks on this browser, and what it may store here.">
       <SettingGroup title="Theme" help="Applies at once and is remembered on this browser. The button in the header changes the same setting.">
         <fieldset>
           <legend className="sr-only">Theme</legend>
@@ -47,6 +53,14 @@ export default function AppearanceSettings() {
             ))}
           </div>
         </fieldset>
+      </SettingGroup>
+      <SettingGroup title="Cookies" help={<>Strictly necessary cookies are always on. Optional ones are used only with your permission. <Link href="/cookies" className="underline underline-offset-2">Cookie Policy</Link></>}>
+        <div className="max-w-lg" data-testid="settings-cookies">
+          <p className="text-[0.9375rem]">
+            {!ready ? ' ' : !consent ? 'You have not chosen yet: only strictly necessary cookies are used.' : allowed.length ? `Allowed on this browser: strictly necessary, ${allowed.join(', ')}.` : 'Only strictly necessary cookies are used on this browser.'}
+          </p>
+          <button type="button" onClick={openCookieSettings} className="btn btn-secondary btn-sm mt-3">Change cookie settings</button>
+        </div>
       </SettingGroup>
     </SettingsSection>
   );

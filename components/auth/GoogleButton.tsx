@@ -10,6 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { apiClient } from '@/lib/api-client';
+import { pendingReferralCode } from '@/lib/referral-capture';
 
 let enabledCache: boolean | null = null;
 
@@ -55,7 +56,8 @@ export default function GoogleButton({ mode, role, next, label = 'Continue with 
     if (busy || disabled) return;
     setBusy(true);
     try {
-      const { url } = await apiClient.post<{ url: string }>('/auth/google/start', { mode, ...(role ? { role } : {}), ...(next ? { next } : {}) });
+      const ref = mode === 'signup' ? pendingReferralCode() : null;
+      const { url } = await apiClient.post<{ url: string }>('/auth/google/start', { mode, ...(role ? { role } : {}), ...(next ? { next } : {}), ...(ref ? { ref } : {}) });
       if (typeof url !== 'string' || !url.startsWith('https://accounts.google.com/')) throw new Error('bad_url');
       window.location.assign(url);
       // Stay busy: the page is navigating away.

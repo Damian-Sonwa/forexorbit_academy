@@ -2,7 +2,7 @@
 import type { Db } from 'mongodb';
 
 export type GoogleMode = 'login' | 'signup' | 'link';
-export type GoogleFlow = { mode: GoogleMode; role: string | null; next: string | null; userId: string | null; nonce: string; verifier: string };
+export type GoogleFlow = { mode: GoogleMode; role: string | null; next: string | null; userId: string | null; ref: string | null; nonce: string; verifier: string };
 export type GoogleClaims = { sub: string; email: string; emailVerified: boolean; name: string | null; givenName: string | null };
 export type GoogleUser = { _id: unknown; role: string; status?: string; onboardingRequired?: boolean; onboardingCompleted?: boolean; sessionGeneration?: unknown; name?: string; email?: string };
 type Env = Record<string, string | undefined>;
@@ -11,7 +11,7 @@ export const CALLBACK_PATH: string;
 export const STATE_COOKIE: string;
 export const IDENTITIES: string;
 export function googleConfig(env?: Env): { ok: true; clientId: string; clientSecret: string; redirectUri: string } | { ok: false; reason: string };
-export function startFlow(input: { mode: unknown; role?: unknown; next: string | null; userId?: string | null }, options?: { env?: Env; now?: number }): { ok: true; url: string; cookie: string } | { ok: false; status: number; code: string; error: string };
+export function startFlow(input: { mode: unknown; role?: unknown; next: string | null; userId?: string | null; ref?: unknown }, options?: { env?: Env; now?: number }): { ok: true; url: string; cookie: string } | { ok: false; status: number; code: string; error: string };
 export function readStateCookie(header: string | string[] | undefined): string | null;
 export function clearedStateCookie(): string;
 export function checkCallbackState(input: { cookieValue: string | null; state: unknown; iss?: unknown }, options?: { env?: Env; now?: number }): { ok: true; flow: GoogleFlow } | { ok: false; code: string; mode?: GoogleMode | null };
