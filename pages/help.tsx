@@ -175,7 +175,7 @@ export default function HelpCenter() {
             <div>
               <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">Expert Consultations</h3>
               <p className="text-gray-600 dark:text-gray-400 mb-3">
-                Get personalized help from expert instructors:
+                Get help from instructors on the platform:
               </p>
               <ol className="list-decimal list-inside space-y-2 text-gray-600 dark:text-gray-400">
                 <li>Go to the "Expert Consultation" page</li>

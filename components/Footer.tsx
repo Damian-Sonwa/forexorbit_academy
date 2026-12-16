@@ -28,8 +28,11 @@ const columns = [
   {
     title: 'Legal',
     links: [
-      { href: '/privacy', label: 'Privacy Policy' },
       { href: '/terms', label: 'Terms of Service' },
+      { href: '/privacy', label: 'Privacy Policy' },
+      { href: '/refunds', label: 'Refund Policy' },
+      { href: '/risk-disclosure', label: 'Risk Disclosure' },
+      { href: '/disclaimer', label: 'Educational Disclaimer' },
     ],
   },
 ];
@@ -49,7 +52,7 @@ export default function Footer() {
               <BrandLogo className="h-10" />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-ink-muted">
-              Structured Forex education: courses, guided practice, and a learning community with expert instructors.
+              Structured forex education: courses, guided practice on virtual funds, and feedback from instructors.
             </p>
             <dl className="mt-6 space-y-3 text-sm" data-testid="footer-contact">
               <div>

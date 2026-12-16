@@ -713,7 +713,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
       </main>
 
       <footer className="border-t border-[var(--fo-line)] bg-[var(--fo-shell)]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
           <div>
             <Link href="/" aria-label="ForexOrbit Academy home" className="inline-flex transition-opacity hover:opacity-85">
               <BrandLogo className="h-10" />
@@ -734,7 +734,8 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
           </div>
           {[
             ['Learn', [['/courses', 'Courses'], ['/demo-trading', 'Practice desk'], ['/community', 'Community'], ['/consultations', 'Consultations']]],
-            ['Information', [['/about', 'About'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/help', 'Help'], ['/support', 'Contact'], ['/privacy', 'Privacy'], ['/terms', 'Terms']]],
+            ['Information', [['/about', 'About & founder'], ['/how-it-works', 'How it works'], ['/pricing', 'Pricing'], ['/help', 'Help'], ['/support', 'Contact']]],
+            ['Legal', [['/terms', 'Terms'], ['/privacy', 'Privacy'], ['/refunds', 'Refunds'], ['/risk-disclosure', 'Risk disclosure'], ['/disclaimer', 'Disclaimer']]],
             ['Account', [['/login', 'Sign in'], ['/signup', 'Create an account'], ['/dashboard', 'Dashboard']]],
           ].map(([title, links]) => (
             <div key={title as string}>

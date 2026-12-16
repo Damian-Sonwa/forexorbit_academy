@@ -201,8 +201,11 @@ test('contact page: both channels with clear purposes; no links to pages that do
   state.pathname = '/support';
   const html = render('pages/support/index.tsx');
   assert.match(html, /Talk to ForexOrbit/);
-  assert.match(html, /Email support/);
+  // Trust implementation (Dec 2026): one card per kind of enquiry, Support and Feedback inboxes.
+  for (const title of ['General enquiries', 'Technical support', 'Student assistance', 'Business enquiries', 'Feedback and complaints']) assert.match(html, new RegExp(title));
+  assert.match(html, /href="mailto:support@mail\.forexorbit-academy\.top\?subject=Technical%20problem"/);
   assert.match(html, /Send feedback/);
+  assert.match(html, /href="mailto:feedback@mail\.forexorbit-academy\.top\?subject=Product%20feedback"/);
   for (const link of hrefs(html).filter((l) => l.startsWith('/'))) {
     const p = link.split(/[?#]/)[0];
     const page = p === '/' ? 'pages/index.tsx' : `pages${p}`;

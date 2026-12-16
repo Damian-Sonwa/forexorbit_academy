@@ -117,14 +117,17 @@ test('page metadata: each public page renders its own tags (no page falls back t
   const uses = {
     '/': ['pages/index.tsx', /<PageSeo path="\/" /],
     '/courses': ['pages/courses/index.tsx', /path="\/courses"/],
-    '/about': ['pages/about.tsx', /<PageSeo path="\/about" \/>/],
+    '/about': ['pages/about.tsx', /<PageSeo\s+path="\/about"[\s/>]/],
     '/how-it-works': ['pages/how-it-works.tsx', /<PageSeo path="\/how-it-works" \/>/],
     '/pricing': ['pages/pricing.tsx', /path="\/pricing"/],
     '/help': ['pages/help.tsx', /<PageSeo path="\/help" \/>/],
-    '/support': ['pages/support/index.tsx', /<PageSeo path="\/support" \/>/],
-    '/legal': ['pages/legal/index.tsx', /<PageSeo path="\/legal" \/>/],
-    '/privacy': ['pages/privacy.tsx', /<PageSeo path="\/privacy" \/>/],
-    '/terms': ['pages/terms.tsx', /<PageSeo path="\/terms" \/>/],
+    '/support': ['pages/support/index.tsx', /<PageSeo\s+path="\/support"[\s/>]/],
+    '/legal': ['pages/legal/index.tsx', /<PageSeo path="\/legal"[\s/>]/],
+    '/privacy': ['pages/privacy.tsx', /<PageSeo path="\/privacy"[\s/>]/],
+    '/terms': ['pages/terms.tsx', /<PageSeo path="\/terms"[\s/>]/],
+    '/refunds': ['pages/refunds.tsx', /<PageSeo path="\/refunds"[\s/>]/],
+    '/risk-disclosure': ['pages/risk-disclosure.tsx', /<PageSeo path="\/risk-disclosure"[\s/>]/],
+    '/disclaimer': ['pages/disclaimer.tsx', /<PageSeo path="\/disclaimer"[\s/>]/],
     '/forgot-password': ['pages/forgot-password.tsx', /<PageSeo path="\/forgot-password" \/>/],
     '/reset-password': ['pages/reset-password.tsx', /<PageSeo path="\/reset-password" \/>/],
   };
@@ -837,9 +840,9 @@ test('brand: public pages make no claims the product does not back (signals serv
   for (const claim of ['Market Signals', 'market signals', 'Certificates', 'certificates', 'real-time market insights']) {
     assert.ok(!about.includes(claim), `about: "${claim}" removed`);
   }
-  assert.match(about, /An online forex trading education and practice platform/);
-  assert.match(about, /A Practice Desk/);
-  assert.match(about, /Free Lessons to Start/);
+  assert.match(about, /an online forex trading education and practice platform/);
+  assert.match(about, /title: 'A practice desk'/);
+  assert.match(about, /title: 'Free ways to start'/);
   assert.ok(!read('pages/help.tsx').includes('Earn certificates'), 'certificates are switched off');
   assert.equal(require('../lib/feature-access').FEATURES.CERTIFICATES, false);
 });

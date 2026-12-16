@@ -1,230 +1,141 @@
 /**
- * Privacy Policy Page
- * Comprehensive privacy policy based on app features and data handling
+ * Privacy policy (/privacy). Rewritten December 2026 to describe what ForexOrbit Academy actually
+ * collects and which services process it (from the codebase). Optional integrations are marked
+ * "where enabled": the owner must confirm which are switched on in production.
+ *
+ * NEEDS PROFESSIONAL REVIEW: the legal basis for processing, international transfers and retention
+ * periods depend on the operator's country and its data-protection law (for example Nigeria's NDPA
+ * or the GDPR for European users). See docs/audits/FOREXORBIT_FOUNDER_IDENTITY_AND_TRUST_IMPLEMENTATION.md.
  */
-
-import Header from '@/components/Header';
+import Link from 'next/link';
 import { PageSeo } from '@/components/Seo';
-import Footer from '@/components/Footer';
+import TrustLayout, { TrustSection } from '@/components/trust/TrustLayout';
+import { POLICY_UPDATED } from '@/lib/site-identity';
 import { SUPPORT_EMAIL, supportMailto } from '@/lib/contact';
+import { breadcrumbLd } from '@/lib/seo';
 
-export default function PrivacyPolicy() {
+const PROCESSORS: Array<[string, string, string]> = [
+  ['Render', 'Hosting', 'Runs the website and its servers (United States).'],
+  ['MongoDB Atlas', 'Database', 'Stores account, learning and platform data (Europe).'],
+  ['Paystack', 'Payments', 'Takes card and bank payments for courses and processes refunds.'],
+  ['Resend', 'Email', 'Sends account emails and receives messages sent to our addresses.'],
+  ['Google', 'Sign-in and fonts', 'Google sign-in, if you choose it; your browser also loads the site fonts from Google Fonts.'],
+  ['Cloudinary / Cloudflare R2', 'File storage, where enabled', 'Stores uploaded images and files.'],
+  ['Agora', 'Video calls, where enabled', 'Carries the audio and video of live consultation calls.'],
+  ['AI provider', 'AI features, where enabled', 'Receives the text you send to an AI feature, to produce an answer or a draft.'],
+  ['Advertising network', 'Ads, where enabled', 'Shows ads in some free lessons and may use its own cookies.'],
+];
+
+export default function Privacy() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <PageSeo path="/privacy" />
-      <Header />
-      
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">Privacy Policy</h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400 mb-2">
-            Last Updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-          </p>
-          <p className="text-gray-600 dark:text-gray-400">
-            At ForexOrbit Academy, we are committed to protecting your privacy and ensuring the security of your personal information.
-          </p>
-        </div>
+    <>
+      <PageSeo path="/privacy" jsonLd={[breadcrumbLd([['Home', '/'], ['Legal', '/legal'], ['Privacy policy', '/privacy']])]} />
+      <TrustLayout
+        path="/privacy"
+        kicker="Privacy policy"
+        title="Privacy policy"
+        lede={<p>What ForexOrbit Academy collects about you, why, who helps us process it, and the choices you have.</p>}
+        updated={POLICY_UPDATED.privacy}
+      >
+        <TrustSection id="who" title="1. Who is responsible for your data">
+          <p>ForexOrbit Academy is independently founded and operated by an individual, who is responsible for the personal data described here. It is not a registered company. You can reach us about privacy at <a href={supportMailto('Privacy request')}>{SUPPORT_EMAIL}</a>.</p>
+        </TrustSection>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 space-y-8">
-          {/* Information We Collect */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">1. Information We Collect</h2>
-            
-            <div className="space-y-4">
-              <div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Account Information</h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-2">
-                  When you create an account, we collect:
-                </p>
-                <ul className="list-disc list-inside space-y-1 text-gray-600 dark:text-gray-400 ml-4">
-                  <li>Name and email address</li>
-                  <li>Password (encrypted and never stored in plain text)</li>
-                  <li>Role selection (Student, Instructor, or Admin)</li>
-                  <li>Profile photo (if uploaded)</li>
-                </ul>
-              </div>
+        <TrustSection id="collect" title="2. What we collect">
+          <ul>
+            <li><strong>Account:</strong> your name, email address, password (stored only as a secure hash, never in plain text) and role. If you sign in with Google, we receive your name, email address and Google account identifier.</li>
+            <li><strong>Profile and onboarding:</strong> what you choose to add, such as date of birth, gender, contact number, education, trading experience, preferred topics, a profile photo and notification preferences.</li>
+            <li><strong>Learning:</strong> enrolments, lesson progress, quiz and task results, points and badges.</li>
+            <li><strong>Practice desk:</strong> your simulated trades, balances and journal entries (virtual funds only).</li>
+            <li><strong>Communication:</strong> community messages and files you upload, consultation requests and sessions, and emails you send us.</li>
+            <li><strong>Payments:</strong> the course, amount, date, status and Paystack reference of each payment and refund. Card details go straight to Paystack; we never see or store them.</li>
+            <li><strong>Technical:</strong> your sign-in session, and your IP address and basic request details, used to keep the platform secure and to limit abuse.</li>
+          </ul>
+        </TrustSection>
 
-              <div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Profile Data</h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-2">
-                  During onboarding and profile updates, we may collect:
-                </p>
-                <ul className="list-disc list-inside space-y-1 text-gray-600 dark:text-gray-400 ml-4">
-                  <li>Date of birth and gender</li>
-                  <li>Contact number</li>
-                  <li>Education level and certifications, if you add them in Settings</li>
-                  <li>Trading experience level (Beginner, Intermediate, Advanced)</li>
-                  <li>Years of trading experience</li>
-                  <li>Preferred learning topics</li>
-                  <li>Notification preferences</li>
-                </ul>
-              </div>
+        <TrustSection id="use" title="3. How we use it">
+          <ul>
+            <li>to run your account and give you the courses, practice desk, feedback and community you use;</li>
+            <li>to track your progress and show it to you, and to your instructors for teaching;</li>
+            <li>to process payments and refund requests;</li>
+            <li>to send the emails you need (verification, password resets, receipts) and the notifications you choose;</li>
+            <li>to answer your messages;</li>
+            <li>to keep the platform secure and prevent fraud and misuse;</li>
+            <li>to meet legal obligations.</li>
+          </ul>
+          <p>We do not sell your personal data, and we do not use analytics or tracking tools to profile you.</p>
+        </TrustSection>
 
-              <div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Learning Data</h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-2">
-                  As you use the platform, we automatically collect:
-                </p>
-                <ul className="list-disc list-inside space-y-1 text-gray-600 dark:text-gray-400 ml-4">
-                  <li>Course enrollment and completion status</li>
-                  <li>Lesson progress and viewing history</li>
-                  <li>Quiz scores and performance data</li>
-                  <li>Points and achievements</li>
-                  <li>Certificate completion records</li>
-                </ul>
-              </div>
+        <TrustSection id="processors" title="4. Services that process data for us">
+          <p>We use these providers to run ForexOrbit Academy. Each receives only what it needs for its job.</p>
+          <div className="!mt-4 overflow-hidden rounded-panel border border-line">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-surface-2 text-xs uppercase tracking-[0.12em] text-ink-subtle">
+                <tr><th scope="col" className="px-4 py-3 font-semibold">Provider</th><th scope="col" className="px-4 py-3 font-semibold">Purpose</th><th scope="col" className="hidden px-4 py-3 font-semibold sm:table-cell">What it does</th></tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--fo-line)]">
+                {PROCESSORS.map(([name, purpose, what]) => (
+                  <tr key={name} className="align-top">
+                    <td className="px-4 py-3 font-medium text-ink">{name}</td>
+                    <td className="px-4 py-3">{purpose}<span className="mt-1 block text-ink-subtle sm:hidden">{what}</span></td>
+                    <td className="hidden px-4 py-3 sm:table-cell">{what}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>Because these services run in other countries, your data may be stored or processed outside the country where you live.</p>
+        </TrustSection>
 
-              <div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Communication Data</h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-2">
-                  When you use community features, we collect:
-                </p>
-                <ul className="list-disc list-inside space-y-1 text-gray-600 dark:text-gray-400 ml-4">
-                  <li>Chat messages and communications</li>
-                  <li>Files uploaded to chat (images, videos, audio, documents)</li>
-                  <li>Consultation requests and session data</li>
-                  <li>Reactions and interactions with messages</li>
-                </ul>
-              </div>
-            </div>
-          </section>
+        <TrustSection id="sharing" title="5. Who else can see your data">
+          <ul>
+            <li><strong>Other learners:</strong> your name and profile photo in community rooms and consultations.</li>
+            <li><strong>Instructors and administrators:</strong> your learning progress and submitted work, for teaching and support.</li>
+            <li><strong>When the law requires it</strong>, or to protect the safety of users or the platform.</li>
+          </ul>
+        </TrustSection>
 
-          {/* How We Use Your Information */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">2. How We Use Your Information</h2>
-            
-            <div className="space-y-3 text-gray-600 dark:text-gray-400">
-              <p>
-                We use the information we collect to:
-              </p>
-              <ul className="list-disc list-inside space-y-1 ml-4">
-                <li>Provide, maintain, and improve our services</li>
-                <li>Personalize your learning experience</li>
-                <li>Track your progress and achievements</li>
-                <li>Enable communication features (chat, consultations)</li>
-                <li>Send you notifications and updates (based on your preferences)</li>
-                <li>Process and issue certificates upon course completion</li>
-                <li>Respond to your support requests</li>
-                <li>Ensure platform security and prevent fraud</li>
-                <li>Comply with legal obligations</li>
-              </ul>
-            </div>
-          </section>
+        <TrustSection id="security" title="6. How we protect it">
+          <p>Connections use HTTPS, passwords are stored as secure hashes, sign-in sessions use secure cookies, and access to personal data is limited to the people who run the platform. No system is perfectly secure; if you notice something wrong with your account, tell us at once.</p>
+        </TrustSection>
 
-          {/* Data Storage and Security */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">3. Data Storage and Security</h2>
-            
-            <div className="space-y-3 text-gray-600 dark:text-gray-400">
-              <p>
-                We implement industry-standard security measures to protect your data:
-              </p>
-              <ul className="list-disc list-inside space-y-1 ml-4">
-                <li>All data is stored securely in MongoDB databases with encryption at rest</li>
-                <li>Passwords are hashed using secure algorithms and never stored in plain text</li>
-                <li>Profile images and uploaded files are stored securely</li>
-                <li>We use HTTPS encryption for all data transmission</li>
-                <li>Access to personal data is restricted to authorized personnel only</li>
-                <li>Regular security audits and updates are performed</li>
-              </ul>
-            </div>
-          </section>
+        <TrustSection id="retention" title="7. How long we keep it">
+          <p>We keep your account and learning data while your account is open. When you ask us to close your account we delete or anonymise your personal data, except records we need to keep, such as payment and refund records, which are retained for accounting and to resolve disputes.</p>
+        </TrustSection>
 
-          {/* Data Sharing */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">4. Data Sharing and Disclosure</h2>
-            
-            <div className="space-y-3 text-gray-600 dark:text-gray-400">
-              <p>
-                We do not sell your personal information. We may share your data only in the following circumstances:
-              </p>
-              <ul className="list-disc list-inside space-y-1 ml-4">
-                <li><strong>With Your Consent:</strong> When you explicitly agree to share information</li>
-                <li><strong>Service Providers:</strong> With trusted third-party services that help us operate the platform (hosting, analytics)</li>
-                <li><strong>Legal Requirements:</strong> When required by law or to protect our rights</li>
-                <li><strong>Community Features:</strong> Your name and profile photo may be visible to other users in community chat and consultations</li>
-                <li><strong>Instructors and Admins:</strong> May have access to your learning progress for educational purposes</li>
-              </ul>
-            </div>
-          </section>
+        <TrustSection id="rights" title="8. Your rights and choices">
+          <ul>
+            <li>See and correct your profile at any time in your account settings.</li>
+            <li>Ask for a copy of your data, its deletion, or a correction we cannot make for you in settings.</li>
+            <li>Choose which notifications you receive.</li>
+          </ul>
+          <p>To make a request, email <a href={supportMailto('Privacy request')}>{SUPPORT_EMAIL}</a> from the address on your account. You may also have the right to complain to the data-protection authority where you live.</p>
+        </TrustSection>
 
-          {/* Your Rights */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">5. Your Rights and Choices</h2>
-            
-            <div className="space-y-3 text-gray-600 dark:text-gray-400">
-              <p>You have the right to:</p>
-              <ul className="list-disc list-inside space-y-1 ml-4">
-                <li><strong>Access:</strong> Request a copy of your personal data</li>
-                <li><strong>Update:</strong> Modify your profile information at any time through your account settings</li>
-                <li><strong>Delete:</strong> Request deletion of your account and associated data</li>
-                <li><strong>Opt-Out:</strong> Adjust notification preferences in your profile settings</li>
-                <li><strong>Data Portability:</strong> Request your data in a portable format</li>
-              </ul>
-              <p className="mt-4">
-                To exercise these rights, please contact us at <a href={supportMailto('Privacy request')} className="text-primary-700 dark:text-primary-400 hover:underline">{SUPPORT_EMAIL}</a>
-              </p>
-            </div>
-          </section>
+        <TrustSection id="cookies" title="9. Cookies and storage on your device">
+          <ul>
+            <li><strong>Sign-in session:</strong> a secure cookie that keeps you signed in. Required for the platform to work.</li>
+            <li><strong>Invite links:</strong> if you arrive through a friend&rsquo;s invite, a cookie remembers it for 30 days so the invite can be credited.</li>
+            <li><strong>Preferences on your device:</strong> your theme and similar settings, kept in your browser&rsquo;s storage.</li>
+            <li><strong>Offline lessons:</strong> lessons you choose to save for offline reading are stored on your device, and removed when you sign out.</li>
+            <li><strong>Advertising, where enabled:</strong> the ad network that shows ads in some free lessons may set its own cookies.</li>
+          </ul>
+          <p>You can clear cookies and site storage in your browser; signing in again will be needed.</p>
+        </TrustSection>
 
-          {/* Cookies and Tracking */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">6. Cookies and Tracking Technologies</h2>
-            
-            <div className="space-y-3 text-gray-600 dark:text-gray-400">
-              <p>
-                We use cookies and similar technologies to:
-              </p>
-              <ul className="list-disc list-inside space-y-1 ml-4">
-                <li>Maintain your login session</li>
-                <li>Remember your preferences</li>
-                <li>Analyze platform usage and improve our services</li>
-                <li>Enable real-time features (Socket.io connections)</li>
-              </ul>
-              <p className="mt-4">
-                You can control cookies through your browser settings, though this may affect platform functionality.
-              </p>
-            </div>
-          </section>
+        <TrustSection id="children" title="10. Children">
+          <p>ForexOrbit Academy is for people aged 18 or over. We do not knowingly collect data from anyone younger. If you think a child has an account, <a href={supportMailto('Under-18 account')}>tell us</a> and we will remove it.</p>
+        </TrustSection>
 
-          {/* Children's Privacy */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">7. Children's Privacy</h2>
-            
-            <p className="text-gray-600 dark:text-gray-400">
-              ForexOrbit Academy is not intended for users under the age of 18. We do not knowingly collect personal information from children. If you believe we have collected information from a child, please contact us immediately.
-            </p>
-          </section>
+        <TrustSection id="changes" title="11. Changes to this policy">
+          <p>We will update this policy when what we collect or how we use it changes. The date at the top shows the latest version; significant changes will be announced to signed-in users.</p>
+        </TrustSection>
 
-          {/* Changes to Privacy Policy */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">8. Changes to This Privacy Policy</h2>
-            
-            <p className="text-gray-600 dark:text-gray-400">
-              We may update this Privacy Policy from time to time. We will notify you of any significant changes by posting the new policy on this page and updating the "Last Updated" date. Your continued use of the platform after changes become effective constitutes acceptance of the updated policy.
-            </p>
-          </section>
-
-          {/* Contact Information */}
-          <section>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">9. Contact Us</h2>
-            
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
-              If you have questions or concerns about this Privacy Policy or our data practices, please contact us:
-            </p>
-            <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 space-y-2">
-              <p className="text-gray-900 dark:text-white"><strong>Email:</strong> <a href={supportMailto('Privacy request')} className="text-primary-700 dark:text-primary-400 hover:underline">{SUPPORT_EMAIL}</a></p>
-              <p className="text-gray-900 dark:text-white"><strong>Phone:</strong> <a href="tel:+2348132446354" className="text-primary-700 dark:text-primary-400 hover:underline">+234 813 244 6354</a></p>
-            </div>
-          </section>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+        <TrustSection id="contact" title="12. Contact">
+          <p>Privacy questions and requests: <a href={supportMailto('Privacy request')}>{SUPPORT_EMAIL}</a>. See also the <Link href="/support">contact page</Link>.</p>
+          <p>Phone: <a href="tel:+2348132446354">+234 813 244 6354</a></p>
+        </TrustSection>
+      </TrustLayout>
+    </>
   );
 }
-
-
-
-
