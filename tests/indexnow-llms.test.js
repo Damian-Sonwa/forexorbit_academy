@@ -55,6 +55,11 @@ test('llms.txt: courses by readable URL, one line each, with level and free prev
 });
 
 test('llms.txt: lists only public, indexable pages; never a private or account path', () => {
+  // Production courses written with the old rich-text editor store HTML in the description.
+  const html = seo.llmsTxt(ORIGIN, [{ id: '64b000000000000000000003', slug: 'technical-basics', title: '<p>Technical Basics</p>', description: '<p>Support &amp; resistance, trend lines.</p><script>x()</script>' }]);
+  assert.ok(html.includes('- [Technical Basics](https://forexorbit-academy.top/courses/technical-basics): Support & resistance, trend lines.\n'));
+  assert.doesNotMatch(html, /<\/?p>|&amp;|<script|x\(\)/);
+
   const txt = seo.llmsTxt(ORIGIN, COURSES);
   const urls = [...txt.matchAll(/https:\/\/forexorbit-academy\.top(\/[^\s)]*)/g)].map((m) => m[1]);
   for (const p of urls) {
