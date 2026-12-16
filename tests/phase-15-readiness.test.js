@@ -102,7 +102,7 @@ test('headers: no X-Powered-By; full CSP in report-only; private areas noindex; 
     assert.ok(rules.some((r) => r.source === source && r.headers.some((h) => h.key === 'X-Robots-Tag' && /noindex/.test(h.value))), source);
   }
   assert.equal(rules.some((r) => r.source === '/courses/:path*' && r.headers.some((h) => h.key === 'X-Robots-Tag')), false);
-  assert.deepEqual((await config.rewrites()).map((r) => r.source), ['/robots.txt', '/sitemap.xml']);
+  assert.deepEqual((await config.rewrites()).map((r) => r.source), ['/robots.txt', '/sitemap.xml', '/llms.txt', '/indexnow-key.txt']);
 });
 
 test('CSP report endpoint: logs only directive, blocked host and page path; capped; always 204', async () => {

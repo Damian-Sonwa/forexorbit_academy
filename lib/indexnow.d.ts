@@ -1,0 +1,11 @@
+export const ENDPOINT: string;
+export const KEY_PATH: string;
+export type IndexNowResult = { sent: boolean; status?: number; count?: number; reason?: 'no_key' | 'not_production' | 'no_urls' | 'network' };
+type Options = { env?: Record<string, string | undefined>; fetchImpl?: typeof fetch; origin?: string; force?: boolean };
+export function indexNowKey(env?: Record<string, string | undefined>): string | null;
+export function indexNowEnabled(env?: Record<string, string | undefined>): boolean;
+export function publicUrls(urls: string[], origin?: string): string[];
+export function submissionBody(urls: string[], key: string, origin?: string): { host: string; key: string; keyLocation: string; urlList: string[] };
+export function submitToIndexNow(urls: string[], options?: Options): Promise<IndexNowResult>;
+export function courseUrls(course: { id?: string; _id?: unknown; slug?: unknown }, origin?: string): string[];
+export function notifyCourseChange(course: { id?: string; _id?: unknown; slug?: unknown }, options?: Options): void;

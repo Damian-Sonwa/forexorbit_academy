@@ -18,6 +18,7 @@ import { quizSummaries } from '@/lib/course-curriculum';
 import { AUDIT_COLLECTION } from '@/lib/course-payment';
 import { allowRequest, authoringLimiter } from '@/lib/content-rate-limit';
 import { unexpectedBody } from '@/lib/public-error';
+import { notifyCourseChange } from '@/lib/indexnow';
 
 async function handler(req: AuthRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -85,6 +86,11 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
       });
     } catch {
       console.error(JSON.stringify({ event: 'courseStatus', courseId: decision.courseId, result: 'audit_write_failed' }));
+    }
+    // A course page appeared or disappeared: tell IndexNow search engines (production with a key
+    // only; never blocks or fails this request).
+    if (decision.to === 'published' || decision.from === 'published') {
+      notifyCourseChange({ id: decision.courseId, slug: slug || course!.slug });
     }
     return res.status(200).json({ success: true, courseId: decision.courseId, from: decision.from, status: decision.to });
   } catch {

@@ -82,15 +82,18 @@ const nextConfig = {
   // no NEXT_PUBLIC_ variable selects a backend host.
   // AI_API_KEY stays server-only.
   // Agora readiness is determined by the token API response.
-  // Phase 15: /robots.txt and /sitemap.xml are generated from APP_ORIGIN (pages/api/seo/[file].ts).
   // /contact is the address people guess; the contact page lives at /support.
   async redirects() {
     return [{ source: '/contact', destination: '/support', permanent: true }];
   },
+  // Phase 15: /robots.txt and /sitemap.xml are generated (pages/api/seo/[file].ts); so are /llms.txt and
+  // the IndexNow key file /indexnow-key.txt (December 2026).
   async rewrites() {
     return [
       { source: '/robots.txt', destination: '/api/seo/robots' },
       { source: '/sitemap.xml', destination: '/api/seo/sitemap' },
+      { source: '/llms.txt', destination: '/api/seo/llms' },
+      { source: '/indexnow-key.txt', destination: '/api/seo/indexnow-key' },
     ];
   },
   async headers() {

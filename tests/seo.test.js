@@ -417,9 +417,9 @@ test('course page: public view for visitors, member view after sign-in, noindex 
 test('sitemap route: canonical origin, cached, and the preview lookup has a time limit', () => {
   const route = read('pages/api/seo/[file].ts');
   assert.match(route, /robotsTxt\(SITE_ORIGIN\)/);
-  assert.match(route, /sitemapXml\(SITE_ORIGIN, courses\)/);
+  assert.match(route, /sitemapXml\(SITE_ORIGIN, await catalog\(\)\)/);
   assert.match(route, /withTimeout\(listPublicPreviews\(/);
-  assert.match(route, /SITEMAP_TTL_MS/);
+  assert.match(route, /CATALOG_TTL_MS = 60 \* 60 \* 1000/);
   assert.equal(seo.SITE_ORIGIN, ORIGIN);
 });
 
