@@ -110,7 +110,7 @@ test('welcome and continue learning: real name, status, resume link to the right
 test('titles stored as HTML are shown as plain text, never as markup', () => {
   const out = html(h(Panels.WelcomeHero, { data: populated() })) + html(h(Panels.MyCourses, { courses: populated().courses })) + html(h(Panels.Recommendations, { items: populated().recommendations }));
   assert.ok(!out.includes('<i>'), 'no injected tags');
-  assert.match(out, /Continue · Forex Basics/);
+  assert.match(out, /Up next · Forex Basics/);
   assert.match(out, /Trends &amp; ranges/, 'entities decoded once, then escaped by React');
 });
 

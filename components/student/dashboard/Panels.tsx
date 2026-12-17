@@ -6,8 +6,8 @@
 import Link from 'next/link';
 import HeroContours from '@/components/landing/HeroContours';
 import type { ReactNode } from 'react';
-import OrbitProgress from '@/components/ui/OrbitProgress';
 import CourseCover from '@/components/CourseCover';
+import { ArrowRight, BookOpen, CircleCheck, Clock, Compass, Flame, PlayCircle } from 'lucide-react';
 import { coverCarriesTitle } from '@/lib/course-cover-title';
 import type {
   ActivityEvent,
@@ -105,26 +105,28 @@ export function WelcomeHero({ data, fallbackName, levelChip }: { data: StudentDa
   const started = o.enrolled > 0 || o.completedLessons > 0;
   const next = data.recommendations[0];
   const c = data.continue;
+  const streak = data.learning.streak;
   return (
-    <section className="lx-hero-bg relative overflow-hidden rounded-[1.75rem] border border-line bg-surface-1 animate-rise-in" aria-labelledby="welcome-title">
+    // The same stage as the landing hero: light in light mode, charcoal in dark mode.
+    <section className="lx-stage relative overflow-hidden animate-rise-in" aria-labelledby="welcome-title" data-testid="welcome-hero">
       <HeroContours />
-      <div aria-hidden className="lx-grid pointer-events-none absolute inset-0" />
-      <div className="relative grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-10 lg:p-10">
-        <div className="flex flex-col justify-between gap-7">
-          <div>
-            <p className="lx-kicker">Learning home</p>
-            <h1 id="welcome-title" className="lx-serif mt-4 text-[2rem] leading-[1.12] text-ink sm:text-[2.75rem]" data-testid="welcome-name">
-              {started ? 'Welcome back' : 'Welcome'}{name ? `, ${name}` : ''}
-            </h1>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-ink-muted sm:text-lg" data-testid="learning-status">{learningStatus(o)}</p>
-            {data.learning.streak.current > 0 && (
-              <p className="mt-3 text-sm text-ink-muted">
-                <span aria-hidden className="mr-2 inline-block h-1.5 w-1.5 rotate-45 bg-[var(--fo-brand)] align-middle" />
-                <span className="font-semibold text-ink num">{data.learning.streak.current}-day</span> learning streak{data.learning.streak.activeToday ? '' : ' · learn today to keep it'}
+      <div aria-hidden className="lx-grid lx-grid-quiet pointer-events-none absolute inset-0" />
+      <div className="relative grid grid-cols-1 gap-7 p-5 sm:gap-8 sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-10 lg:p-10">
+        <div className="min-w-0">
+          <p className="lx-kicker">Learning home</p>
+          <h1 id="welcome-title" className="lx-serif mt-3 text-[1.875rem] leading-[1.1] text-ink sm:mt-4 sm:text-[2.5rem] lg:text-[2.75rem]" data-testid="welcome-name">
+            {started ? 'Welcome back' : 'Welcome'}{name ? `, ${name}` : ''}
+          </h1>
+          <p className="mt-3 max-w-md text-[0.9375rem] leading-relaxed text-ink-muted sm:mt-4 sm:text-lg" data-testid="learning-status">{learningStatus(o)}</p>
+
+          {/* Facts about you, each with its own icon, under a hairline. */}
+          <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-5 sm:mt-7">
+            {streak.current > 0 && (
+              <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface-1 py-1.5 pl-1.5 pr-3.5 text-sm text-ink-muted shadow-sm" data-testid="hero-streak">
+                <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-[var(--fo-brand-tint)] text-[var(--fo-brand-strong)]"><Flame className="h-3.5 w-3.5" /></span>
+                <span><span className="font-semibold text-ink num">{streak.current}-day</span> learning streak{streak.activeToday ? '' : ' · learn today to keep it'}</span>
               </p>
             )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
             {levelChip}
             {next && (
               <Link href={next.href} className="chip !px-3 !py-1.5 text-xs hover:border-primary-400 hover:text-ink" data-testid="next-action">
@@ -140,45 +142,75 @@ export function WelcomeHero({ data, fallbackName, levelChip }: { data: StudentDa
   );
 }
 
+const START_STEPS: Array<[typeof Compass, string]> = [[Compass, 'Pick a course'], [BookOpen, 'Read lesson one'], [CircleCheck, 'Pass its quiz']];
+
 export function ContinueCard({ data }: { data: StudentDashboard }) {
   const c = data.continue;
   const course = c ? data.courses.find((x) => x.courseId === c.courseId) : null;
   if (!c) {
     const allDone = data.overview.enrolled > 0 && data.overview.completedCourses === data.overview.enrolled;
+    const fresh = data.overview.enrolled === 0;
     return (
-      <div className="lx-panel flex flex-col justify-center p-6 sm:p-7" data-testid="continue-empty">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#FFA53A]">{data.overview.enrolled ? 'Continue learning' : 'Where to begin'}</p>
-        <h2 className="lx-serif mt-3 text-2xl leading-[1.2] text-ink">
-          {data.overview.enrolled === 0 ? 'Choose a course, then open its first lesson' : allDone ? 'You have finished the lessons in your courses' : 'Nothing to resume right now'}
+      <div className="rounded-[1.5rem] border border-line bg-surface-1 p-5 shadow-[var(--fo-shadow-lift)] sm:p-7" data-testid="continue-empty">
+        <p className="lx-kicker">{data.overview.enrolled ? 'Continue learning' : 'Where to begin'}</p>
+        <h2 className="lx-serif mt-2.5 text-xl leading-[1.2] text-ink sm:text-2xl">
+          {fresh ? 'Choose a course, then open its first lesson' : allDone ? 'You have finished the lessons in your courses' : 'Nothing to resume right now'}
         </h2>
         <p className="mt-2 text-sm text-ink-muted">
-          {data.overview.enrolled === 0 ? 'Your progress, quizzes and practice all start from a course.' : 'Review a course, or open another one from the library.'}
+          {fresh ? 'Your progress, quizzes and practice all start from a course.' : 'Review a course, or open another one from the library.'}
         </p>
-        <Link href="/courses" className="lx-btn lx-btn-primary mt-6 self-start">{data.overview.enrolled === 0 ? 'Browse courses' : 'View courses'} →</Link>
+        {fresh && (
+          <ol className="mt-5 grid gap-2.5 sm:grid-cols-3" aria-label="How to start">
+            {START_STEPS.map(([Icon, label], i) => (
+              <li key={label} className="flex items-center gap-2.5 rounded-xl border border-line bg-surface-2 px-3 py-2.5 text-sm text-ink sm:flex-col sm:items-start sm:gap-2">
+                <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--fo-brand-tint)] text-[var(--fo-brand-strong)]"><Icon className="h-3.5 w-3.5" /></span>
+                <span><span className="num text-ink-subtle">{i + 1}.</span> {label}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        <Link href="/courses" className="lx-btn lx-btn-primary mt-6 w-full sm:w-auto">{fresh ? 'Browse courses' : 'View courses'} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
       </div>
     );
   }
+  const percent = Math.max(0, Math.min(100, Math.round(c.percent)));
+  const courseTitle = txt(c.courseTitle);
+  const lessons = course && course.totalLessons ? `${course.completedLessons} of ${course.totalLessons} lessons done` : null;
   return (
-    <div className="lx-panel flex flex-col gap-5 p-4 sm:flex-row sm:items-stretch sm:p-5" data-testid="continue-learning">
-      <div className="relative w-full shrink-0 sm:w-48">
-        <CourseCover course={{ id: c.courseId, title: txt(c.courseTitle), thumbnail: course ? course.thumbnail : null }} className="w-full rounded-2xl ring-1 ring-[var(--fo-line)]" />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FFA53A]">Continue · {txt(c.courseTitle)}</p>
-          <h2 className="lx-serif mt-2 text-xl leading-snug text-ink">{txt(c.lessonTitle) || 'Unlock the course to continue'}</h2>
-        </div>
-        <div className="mt-5 flex items-center gap-4">
-          <OrbitProgress value={c.percent} size={56} label={`${txt(c.courseTitle)} progress`} />
-          <div className="min-w-0">
-            <p className="text-xs text-ink-subtle">
-              <span className="num font-semibold text-ink">{Math.round(c.percent)}%</span> of this course
-              {c.lastStudiedAt ? ` · last studied ${relativeTime(c.lastStudiedAt)}` : ''}
-            </p>
-            <Link href={c.href} className="lx-btn lx-btn-primary lx-btn-sm mt-2.5" data-testid="resume-link">
-              {c.lessonId ? 'Resume lesson' : 'Open course'} →
-            </Link>
+    <div className="overflow-hidden rounded-[1.5rem] border border-line bg-surface-1 shadow-[var(--fo-shadow-lift)] sm:grid sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:items-center" data-testid="continue-learning">
+      {/* The course cover at its own 16:10 shape: on top on phones, inset on the left from sm up. */}
+      <Link href={c.href} className="relative block overflow-hidden sm:m-4 sm:mr-0 sm:rounded-2xl sm:ring-1 sm:ring-[var(--fo-line)]" tabIndex={-1} aria-hidden>
+        <CourseCover course={{ id: c.courseId, title: courseTitle, thumbnail: course ? course.thumbnail : null }} className="w-full" />
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur">
+          <PlayCircle className="h-3.5 w-3.5" /> Continue
+        </span>
+      </Link>
+      <div className="flex min-w-0 flex-col p-5 sm:p-6">
+        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--fo-brand-strong)]">Up next · {courseTitle}</p>
+        <h2 className="lx-serif mt-2 text-xl leading-snug text-ink sm:text-[1.375rem]">{txt(c.lessonTitle) || 'Unlock the course to continue'}</h2>
+        <dl className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ink-muted">
+          {lessons && (
+            <div className="inline-flex items-center gap-1.5"><dt className="sr-only">Lessons</dt><BookOpen className="h-3.5 w-3.5 text-ink-subtle" aria-hidden /><dd>{lessons}</dd></div>
+          )}
+          {c.lastStudiedAt && (
+            <div className="inline-flex items-center gap-1.5"><dt className="sr-only">Last studied</dt><Clock className="h-3.5 w-3.5 text-ink-subtle" aria-hidden /><dd>Last studied {relativeTime(c.lastStudiedAt)}</dd></div>
+          )}
+        </dl>
+        {/* Course progress: one bar, the figure beside it. */}
+        <div className="mt-4">
+          <div className="flex items-baseline justify-between text-xs">
+            <span className="font-medium text-ink-muted">Course progress</span>
+            <span className="num text-sm font-semibold text-ink">{percent}%</span>
           </div>
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={`${courseTitle} progress`}>
+            <div className="h-full rounded-full bg-gradient-to-r from-[#f6a02e] to-[var(--fo-brand)]" style={{ width: `${percent}%` }} />
+          </div>
+        </div>
+        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+          <Link href={c.href} className="lx-btn lx-btn-primary w-full whitespace-nowrap !min-h-[2.75rem] sm:w-auto" data-testid="resume-link">
+            {c.lessonId ? 'Resume lesson' : 'Open course'} <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+          <Link href={`/courses/${c.courseId}`} className="whitespace-nowrap text-center text-sm font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline sm:text-left">View course</Link>
         </div>
       </div>
     </div>
