@@ -157,3 +157,35 @@ test('admin hero: real alerts with links, figures for 30 days, no zeros while lo
   assert.match(page, /const showHero = router\.isReady && !router\.query\.tab;/);
   assert.match(page, /\{showHero && <AdminHero name=\{user\?\.name \?\? null\} role=\{user\?\.role \|\| 'admin'\} \/>\}/);
 });
+
+test('platform operations frame and overview: header band, tabs from lg up, cards with the server figures', () => {
+  const frame = html(h(Shell.AdminFrame, { role: 'superadmin', pathname: '/admin/overview', title: 'Overview', lede: 'What needs attention.', actions: h('span', null, 'ACTIONS') }, h('p', null, 'BODY')));
+  assert.match(frame, /<header class="lx-stage [^"]*" data-testid="admin-frame-header">/);
+  assert.match(frame, /Super Admin · Platform operations/);
+  assert.match(frame, /<h1 class="lx-serif[^"]*">Overview<\/h1>/);
+  assert.match(frame, /ACTIONS[\s\S]*<div class="[^"]*hidden[^"]*lg:block"><nav aria-label="Platform operations"/, 'tabs in the band, hidden on phones');
+  assert.match(frame, /href="\/admin\/overview" aria-current="page"/);
+  assert.match(frame, /BODY/);
+
+  const Body = compile('components/admin/portal/OverviewBody.tsx').default;
+  const metrics = { windowDays: 30, students: 1240, activeStudents: 900, activeLearners: 312, instructors: 8, activeInstructors: 6, admins: 2, suspended: 1, newRegistrations: 86, newStudents: 80, coursesByStatus: { draft: 2, in_review: 1, published: 7, archived: 0 }, enrollments: 2100, newEnrollments: 143, completions: 40, coursesNeedingInstructor: 0 };
+  const base = { role: 'admin', metrics, trend: [{ day: '2026-12-01', registrations: 2 }, { day: '2026-12-02', registrations: 5 }], alerts: [{ id: 'courses_in_review', severity: 'action', title: '1 course waiting for review', href: '/admin/courses?status=in_review' }], recentRegistrations: [{ id: 'u1', name: 'Ada Obi', role: 'student', status: 'active', createdAt: null }], finance: null, recentActions: null };
+  const out = html(h(Body, { data: base }));
+  assert.match(out, />1 item</);
+  assert.match(out, /href="\/admin\/courses\?status=in_review"[\s\S]*1 course waiting for review/);
+  assert.match(out, /data-testid="am-students">1,240</);
+  assert.match(out, /data-testid="am-registrations">86</);
+  assert.match(out, /data-testid="signup-trend"[\s\S]*>86<[\s\S]*busiest day 5/);
+  assert.match(out, />1 Dec 2026<[\s\S]*>2 Dec 2026</, 'chart dates are written the same on the server and in the browser');
+  assert.match(out, /href="\/admin\/users\/u1"/);
+  assert.match(out, /data-testid="overview-shortcuts"/, 'admins get shortcuts');
+  assert.doesNotMatch(out, /overview-payments|overview-audit/, 'no payments or audit for an ordinary admin');
+  const clear = html(h(Body, { data: { ...base, alerts: [] } }));
+  assert.match(clear, /All clear/);
+  assert.match(clear, /data-testid="alerts-clear"/);
+  // The period picker keeps its four windows.
+  const picker = html(h(V.PeriodPicker, { days: 30, onChange: () => {} }));
+  assert.match(picker, /aria-pressed="true"[^>]*>30 days</);
+  assert.match(picker, />1 year</);
+  assert.match(read('pages/admin/overview.tsx'), /actions=\{<PeriodPicker days=\{days\} onChange=\{setDays\} \/>\}/);
+});

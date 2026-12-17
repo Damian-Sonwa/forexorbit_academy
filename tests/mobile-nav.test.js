@@ -111,7 +111,7 @@ test('one navigation per screen size: bar below lg, sidebar and area strips from
   assert.match(bar, /isNavHrefDisabled\(item\.href\)/, '"Soon" items stay disabled');
   assert.match(read('components/instructor/portal/PortalShell.tsx'), /<div className="mb-8 hidden lg:block"><PortalNav/);
   assert.match(read('components/instructor/portal/PortalShell.tsx'), /<Sidebar navBadges=\{badges\} \/>/, 'grading badge reaches the bar');
-  assert.match(read('components/admin/portal/AdminShell.tsx'), /<div className="mb-8 hidden lg:block"><AdminNav/);
+  assert.match(read('components/admin/portal/AdminShell.tsx'), /<div className="[^"]*\bhidden\b[^"]*\blg:block\b[^"]*"><AdminNav/, 'the admin tabs are hidden on phones');
   const dash = read('pages/dashboard.tsx');
   assert.match(dash, /<div id="dashboard-tabs" className="sticky top-16 z-20 !mt-0 hidden scroll-mt-24 py-1 lg:block">/);
   assert.match(dash, /<Sidebar navBadges=\{data \? \{ Assessments: data\.upcoming\.total \} : undefined\} \/>/);

@@ -1,6 +1,6 @@
 /**
  * Admin portal frame (Phase 13): app header and sidebar, the operations navigation and the page
- * heading. Super Admin-only areas are listed only for the Super Admin; every API enforces the role
+ * heading (AdminFrame). Super Admin-only areas are listed only for the Super Admin; every API enforces the role
  * and the account status on the server regardless of what is shown here.
  */
 
@@ -11,6 +11,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Sidebar from '@/components/Sidebar';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import HeroContours from '@/components/landing/HeroContours';
 import { useAuth } from '@/hooks/useAuth';
 
 export type AdminNavItem = { href: string; label: string; superOnly?: boolean; match: (path: string) => boolean };
@@ -36,12 +37,12 @@ export function AdminNav({ pathname, role }: { pathname: string; role: string })
   const items = ADMIN_NAV.filter((i) => !i.superOnly || role === 'superadmin');
   return (
     <nav aria-label="Platform operations" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="inline-flex min-w-max gap-1 rounded-xl border border-line bg-surface-2 p-1">
+      <ul className="inline-flex min-w-max flex-wrap gap-1 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--fo-surface-2)_80%,transparent)] p-1 backdrop-blur">
         {items.map((item) => {
           const active = item.match(pathname);
           return (
             <li key={item.href}>
-              <Link href={item.href} aria-current={active ? 'page' : undefined} className={`flex min-h-[40px] items-center rounded-lg px-3.5 text-sm font-medium transition-colors ${active ? 'bg-surface-1 text-ink shadow-panel' : 'text-ink-muted hover:text-ink'}`}>
+              <Link href={item.href} aria-current={active ? 'page' : undefined} className={`flex min-h-[38px] items-center rounded-xl px-3.5 text-sm font-medium transition-colors ${active ? 'bg-surface-1 text-ink shadow-[0_1px_2px_rgba(15,16,18,0.06),0_0_0_1px_var(--fo-line)]' : 'text-ink-muted hover:bg-surface-1/60 hover:text-ink'}`}>
                 {item.label}
               </Link>
             </li>
@@ -67,20 +68,39 @@ export default function AdminShell({ title, lede, actions, superOnly = false, ch
   if (loading || !isAuthenticated || !allowed || !user) return <LoadingSpinner message="Checking your session" fullScreen />;
 
   return (
+    <AdminFrame role={user.role} pathname={router.pathname} title={title} lede={lede} actions={actions}>
+      {children}
+    </AdminFrame>
+  );
+}
+
+/**
+ * The frame of every admin portal page: app header and sidebar, then a header band in the same
+ * design as the dashboard heroes (styles/landing.css, .lx-stage: light in light mode, charcoal in
+ * dark mode) holding the page heading, its actions and, from lg up, the operations navigation.
+ */
+export function AdminFrame({ role, pathname, title, lede, actions, children }: { role: string; pathname: string; title: string; lede?: string; actions?: ReactNode; children: ReactNode }) {
+  return (
     <div className="min-h-screen flex flex-col overflow-hidden">
       <Header />
       <div className="flex flex-1 relative overflow-hidden lg:items-start">
         <Sidebar />
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-12 pt-20 sm:px-6 lg:px-10 lg:pt-10">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div className="min-w-0">
-              <p className="page-kicker">{user.role === 'superadmin' ? 'Super Admin' : 'Admin'} · Platform operations</p>
-              <h1 className="page-title mt-3">{title}</h1>
-              {lede && <p className="page-lede">{lede}</p>}
+          <header className="lx-stage relative mb-8 overflow-hidden" data-testid="admin-frame-header">
+            <HeroContours />
+            <div aria-hidden className="lx-grid lx-grid-quiet pointer-events-none absolute inset-0" />
+            <div className="relative p-5 sm:p-7 lg:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="lx-kicker">{role === 'superadmin' ? 'Super Admin' : 'Admin'} · Platform operations</p>
+                  <h1 className="lx-serif mt-2.5 text-[1.75rem] leading-[1.1] text-ink sm:text-[2.25rem]">{title}</h1>
+                  {lede && <p className="mt-2 max-w-xl text-[0.9375rem] leading-relaxed text-ink-muted">{lede}</p>}
+                </div>
+                {actions}
+              </div>
+              <div className="mt-6 hidden border-t border-line pt-5 lg:block"><AdminNav pathname={pathname} role={role} /></div>
             </div>
-            {actions}
-          </div>
-          <div className="mb-8 hidden lg:block"><AdminNav pathname={router.pathname} role={user.role} /></div>
+          </header>
           {children}
         </main>
       </div>

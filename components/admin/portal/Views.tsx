@@ -6,7 +6,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { previewText } from '@/lib/plain-text';
-import { EmptyState, Metric, MetricGrid } from '@/components/student/dashboard/Panels';
+import { EmptyState } from '@/components/student/dashboard/Panels';
+import { AlertTriangle, ArrowRight, ArrowUpRight, Banknote, BookOpen, CircleCheck, CircleSlash, ClipboardList, Clock, GraduationCap, Presentation, RotateCcw, UserPlus, UserX, Wallet, type LucideIcon } from 'lucide-react';
 import { formatDate, relativeTime } from '@/components/student/dashboard/format';
 import type { AdminOverview, Alert, AuditView, CheckoutState } from '@/lib/admin-portal';
 
@@ -77,14 +78,63 @@ export function DataTable({ head, children, testId, empty }: { head: ReactNode; 
   );
 }
 
-export function AlertList({ alerts }: { alerts: Alert[] }) {
-  if (!alerts.length) return <p className="notice text-sm" data-testid="alerts-clear">Nothing needs attention right now.</p>;
+/** A titled card for one part of a portal page: kicker, title, optional action, then the content. */
+export function AdminPanel({ kicker, title, action, children, testId, className = '' }: { kicker?: string; title: string; action?: ReactNode; children: ReactNode; testId?: string; className?: string }) {
   return (
-    <ul className="space-y-2" data-testid="alerts">
+    <section className={`rounded-[1.5rem] border border-line bg-surface-1 p-5 shadow-[0_1px_2px_rgba(15,16,18,0.04),0_12px_32px_-22px_rgba(15,16,18,0.22)] sm:p-6 ${className}`} data-testid={testId}>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          {kicker && <p className="lx-kicker">{kicker}</p>}
+          <h2 className="lx-serif mt-1.5 text-lg leading-snug text-ink sm:text-xl">{title}</h2>
+        </div>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** One figure: an icon, the label, the value large, and a hint under it. */
+export function Kpi({ icon: Icon, label, value, hint, tone = 'text-ink', testId }: { icon: LucideIcon; label: string; value: ReactNode; hint?: ReactNode; tone?: string; testId?: string }) {
+  return (
+    <div className="min-w-0 rounded-2xl border border-line bg-surface-1 p-3.5 transition-shadow hover:shadow-[var(--fo-shadow-lift)] sm:p-5">
+      <div className="flex items-center gap-2.5">
+        <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[var(--fo-brand-tint)] text-[var(--fo-brand-strong)]"><Icon className="h-4 w-4" /></span>
+        <dt className="min-w-0 text-[11px] font-semibold uppercase leading-tight tracking-[0.1em] text-ink-subtle sm:text-xs sm:tracking-[0.12em]">{label}</dt>
+      </div>
+      <dd className={`lx-serif mt-3 whitespace-nowrap text-[clamp(1.05rem,5vw,1.5rem)] leading-none num sm:text-[2rem] ${tone}`} data-testid={testId}>{value}</dd>
+      {hint && <dd className="mt-2 text-xs text-ink-muted">{hint}</dd>}
+    </div>
+  );
+}
+
+export function AlertList({ alerts }: { alerts: Alert[] }) {
+  if (!alerts.length) {
+    return (
+      <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-surface-2 p-4" data-testid="alerts-clear">
+        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--fo-up)_14%,transparent)] text-[var(--fo-up)]"><CircleCheck className="h-5 w-5" /></span>
+        <div>
+          <p className="font-semibold text-ink">Nothing needs attention right now.</p>
+          <p className="text-sm text-ink-muted">No approvals, course reviews or payment issues are waiting.</p>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <ul className="grid gap-2.5 md:grid-cols-2" data-testid="alerts">
       {alerts.map((a) => (
-        <li key={a.id} className={`notice ${a.severity === 'action' ? 'notice-brand' : 'notice-caution'} flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between`}>
-          <span className="text-sm font-medium text-ink">{a.title}</span>
-          <Link href={a.href} className="btn btn-secondary btn-sm w-full shrink-0 sm:w-auto">Review</Link>
+        <li key={a.id}>
+          <Link href={a.href} className="group flex h-full items-center gap-3 rounded-2xl border border-line bg-surface-1 px-4 py-3.5 transition-[border-color,box-shadow] hover:border-[color-mix(in_srgb,var(--fo-brand)_45%,transparent)] hover:shadow-[var(--fo-shadow-lift)]">
+            <span aria-hidden className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${a.severity === 'action' ? 'bg-[var(--fo-brand-tint)] text-[var(--fo-brand-strong)]' : 'bg-[color-mix(in_srgb,var(--fo-warn,#e8b84a)_16%,transparent)] text-[var(--fo-warn,#b7791f)]'}`}>
+              {a.severity === 'action' ? <ArrowUpRight className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-ink">{a.title}</span>
+              <span className="block text-xs text-ink-subtle">{a.severity === 'action' ? 'Needs your decision' : 'Worth a look'}</span>
+            </span>
+            <span className="shrink-0 text-xs font-semibold text-[var(--fo-brand-strong)]">Review</span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--fo-brand-strong)] transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
+          </Link>
         </li>
       ))}
     </ul>
@@ -93,29 +143,70 @@ export function AlertList({ alerts }: { alerts: Alert[] }) {
 
 export function OverviewMetrics({ m }: { m: AdminOverview['metrics'] }) {
   return (
-    <MetricGrid cols="sm:grid-cols-3 lg:grid-cols-6">
-      <Metric label="Students" value={m.students.toLocaleString()} hint={`${m.activeLearners.toLocaleString()} learned in ${m.windowDays} days`} testId="am-students" />
-      <Metric label="New sign-ups" value={m.newRegistrations.toLocaleString()} hint={`last ${m.windowDays} days`} testId="am-registrations" />
-      <Metric label="Instructors" value={m.instructors.toLocaleString()} hint={`${m.activeInstructors} active`} testId="am-instructors" />
-      <Metric label="Published courses" value={m.coursesByStatus.published} hint={`${m.coursesByStatus.draft} draft · ${m.coursesByStatus.in_review} in review`} testId="am-courses" />
-      <Metric label="Enrollments" value={m.enrollments.toLocaleString()} hint={`${m.newEnrollments} new · ${m.completions} completed`} testId="am-enrollments" />
-      <Metric label="Suspended" value={m.suspended} tone={m.suspended ? 'text-caution' : 'text-ink'} hint="accounts" testId="am-suspended" />
-    </MetricGrid>
+    <dl className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3" data-testid="platform-metrics">
+      <Kpi icon={GraduationCap} label="Students" value={m.students.toLocaleString()} hint={`${m.activeLearners.toLocaleString()} learned in ${m.windowDays} days`} testId="am-students" />
+      <Kpi icon={UserPlus} label="New sign-ups" value={m.newRegistrations.toLocaleString()} hint={`last ${m.windowDays} days`} testId="am-registrations" />
+      <Kpi icon={Presentation} label="Instructors" value={m.instructors.toLocaleString()} hint={`${m.activeInstructors} active`} testId="am-instructors" />
+      <Kpi icon={BookOpen} label="Published courses" value={m.coursesByStatus.published} hint={`${m.coursesByStatus.draft} draft · ${m.coursesByStatus.in_review} in review`} testId="am-courses" />
+      <Kpi icon={ClipboardList} label="Enrollments" value={m.enrollments.toLocaleString()} hint={`${m.newEnrollments} new · ${m.completions} completed`} testId="am-enrollments" />
+      <Kpi icon={UserX} label="Suspended" value={m.suspended} tone={m.suspended ? 'text-caution' : 'text-ink'} hint="accounts" testId="am-suspended" />
+    </dl>
   );
 }
 
 export function FinanceMetrics({ f, days }: { f: NonNullable<AdminOverview['finance']>; days: number }) {
+  const attention = f.states.stalled + f.held + f.openExceptions;
   return (
     <div className="space-y-3" data-testid="finance-metrics">
-      <MetricGrid cols="sm:grid-cols-3 lg:grid-cols-6">
-        <Metric label="Gross payments" value={money(f.gross, f.currency)} hint={`${f.paidCount} paid · ${days} days`} testId="fm-gross" />
-        <Metric label="Refunds" value={money(f.refunds, f.currency)} hint={`${f.refundCount} processed`} testId="fm-refunds" />
-        <Metric label="Net" value={money(f.net, f.currency)} hint="gross minus refunds" testId="fm-net" />
-        <Metric label="Pending" value={f.states.pending} hint="checkouts awaiting payment" testId="fm-pending" />
-        <Metric label="Needs attention" value={f.states.stalled + f.held + f.openExceptions} tone={f.states.stalled + f.held + f.openExceptions ? 'text-caution' : 'text-ink'} hint={`${f.states.stalled} stalled · ${f.held} held · ${f.openExceptions} exceptions`} testId="fm-attention" />
-        <Metric label="No payment reported" value={f.states.abandoned} hint="checkouts over 24 h old" testId="fm-abandoned" />
-      </MetricGrid>
+      <dl className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
+        <Kpi icon={Banknote} label="Gross payments" value={money(f.gross, f.currency)} hint={`${f.paidCount} paid · ${days} days`} testId="fm-gross" />
+        <Kpi icon={RotateCcw} label="Refunds" value={money(f.refunds, f.currency)} hint={`${f.refundCount} processed`} testId="fm-refunds" />
+        <Kpi icon={Wallet} label="Net" value={money(f.net, f.currency)} hint="gross minus refunds" tone="text-[var(--fo-up)]" testId="fm-net" />
+        <Kpi icon={Clock} label="Pending" value={f.states.pending} hint="checkouts awaiting payment" testId="fm-pending" />
+        <Kpi icon={AlertTriangle} label="Needs attention" value={attention} tone={attention ? 'text-caution' : 'text-ink'} hint={`${f.states.stalled} stalled · ${f.held} held · ${f.openExceptions} exceptions`} testId="fm-attention" />
+        <Kpi icon={CircleSlash} label="No payment reported" value={f.states.abandoned} hint="checkouts over 24 h old" testId="fm-abandoned" />
+      </dl>
       <p className="text-xs text-ink-subtle">Pending checkouts are never counted as revenue. Gross is verified payments by payment date; refunds are those Paystack processed in the period.</p>
+    </div>
+  );
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Sign-ups per day as bars, with the period's total, its busiest day and the date range under it. */
+export function SignupTrend({ trend, total, days }: { trend: AdminOverview['trend']; total: number; days: number }) {
+  const shown = trend.slice(-60);
+  const peak = Math.max(1, ...shown.map((t) => t.registrations));
+  const busiest = shown.reduce((best, t) => (t.registrations > (best?.registrations ?? -1) ? t : best), null as null | AdminOverview['trend'][number]);
+  // Same text on the server and in the browser (no locale): "18 Nov 2026".
+  const short = (day: string) => { const [y, mo, d] = day.split('-'); return `${Number(d)} ${MONTHS[Number(mo) - 1] || mo} ${y}`; };
+  return (
+    <div data-testid="signup-trend">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <p className="lx-serif text-[2rem] leading-none text-ink num">{total.toLocaleString()}</p>
+        <p className="text-sm text-ink-muted">new accounts in {days} days{busiest && busiest.registrations > 0 ? ` · busiest day ${busiest.registrations}` : ''}</p>
+      </div>
+      <div className="mt-5 flex h-28 items-end gap-[3px] border-b border-line" role="img" aria-label={`Sign-ups per day: ${total} in total`}>
+        {shown.map((t) => (
+          <div key={t.day} className="flex-1 rounded-t-[3px] bg-gradient-to-t from-[color-mix(in_srgb,var(--fo-brand)_55%,transparent)] to-[var(--fo-brand)] transition-opacity hover:opacity-80" style={{ height: `${Math.max(3, (t.registrations / peak) * 100)}%` }} title={`${t.day}: ${t.registrations}`} />
+        ))}
+      </div>
+      {shown.length > 1 && (
+        <div className="mt-1.5 flex justify-between text-2xs text-ink-subtle num"><span>{short(shown[0].day)}</span><span>{short(shown[shown.length - 1].day)}</span></div>
+      )}
+    </div>
+  );
+}
+
+/** The period buttons of the overview (7 / 30 / 90 days, 1 year). */
+const PERIOD_WINDOWS = [7, 30, 90, 365];
+
+export function PeriodPicker({ days, onChange }: { days: number; onChange: (d: number) => void }) {
+  return (
+    <div className="flex gap-1 rounded-2xl border border-line bg-surface-1 p-1 shadow-sm" role="group" aria-label="Period">
+      {PERIOD_WINDOWS.map((d) => (
+        <button key={d} type="button" aria-pressed={days === d} onClick={() => onChange(d)} className={`min-h-[36px] rounded-xl px-3 text-xs font-semibold transition-colors ${days === d ? 'bg-[var(--fo-brand)] text-[var(--fo-on-action)] shadow-sm' : 'text-ink-muted hover:bg-surface-2 hover:text-ink'}`}>{d === 365 ? '1 year' : `${d} days`}</button>
+      ))}
     </div>
   );
 }
