@@ -247,6 +247,7 @@ test('rendering: label, lesson, the opening, what follows and the sign-up, at de
     if (id === 'next/head') return { __esModule: true, default: ({ children }) => React.createElement(React.Fragment, null, children) };
     if (id === 'next/link') return { __esModule: true, default: ({ href, children, ...rest }) => React.createElement('a', { href, ...rest }, children) };
     if (id === '@/components/course/LessonBlocks') return { __esModule: true, default: ({ blocks }) => React.createElement('div', { 'data-blocks': blocks.map((b) => b.id).join(',') }, blocks.map((b) => (b.type === 'text' ? C.deltaText(b.ops) : b.text || '')).join(' ')) };
+    if (id === '@/components/CourseCover') return { __esModule: true, default: stub('cover') };
     if (id === '@/components/course/LessonHeader') return { __esModule: true, default: ({ title }) => React.createElement('h1', null, title) };
     if (id === '@/lib/login-redirect') return loadModule('lib/login-redirect.ts');
     return require(id);
@@ -263,8 +264,10 @@ test('rendering: label, lesson, the opening, what follows and the sign-up, at de
   assert.match(html, /href="\/signup\?next=%2Fcourses%2F[a-f0-9]{24}&amp;role=student"[^>]*data-testid="preview-signup"/);
   assert.match(html, /Continue learning: create your free account/);
   assert.match(html, /Beginner/);
-  // One reading column and ONE continuation card: no side cards, outline panels or sticky bars.
-  assert.match(html, /max-w-\[44rem\]/);
+  // One reading column and ONE continuation card: no outline panels or extra sign-up bars. Phones keep
+  // the 44rem column; desktop uses the full content width with the card beside the text.
+  assert.match(html, /max-w-\[44rem\][^"]*lg:max-w-7xl/);
+  assert.match(html, /class="[^"]*lg:sticky[^"]*" aria-labelledby="continue-heading"/);
   for (const gone of ['preview-share', 'preview-outline', 'preview-outline-mobile', 'preview-sticky-cta', 'Step 1 · Learn it']) {
     assert.ok(!html.includes(gone), `${gone} is gone`);
   }

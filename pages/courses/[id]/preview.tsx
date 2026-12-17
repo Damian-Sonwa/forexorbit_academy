@@ -6,12 +6,15 @@
  * (see getStaticProps), so visitors and search engines get the preview without signing in; the props hold only the preview, never the rest of
  * the lesson.
  *
- * Layout (one reading column, one decision):
- *   header     FREE PREVIEW label, course context, the lesson heading and its length
+ * Layout (one reading column, one decision). Desktop uses the full content width (max-w-7xl, the
+ * landing page's width): the header puts the course cover beside the lesson details, and the
+ * continuation card sits beside the reading column (sticky) instead of under it. Phones and
+ * tablets keep one column with the card after the text.
+ *   header     FREE PREVIEW label, course context, the lesson heading and its length (+ cover, lg)
  *   reading    the lesson's opening, ending after "What you will learn"
- *   card       ONE continuation card where the preview stops: what is still to come in the lesson
- *              (section titles only), how it is taught (only what the course really has), what
- *              comes after, and the sign-up. Nothing else competes with it.
+ *   card       ONE continuation card: what is still to come in the lesson (section titles only),
+ *              how it is taught (only what the course really has), what comes after, and the
+ *              sign-up. Nothing else competes with it.
  */
 
 import { useEffect, useState } from 'react';
@@ -24,6 +27,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import LessonHeader from '@/components/course/LessonHeader';
 import LessonBlocks from '@/components/course/LessonBlocks';
+import CourseCover from '@/components/CourseCover';
 import { useAuth } from '@/hooks/useAuth';
 import { loginHref, signupHref } from '@/lib/login-redirect';
 import type { CoursePreviewBody } from '@/lib/lesson-preview';
@@ -124,7 +128,7 @@ export default function CoursePreviewPage({ data, description, slug }: Props) {
         ]}
       />
       <Header />
-      <main className="mx-auto w-full max-w-[44rem] flex-1 px-4 pb-20 pt-6 sm:px-6 sm:pt-8 lg:pt-10" data-testid="course-preview">
+      <main className="mx-auto w-full max-w-[44rem] flex-1 px-4 pb-20 pt-6 sm:px-6 sm:pt-8 lg:max-w-7xl lg:px-8 lg:pt-10" data-testid="course-preview">
         <nav aria-label="Breadcrumb" className="mb-5 flex min-w-0 items-center gap-1 text-xs text-ink-subtle sm:mb-7 sm:text-sm">
           <Link href="/courses" className="shrink-0 hover:text-ink">Courses</Link>
           <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -135,7 +139,8 @@ export default function CoursePreviewPage({ data, description, slug }: Props) {
 
         <article>
           {/* Header: what this is, where it comes from, how long it is. */}
-          <header className="mb-8 border-b border-line pb-7 sm:mb-10 sm:pb-8">
+          <header className="mb-8 border-b border-line pb-7 sm:mb-10 sm:pb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center lg:gap-12">
+            <div className="min-w-0">
             <div className="mb-4 flex flex-wrap items-center gap-2">
               <span className="chip chip-brand !px-3 !py-1 text-xs font-semibold uppercase tracking-[0.12em]" data-testid="free-preview-label">Free preview</span>
               {category && <span className="chip !px-3 !py-1 text-xs">{category}</span>}
@@ -147,7 +152,14 @@ export default function CoursePreviewPage({ data, description, slug }: Props) {
               <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-ink-subtle" aria-hidden />{minutes}-minute lesson</span>
               <span className="inline-flex items-center gap-1.5"><Layers className="h-4 w-4 text-ink-subtle" aria-hidden />{lesson.total} {lesson.total === 1 ? 'lesson' : 'lessons'} in the course</span>
             </div>
+            </div>
+            {/* Desktop: the course cover beside the lesson details. */}
+            <Link href={coursePath} className="hidden overflow-hidden rounded-2xl border border-line shadow-[var(--fo-shadow-lift)] lg:block" aria-label={`About the course ${course.title}`} tabIndex={-1}>
+              <CourseCover course={{ _id: course.id, title: course.title, thumbnail: course.thumbnail }} priority />
+            </Link>
           </header>
+
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-12 xl:gap-16">
 
           {/* The lesson's opening. */}
           <div data-testid="preview-content">
@@ -158,9 +170,9 @@ export default function CoursePreviewPage({ data, description, slug }: Props) {
             )}
           </div>
 
-          {/* The one continuation card. */}
-          <section className="mt-10" aria-labelledby="continue-heading" data-testid="preview-gate">
-            <div className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+          {/* The one continuation card: after the text on phones, beside it (sticky) on desktop. */}
+          <section className="mt-10 lg:sticky lg:top-24 lg:mt-0" aria-labelledby="continue-heading" data-testid="preview-gate">
+            <div className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink-subtle lg:hidden">
               <span className="h-px flex-1 bg-line" aria-hidden />
               The lesson continues
               <span className="h-px flex-1 bg-line" aria-hidden />
@@ -208,18 +220,18 @@ export default function CoursePreviewPage({ data, description, slug }: Props) {
                 </span>
               </p>
 
-              <div className="mt-7 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
-                <Link href={ctaHref} className="btn btn-primary btn-lg w-full whitespace-normal rounded-full text-center sm:w-auto sm:whitespace-nowrap" data-testid="preview-signup">
+              <div className="mt-7 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 lg:flex-col lg:items-stretch">
+                <Link href={ctaHref} className="btn btn-primary btn-lg w-full whitespace-normal rounded-full text-center sm:w-auto sm:whitespace-nowrap lg:w-full lg:whitespace-normal" data-testid="preview-signup">
                   {isAuthenticated ? 'Go to the course' : (
                     <>
-                      <span className="sm:hidden">Create your free account</span>
-                      <span className="hidden sm:inline">Continue learning: create your free account</span>
+                      <span className="sm:hidden lg:inline">Create your free account</span>
+                      <span className="hidden sm:inline lg:hidden">Continue learning: create your free account</span>
                     </>
                   )}
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
                 </Link>
                 {!isAuthenticated && (
-                  <Link href={loginHref(coursePath)} className="whitespace-nowrap text-center text-sm font-semibold text-ink-muted hover:text-ink sm:text-left">Already have an account? Sign in</Link>
+                  <Link href={loginHref(coursePath)} className="whitespace-nowrap text-center text-sm font-semibold text-ink-muted hover:text-ink sm:text-left lg:text-center">Already have an account? Sign in</Link>
                 )}
               </div>
               <p className="mt-4 text-xs leading-relaxed text-ink-subtle">
@@ -227,6 +239,7 @@ export default function CoursePreviewPage({ data, description, slug }: Props) {
               </p>
             </div>
           </section>
+          </div>
         </article>
       </main>
       <Footer />
