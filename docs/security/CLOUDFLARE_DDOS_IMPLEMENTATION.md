@@ -234,7 +234,8 @@ Once traffic has run through your zone for at least 24 to 48 hours without probl
 
 1. **Before turning it on:** both webhooks must be delivering to `https://forexorbit-academy.top/...` (section 11, step 2), and both must have succeeded at least once **while proxied**. Check Paystack → Settings → API Keys & Webhooks (a test event, or a real payment's delivery log) and Resend → Webhooks → the endpoint's recent deliveries, and expect **200**. Once the lock is on, a provider that calls any other address, or anything else that skips your zone, gets 403.
 2. **Render** → Environment: `EDGE_PROXY_REQUIRED` = `1`. Render redeploys.
-3. From then on, any request without your zone's secret gets **403** before the app does any work. The only exception is `/api/health`, because Render's health check calls the service directly, not through Cloudflare. **The webhooks are not exempt:** they carry the edge headers because they come through the zone.
+3. From then on, any request without your zone's secret gets **403** before the app does any work. That covers pages, API routes, the webhooks **and Socket.IO** (long-polling and WebSocket upgrades: `enforceEdgeLockOnServer` in `server.js` wraps every listener Socket.IO installs). The only exception is `/api/health`, because Render's health check calls the service directly, not through Cloudflare. **The webhooks are not exempt:** they carry the edge headers because they come through the zone.
+   - Before enabling, check the Render logs for `{"event":"socketEdge",...}` lines: every one should show `"via":"edge","secret":"current"`. A line with `"secret":null` from a real user means that Socket.IO traffic would be refused once the lock is on.
 4. Straight after turning it on, send a Paystack test event and a Resend test event (or watch the next real deliveries). Both must show 200. If either shows 403, delete `EDGE_PROXY_REQUIRED` at once (step 6) and check that provider's URL and the Transform Rule.
 5. This closes the remaining bypass: connecting to Render's edge with `Host: forexorbit-academy.top`. The `onrender.com` subdomain itself is already blocked on Render (`x-render-routing: blocked-render-subdomain`).
 6. **To turn it off,** delete `EDGE_PROXY_REQUIRED` and Render redeploys.
@@ -269,7 +270,7 @@ Neither file value was changed here (hosting configuration needs the owner's app
 
 | Problem | Fastest fix | Time to take effect |
 |---|---|---|
-| Anything wrong after proxying | Cloudflare → DNS → set `@` and `www` back to **DNS only** | about a minute (proxied records answer with a short TTL) |
+| Anything wrong after proxying | **If the origin lock is on, first delete `EDGE_PROXY_REQUIRED` on Render** (DNS-only traffic skips your zone, carries no edge header and would get 403 everywhere). Then Cloudflare → DNS → set `@` and `www` back to **DNS only** | one redeploy, then about a minute |
 | Visitors throttled together, or IP-based limits misbehaving | check `/api/edge-check`: if it isn't `edge`, fix the Transform Rule or the secret; meanwhile set the records back to DNS only | minutes |
 | Origin lock blocks something legitimate (including a webhook delivering 403) | Render → delete `EDGE_PROXY_REQUIRED` | one redeploy |
 | A secret rotation went wrong | put the previous value back in the Transform Rule; it is accepted while `EDGE_PROXY_SECRET_PREVIOUS` is set (section 6) | about a minute |
@@ -310,33 +311,37 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Content-Type: application/j
 # H. Socket.IO handshake over Cloudflare (open the site signed in; DevTools → Network → WS shows /api/socket 101,
 #    or polling requests answering 200)
 
-# I. Origin lock (after step 10). After the DNS move, forexorbit-academy.top resolves to YOUR zone, so a
-#    plain curl goes through Cloudflare and proves nothing. To test the bypass, connect straight to
-#    Render's edge: look up the addresses of the CNAME target (forexorbit-academy.onrender.com) on a
-#    public resolver at test time (don't hard-code them; Render can change them), then send the real
-#    Host/SNI to one of them. On 17 Dec 2026 they were 216.24.57.16 and 216.24.57.18; the old apex
-#    address 216.24.57.1 also served the site, but nothing in your DNS points at it any more.
-#    PowerShell:  (Resolve-DnsName forexorbit-academy.onrender.com -Type A -Server 1.1.1.1).IPAddress
-#    bash:        dig +short A forexorbit-academy.onrender.com @1.1.1.1
+# I. Origin lock (after step 10).
+#    What was found on 17 Dec 2026: Render's edge addresses (216.24.57.x) are Cloudflare too. While @
+#    and www are proxied, a request for forexorbit-academy.top sent to a Render address is still run
+#    through YOUR zone first (orange-to-orange), so the Transform Rule adds the real secret even to a
+#    request that forged it. Connecting to Render's IP is therefore NOT a bypass while proxied, and
+#    those requests answer like requests through the zone (200/401/400, not 403). The lock protects
+#    against the paths that skip your zone: records set to DNS only, the zone paused or removed, or
+#    traffic from inside Render's network.
+#    1) Confirm "straight to Render" still runs through your zone (expect "secret":"current"):
+#       PowerShell: (Resolve-DnsName forexorbit-academy.onrender.com -Type A -Server 1.1.1.1).IPAddress
+#       bash:       dig +short A forexorbit-academy.onrender.com @1.1.1.1
 RENDER_IP=216.24.57.16   # replace with an address from the lookup above
-# Sanity check: this really reached Render, not your zone (the response must NOT carry your zone's
-# headers; compare with a plain request through the zone, and check %{remote_ip} is the Render address).
-curl -s -o /dev/null -w "%{http_code} %{remote_ip}\n" --resolve forexorbit-academy.top:443:$RENDER_IP https://forexorbit-academy.top/api/health        # 200 <RENDER_IP> (health is exempt)
-curl -s -o /dev/null -w "%{http_code}\n" --resolve forexorbit-academy.top:443:$RENDER_IP https://forexorbit-academy.top/dashboard                       # 403
-curl -s -o /dev/null -w "%{http_code}\n" --resolve forexorbit-academy.top:443:$RENDER_IP https://forexorbit-academy.top/api/edge-check                  # 403
-# Webhooks are NOT exempt: straight to Render they are refused before any signature work...
-curl -s -o /dev/null -w "%{http_code}\n" --resolve forexorbit-academy.top:443:$RENDER_IP -X POST -H "Content-Type: application/json" -d '{}' https://forexorbit-academy.top/api/paystack/webhook   # 403
-curl -s -o /dev/null -w "%{http_code}\n" --resolve forexorbit-academy.top:443:$RENDER_IP -X POST -H "Content-Type: application/json" -d '{}' https://forexorbit-academy.top/api/webhooks/resend     # 403
-# A forged edge header without the secret does not help:
-curl -s -o /dev/null -w "%{http_code}\n" --resolve forexorbit-academy.top:443:$RENDER_IP -H "x-fo-edge-auth: guess" -H "x-fo-client-ip: 1.2.3.4" https://forexorbit-academy.top/dashboard   # 403
-# ...while through your zone the same webhook requests reach the app and fail only on the signature:
+curl -s --resolve forexorbit-academy.top:443:$RENDER_IP "https://forexorbit-academy.top/api/edge-check?probe=direct-check"
+#    2) The lock itself is proven by the automated tests (tests/cloudflare-edge.test.js: pages, polling,
+#       WebSocket upgrades, forged headers, webhooks) and can be seen live only on a path that skips the
+#       zone. The safe live check is in the logs: after enabling, any {"event":"edgeLock","result":"refused",...}
+#       line shows a refused request (kind http or upgrade, path only, no address).
+#    3) Through your zone the webhooks reach the app and fail only on the signature:
 curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Content-Type: application/json" -d '{}' https://forexorbit-academy.top/api/paystack/webhook   # 401
 curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Content-Type: application/json" -d '{}' https://forexorbit-academy.top/api/webhooks/resend     # 400
-# The blocked onrender.com host stays blocked:
+#    4) The blocked onrender.com host stays blocked:
 curl -s -o /dev/null -w "%{http_code}\n" https://forexorbit-academy.onrender.com/api/health   # 404
 
 # J. Secret rotation (section 6): edge-check shows which secret your zone is sending
-curl -s https://forexorbit-academy.top/api/edge-check   # {"via":"edge",...,"secret":"current","rotating":false}
+curl -s https://forexorbit-academy.top/api/edge-check   # {"via":"edge",...,"secret":"current","rotating":false,"clientIpHeader":"valid",...}
+
+# K. x-fo-client-ip is your real address, checked without printing it. edge-check returns
+#    clientIpCheck = { salt, sha256 } where sha256 = SHA-256("<salt>:<the x-fo-client-ip it received>").
+#    Hash your own address as Cloudflare sees it (https://forexorbit-academy.top/cdn-cgi/trace, line ip=)
+#    with the same salt and compare. Add ?probe=<label> to find the request in the Render logs as
+#    {"event":"edgeCheck","probe":"<label>",...} (no address, no hash, no secret in the log line).
 ```
 
 ## 14. Sources

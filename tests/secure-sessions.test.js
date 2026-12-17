@@ -483,7 +483,8 @@ test('socket origin: only the trusted origin, or same-origin fetch metadata with
 
 test('socket server: cookie handshake, origin check, no rotation, per-event and periodic session re-checks', () => {
   const server = read('server.js');
-  assert.match(server, /allowRequest: \(req, callback\) => \{\s*const decision = decideSocketOrigin/);
+  // The origin lock (lib/edge-lock.js) is checked first in the handshake, then the Origin check.
+  assert.match(server, /allowRequest: \(req, callback\) => \{[\s\S]{0,900}?if \(!edge\.ok\) return callback\(null, false\);\s*const decision = decideSocketOrigin/);
   assert.match(server, /origin: allowedOrigins,/);
   assert.doesNotMatch(server, /if \(!origin\) return callback\(null, true\)/, 'no-Origin connections are no longer waved through');
   assert.match(server, /readSessionCookie\(socket\.handshake\.headers\.cookie\)/);

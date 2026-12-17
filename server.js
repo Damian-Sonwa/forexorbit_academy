@@ -19,8 +19,8 @@ const { readSessionCookie, resolveSession, resolveSocketSession, touchSession } 
 const { decideOnboardingGate } = require('./lib/onboarding-gate');
 const { appOriginConfig, decideSocketOrigin, trustedOrigins } = require('./lib/request-guard');
 const { registerSessionSocketServer } = require('./lib/session-sockets');
-const { decideEdgeLock } = require('./lib/edge-lock');
-const { clientAddress } = require('./lib/client-ip');
+const { decideEdgeLock, enforceEdgeLockOnServer, lockEnabled } = require('./lib/edge-lock');
+const { clientAddress, clientAddressInfo, edgeSecretMatch } = require('./lib/client-ip');
 const { createRateLimiter } = require('./lib/rate-limit');
 const communicationMetrics = require('./lib/communication/metrics');
 const {
@@ -89,16 +89,8 @@ app.prepare().then(async () => {
     console.warn('Failed to seed rooms');
   }
   const server = createServer(async (req, res) => {
-    // Optional origin lock (lib/edge-lock.js): off unless EDGE_PROXY_REQUIRED=1 and
-    // EDGE_PROXY_SECRET are set. Refuses requests that bypassed Cloudflare, before any work.
-    const lock = decideEdgeLock(req);
-    if (!lock.ok) {
-      res.statusCode = 403;
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-store');
-      res.end('Forbidden');
-      return;
-    }
+    // The optional origin lock (lib/edge-lock.js) runs before this handler: it is applied to every
+    // request and upgrade by enforceEdgeLockOnServer() below, after Socket.IO is attached.
     try {
       const parsedUrl = parse(req.url, true);
       await handle(req, res, parsedUrl);
@@ -135,6 +127,12 @@ app.prepare().then(async () => {
   const io = new Server(server, {
     path: '/api/socket',
     allowRequest: (req, callback) => {
+      // How this handshake arrived, without values: lets the owner confirm in the logs that Socket.IO
+      // traffic carries the Cloudflare edge header before EDGE_PROXY_REQUIRED=1 is turned on.
+      const edge = decideEdgeLock(req);
+      console.log(JSON.stringify({ event: 'socketEdge', via: clientAddressInfo(req).source, secret: edgeSecretMatch(req.headers), lock: lockEnabled(), result: edge.ok ? 'allowed' : 'refused' }));
+      // Defence in depth: the server-level lock below already refused direct traffic.
+      if (!edge.ok) return callback(null, false);
       const decision = decideSocketOrigin({ header: (name) => req.headers[name] });
       if (!decision.ok) {
         console.warn(JSON.stringify({ event: 'socketOrigin', result: 'refused', code: decision.code }));
@@ -162,6 +160,16 @@ app.prepare().then(async () => {
     // CRITICAL: Additional settings for Render compatibility
     perMessageDeflate: false, // Disable compression for better compatibility
     httpCompression: false, // Disable HTTP compression
+  });
+
+  // Origin lock for everything the server receives: pages, API routes, Socket.IO long-polling and
+  // WebSocket upgrades. Must run after Socket.IO attaches (it takes over the server's listeners) and
+  // before listen(). Off unless EDGE_PROXY_REQUIRED=1 and EDGE_PROXY_SECRET are set.
+  enforceEdgeLockOnServer(server, {
+    onRefuse: (kind, req) => {
+      const path = String(req.url || '').split('?')[0].slice(0, 80);
+      console.warn(JSON.stringify({ event: 'edgeLock', result: 'refused', kind, path }));
+    },
   });
 
   // Export io instance for API routes

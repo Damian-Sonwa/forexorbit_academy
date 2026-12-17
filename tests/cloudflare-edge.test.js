@@ -9,6 +9,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const C = require('../lib/client-ip');
@@ -139,8 +140,18 @@ test('secret rotation: the previous secret is accepted only while a current one 
 
 test('server wiring: lock before any work, header timeout, socket handshake limit by real address', () => {
   const src = read('server.js');
-  const handler = src.slice(src.indexOf('const server = createServer('), src.indexOf('const allowedOrigins'));
-  assert.ok(handler.indexOf('decideEdgeLock(req)') < handler.indexOf('await handle(req, res, parsedUrl)'), 'the lock runs before Next.js');
+  // The lock is applied to the whole server (pages, API, Socket.IO polling and upgrades) once
+  // Socket.IO is attached and before listen(); see the live-server test below.
+  const attach = src.indexOf('const io = new Server(server');
+  const enforce = src.indexOf('enforceEdgeLockOnServer(server');
+  const listen = src.indexOf('server.listen(');
+  assert.ok(attach > 0 && enforce > attach && listen > enforce, 'enforceEdgeLockOnServer runs after Socket.IO attaches and before listen()');
+  assert.equal(src.match(/enforceEdgeLockOnServer\(server/g).length, 1);
+  assert.equal(src.slice(listen).includes(".on('request'") || src.slice(enforce).includes(".on('upgrade'"), false, 'no listeners added after the lock wraps them');
+  // Socket.IO handshakes also check the lock and log how they arrived (no values).
+  const allow = src.slice(src.indexOf('allowRequest: (req, callback) => {'), src.indexOf('callback(null, true);'));
+  assert.ok(allow.indexOf('decideEdgeLock(req)') >= 0 && allow.indexOf('decideEdgeLock(req)') < allow.indexOf('decideSocketOrigin'), 'handshake lock check first');
+  assert.match(allow, /event: 'socketEdge', via: clientAddressInfo\(req\)\.source, secret: edgeSecretMatch\(req\.headers\), lock: lockEnabled\(\)/);
   assert.match(src, /server\.headersTimeout = [^;]*30_000;/);
   assert.match(src, /server\.requestTimeout = [^;]*300_000;/);
   assert.match(src, /createRateLimiter\(\{ windowMs: 60_000, max: 120, maxKeys: 50_000 \}\)/);
@@ -164,14 +175,101 @@ test('edge-check: says how the request arrived, never the address or the secret;
     }
     return res;
   };
-  const edge = await call('GET', viaEdge('198.51.100.7').headers);
+  const logs = [];
+  const log = console.log;
+  console.log = (line) => logs.push(String(line));
+  let edge; let direct; let badIp; let forged;
+  try {
+    edge = await call('GET', viaEdge('198.51.100.7').headers);
+    direct = await call('GET', { 'x-forwarded-for': '203.0.113.9' });
+    badIp = await call('GET', { 'x-fo-edge-auth': SECRET, 'x-fo-client-ip': 'not-an-ip', 'x-forwarded-for': '203.0.113.9' });
+    forged = await call('GET', { 'x-fo-edge-auth': 'forged-value-0000000000000000000000000', 'x-fo-client-ip': '198.51.100.7' });
+  } finally {
+    console.log = log;
+  }
   assert.equal(edge.statusCode, 200);
-  assert.deepEqual(edge.body, { via: 'edge', edgeConfigured: true, lock: false, secret: 'current', rotating: false });
+  const { clientIpCheck, ...rest } = edge.body;
+  assert.deepEqual(rest, { via: 'edge', edgeConfigured: true, lock: false, secret: 'current', rotating: false, clientIpHeader: 'valid' });
+  // The caller can confirm x-fo-client-ip is their address without the address being returned.
+  assert.match(clientIpCheck.salt, /^[0-9a-f]{32}$/);
+  assert.equal(clientIpCheck.sha256, crypto.createHash('sha256').update(`${clientIpCheck.salt}:198.51.100.7`).digest('hex'));
+  assert.notEqual(clientIpCheck.sha256, crypto.createHash('sha256').update(`${clientIpCheck.salt}:198.51.100.8`).digest('hex'));
   assert.doesNotMatch(JSON.stringify(edge.body), /198\.51|edge-secret/);
-  const direct = await call('GET', { 'x-forwarded-for': '203.0.113.9' });
   assert.equal(direct.body.via, 'forwarded');
+  assert.equal(direct.body.clientIpHeader, 'absent');
+  assert.equal(direct.body.clientIpCheck, null, 'no hash without the secret');
+  assert.equal(badIp.body.clientIpHeader, 'invalid');
+  assert.equal(forged.body.secret, null);
+  assert.equal(forged.body.clientIpCheck, null, 'a forged secret gets no hash');
+  // Each call is logged once, findable, and never with an address, a hash or a secret.
+  assert.equal(logs.filter((l) => l.includes('"event":"edgeCheck"')).length, 4);
+  for (const l of logs) assert.doesNotMatch(l, /198\.51|203\.0|edge-secret|sha256|salt/);
   assert.equal((await call('POST', {})).statusCode, 405);
   assert.equal(edge.headers['cache-control'] || edge.getHeader?.('cache-control'), 'no-store');
+});
+
+test('edge-check: the probe label is logged only when it is a safe short label', () => {
+  const route = loadModule('pages/api/edge-check.ts').default;
+  const logs = [];
+  const log = console.log;
+  console.log = (line) => logs.push(JSON.parse(line));
+  try {
+    for (const probe of ['fo-verify-123', 'x'.repeat(41), 'bad label', '<script>', ['a', 'b']]) {
+      route({ method: 'GET', headers: {}, query: { probe }, socket: { remoteAddress: '10.0.0.5' } }, mockResponse());
+    }
+  } finally {
+    console.log = log;
+  }
+  assert.deepEqual(logs.map((l) => l.probe), ['fo-verify-123', null, null, null, null]);
+});
+
+test('live server: the origin lock covers pages, Socket.IO polling and WebSocket upgrades; legitimate edge traffic still connects', async () => {
+  const http = require('http');
+  const { Server } = require('socket.io');
+  const WebSocket = require('ws');
+  const env = { EDGE_PROXY_SECRET: SECRET };
+  const seen = [];
+  const server = http.createServer((q, s) => { seen.push(q.url); s.end('page'); });
+  const io = new Server(server, { path: '/api/socket', transports: ['polling', 'websocket'], allowRequest: (q, cb) => cb(null, L.decideEdgeLock(q, env).ok) });
+  const refused = [];
+  L.enforceEdgeLockOnServer(server, { env, onRefuse: (kind, q) => refused.push(`${kind} ${q.url.split('?')[0]}`) });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  const base = `127.0.0.1:${server.address().port}`;
+  const edgeHeaders = { 'x-fo-edge-auth': SECRET, 'x-fo-client-ip': '198.51.100.7' };
+  const get = async (p, headers = {}) => (await fetch(`http://${base}${p}`, { headers })).status;
+  const ws = (headers = {}) => new Promise((ok) => {
+    const s = new WebSocket(`ws://${base}/api/socket/?EIO=4&transport=websocket`, { headers });
+    s.on('open', () => { s.close(); ok('open'); });
+    s.on('unexpected-response', (_q, r) => ok(r.statusCode));
+    s.on('error', () => ok('error'));
+  });
+  try {
+    // Lock off: nothing changes.
+    assert.equal(await get('/dashboard'), 200);
+    assert.equal(await get('/api/socket/?EIO=4&transport=polling'), 200);
+    assert.equal(await ws(), 'open');
+    // Lock on.
+    env.EDGE_PROXY_REQUIRED = '1';
+    assert.equal(await get('/dashboard'), 403, 'page without the edge header');
+    assert.equal(await get('/api/socket/?EIO=4&transport=polling'), 403, 'Socket.IO polling without the edge header');
+    assert.equal(await ws(), 403, 'WebSocket upgrade without the edge header');
+    assert.equal(await ws({ 'x-fo-edge-auth': 'forged-value-0000000000000000000000000' }), 403, 'forged header');
+    assert.equal(await get('/api/socket/?EIO=4&transport=polling&sid=stolen'), 403, 'an existing session id does not skip the lock');
+    assert.equal(await get('/api/health'), 200, 'health check exempt');
+    // Through the zone: pages, polling and WebSocket all work.
+    assert.equal(await get('/dashboard', edgeHeaders), 200);
+    assert.equal(await get('/api/socket/?EIO=4&transport=polling', edgeHeaders), 200);
+    assert.equal(await ws(edgeHeaders), 'open');
+    // During a rotation the previous secret still connects.
+    env.EDGE_PROXY_SECRET_PREVIOUS = SECRET;
+    env.EDGE_PROXY_SECRET = 'edge-secret-rotated-value-abcdef0123456789'; // gitleaks:allow (synthetic test value)
+    assert.equal(await ws(edgeHeaders), 'open', 'previous secret accepted during rotation');
+    assert.ok(refused.includes('upgrade /api/socket/') && refused.includes('http /api/socket/') && refused.includes('http /dashboard'));
+    assert.ok(!seen.includes('/dashboard') || seen.filter((u) => u === '/dashboard').length === 2, 'refused page requests never reached the handler');
+  } finally {
+    io.close();
+    await new Promise((ok) => server.close(ok));
+  }
 });
 
 test('caching: pages and API responses stay private and no-store, so Cloudflare never caches them', () => {
