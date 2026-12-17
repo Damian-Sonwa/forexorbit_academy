@@ -125,6 +125,7 @@ function world({ racy = false } = {}) {
     reply: loadModule('pages/api/admin/inbox/conversations/[id]/reply.ts', stubs).default,
     notes: loadModule('pages/api/admin/inbox/conversations/[id]/notes.ts', stubs).default,
     attachment: loadModule('pages/api/admin/inbox/attachment.ts', stubs).default,
+    senders: loadModule('pages/api/admin/inbox/senders.ts', stubs).default,
   };
   const T = {};
   for (const key of ['student', 'instructor', 'admin', 'admin2', 'superadmin']) T[key] = seedSession(db.rows('sessions'), { userId: w[key], generation: 0, now: new Date() });
@@ -227,7 +228,7 @@ test('inbound: a valid signed email.received is fetched from Resend, stored and 
   const page = await call(x.r.list, { token: x.T.admin, query: { inbox: 'support' } });
   assert.equal(page.statusCode, 200);
   assert.equal(page.body.rows.length, 1);
-  assert.deepEqual(page.body.stats, { total: 1, open: 1, pending: 0, resolved: 0, unreadMessages: 1, unreadConversations: 1 });
+  assert.deepEqual(page.body.stats, { total: 1, open: 1, pending: 0, resolved: 0, unreadMessages: 1, unreadConversations: 1, spam: 0, review: 0, welfare: 0 });
   assert.equal((await call(x.r.list, { token: x.T.admin, query: { inbox: 'feedback' } })).body.rows.length, 0);
 }));
 
@@ -905,8 +906,291 @@ test('database: the app role and index plan cover the new collections', () => {
   assert.ok(role.READ_WRITE_COLLECTIONS.includes('inboxConversations'));
   assert.ok(role.READ_WRITE_COLLECTIONS.includes('inboxMessages'));
   assert.equal(role.APPEND_ONLY_COLLECTIONS.includes('adminAuditLog'), true);
-  assert.deepEqual(INBOX_INDEXES.map((i) => [i.id, i.collection]), [['I1', 'inboxConversations'], ['I2', 'inboxConversations'], ['I3', 'inboxMessages'], ['I4', 'inboxMessages']]);
+  assert.deepEqual(INBOX_INDEXES.map((i) => [i.id, i.collection]), [['I1', 'inboxConversations'], ['I2', 'inboxConversations'], ['I3', 'inboxMessages'], ['I4', 'inboxMessages'], ['I5', 'inboxMessages'], ['I6', 'inboxConversations']]);
   assert.ok(INBOX_INDEXES.every((i) => i.options.name && i.serves && !i.options.unique), 'named, explained, and never unique: ids are deterministic');
   assert.deepEqual(inboxIndexScript.parseArgs(['node', 's', '--database', 'x']), { database: 'x', mode: 'plan' });
   assert.ok(inboxIndexScript.parseArgs(['node', 's']).error);
+});
+
+// ---------------------------------------------------------------------------------------------
+// Spam and abuse protection (December 2026): classification, spam view, sender blocking, welfare
+// ---------------------------------------------------------------------------------------------
+
+const K = require('../lib/communication/inbox-classify');
+const readSrc = (f) => require('fs').readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+
+const SEO_PITCH = 'Hi,\n\nI came across your website and noticed it is not on the first page of Google. Our digital marketing agency offers SEO and link building packages at affordable pricing. Reply STOP to opt out.\n\nAlexandra Morrison';
+const SEARCH_INDEX = 'SEARCH INDEX REGISTRATION\n\nSubmit your site to 300+ search engines. This is a search engine registration offer for forexorbit-academy.top. Domain listing service: https://a.example/1 https://b.example/2 https://c.example/3\n\nTo stop receiving these notices, unsubscribe here.';
+const MY_WILL = 'Subject: My will\n\nI have been thinking a lot. By the time you read this I may not be here. I do not want to go on. I wanted to write my will and say goodbye.';
+const FEEDBACK_TEXT = 'I really like the new lesson layout. The quiz at the end of Technical Basics helped me a lot. Could you add more practice charts?';
+const list = (x, query = {}, token = x.T.admin) => call(x.r.list, { token, query: { inbox: 'support', ...query } });
+
+test('classify: genuine support and feedback stay in their inbox category', () => {
+  assert.deepEqual(K.classify({ subject: 'Cannot open lesson 3', text: 'Hello, I paid for the course but lesson 3 will not open.', from: { email: 'ada@customer.test' } }, { inbox: 'support' }).category, 'support');
+  const fb = K.classify({ subject: 'Feedback', text: FEEDBACK_TEXT, from: { email: 'mike@customer.test', name: 'Mikedeeson Sonwa' } }, { inbox: 'feedback' });
+  assert.equal(fb.category, 'feedback');
+  assert.equal(fb.spam, false);
+  // One marketing-looking phrase from a real student is not enough to filter them.
+  const student = K.classify({ subject: 'Question', text: 'Does ranking higher on the leaderboard give a certificate?', from: { email: 'sam@customer.test' } }, { inbox: 'support' });
+  assert.equal(student.spam, false);
+});
+
+test('classify: SEO and search-registration solicitations are marketing spam, with reasons', () => {
+  const seo = K.classify({ subject: 'Website SEO', text: SEO_PITCH, from: { email: 'alexandra@seo-agency.test', name: 'Alexandra Morrison' } }, { inbox: 'support' });
+  assert.equal(seo.category, 'marketing');
+  assert.equal(seo.spam, true);
+  assert.ok(seo.reasons.includes('marketing:seo') && seo.reasons.includes('marketing:pitch'));
+  const reg = K.classify({ subject: 'Search Index Registration', text: SEARCH_INDEX, from: { email: 'notice@registration.test', name: 'Search Index Registration' } }, { inbox: 'support' });
+  assert.equal(reg.category, 'marketing');
+  assert.equal(reg.spam, true);
+  assert.ok(reg.reasons.includes('marketing:search_registration'));
+});
+
+test('classify: phishing signs are suspicious (kept visible), never silently filtered', () => {
+  const p = K.classify({ subject: 'Account notice', text: 'Your account will be suspended. Verify your account here: https://bit.ly/x1', from: { email: 'security@forexorbit-support.test', name: 'ForexOrbit Security' }, authentication: { spf: 'fail', dkim: 'fail', dmarc: 'fail' } }, { inbox: 'support' });
+  assert.equal(p.category, 'suspicious');
+  assert.equal(p.spam, false, 'suspicious mail is reviewed by a person, not hidden');
+  for (const r of ['suspicious:credentials', 'links:shortener', 'auth:dmarc_fail', 'identity:claims_forexorbit']) assert.ok(p.reasons.includes(r), r);
+});
+
+test('classify: a possible welfare concern is never spam, even from a blocked or flooding sender', () => {
+  const w = K.classify({ subject: 'My will', text: MY_WILL, from: { email: 'paul@customer.test', name: 'Paul Sanders' } }, { inbox: 'support', blocked: { scope: 'email', value: 'paul@customer.test' }, recentFromSender: 50 });
+  assert.equal(w.welfare, true);
+  assert.equal(w.spam, false);
+  assert.ok(w.reasons.includes('welfare:possible_risk'));
+  // Inheritance-scam wording with "my will" stays suspicious, and still goes to a person.
+  const scam = K.classify({ subject: 'My will', text: 'I am writing my will and wish to leave my inheritance of 5 million dollars to you as beneficiary. Send your bank details by wire transfer.', from: { email: 'x@scam.test' } }, { inbox: 'support' });
+  assert.equal(scam.welfare, true);
+  assert.equal(scam.spam, false);
+  assert.equal(scam.category, 'uncertain');
+});
+
+test('spam: marketing is stored, filed in Spam with its origin, and raises no notification', route(async () => {
+  const x = world();
+  const mail = inbound(x, { from: 'alexandra@seo-agency.test', fromHeader: 'Alexandra Morrison <alexandra@seo-agency.test>', subject: 'Website SEO proposal', text: SEO_PITCH, html: '' });
+  assert.equal((await deliverWebhook(x, mail)).statusCode, 200);
+  const [conv] = conversations(x);
+  assert.equal(conv.spam.state, 'spam');
+  assert.equal(conv.spam.by, 'auto');
+  assert.equal(conv.category, 'marketing');
+  assert.equal(x.db.rows('notifications').length, 0, 'spam notifies nobody');
+  // Kept with its ingestion metadata, never deleted.
+  const [msg] = messages(x, 'inbound');
+  assert.equal(msg.origin.channel, 'email');
+  assert.equal(msg.origin.via, 'resend_receiving');
+  assert.equal(msg.origin.address, SUPPORT);
+  assert.equal(msg.origin.providerEmailId, mail.emailId);
+  assert.equal(msg.origin.webhookEventId, mail.svixId);
+  assert.equal(msg.classification.spam, true);
+  // Not in the inbox view; in Spam; counted apart.
+  const inboxView = await list(x);
+  assert.equal(inboxView.body.rows.length, 0);
+  assert.equal(inboxView.body.stats.total, 0);
+  assert.equal(inboxView.body.stats.spam, 1);
+  const spamView = await list(x, { view: 'spam' });
+  assert.equal(spamView.body.rows.length, 1);
+  assert.equal(spamView.body.rows[0].spam.state, 'spam');
+  assert.equal(spamView.body.rows[0].origin.via, 'resend_receiving');
+}));
+
+test('spam: restore with Not spam, mark again; every action is audited and versioned', route(async () => {
+  const x = world();
+  await deliverWebhook(x, inbound(x, { from: 'promo@seo-agency.test', subject: 'SEO', text: SEO_PITCH, html: '' }));
+  const id = conversations(x)[0]._id;
+  const v = conversations(x)[0].version;
+  const restored = await call(x.r.conversation, { method: 'PATCH', token: x.T.admin, query: { id }, body: { action: 'not_spam', version: v } });
+  assert.equal(restored.statusCode, 200);
+  assert.equal(restored.body.conversation.spam.state, 'none');
+  assert.equal((await list(x)).body.rows.length, 1, 'back in the inbox');
+  const again = await call(x.r.conversation, { method: 'PATCH', token: x.T.admin2, query: { id }, body: { action: 'spam', version: restored.body.conversation.version } });
+  assert.equal(again.body.conversation.spam.state, 'spam');
+  assert.equal(again.body.conversation.spam.by, 'staff');
+  const stale = await call(x.r.conversation, { method: 'PATCH', token: x.T.admin, query: { id }, body: { action: 'not_spam', version: v } });
+  assert.equal(stale.statusCode, 409, 'a stale version cannot overwrite another administrator');
+  const actions = x.db.rows('adminAuditLog').map((a) => a.action);
+  assert.ok(actions.includes('inbox_restored_from_spam') && actions.includes('inbox_marked_spam'));
+  assert.equal(messages(x, 'inbound').length, 1, 'nothing deleted');
+}));
+
+test('spam: repeated text and a flood from one sender are caught; other senders are unaffected', route(async () => {
+  const x = world();
+  for (let i = 0; i < 11; i += 1) await deliverWebhook(x, inbound(x, { from: 'flood@bulk.test', subject: `Offer ${i}`, text: `Special offer number ${i} for you.`, html: '' }));
+  const flood = conversations(x).filter((c) => c.customer.email === 'flood@bulk.test');
+  assert.equal(flood.length, 11, 'every email is kept');
+  assert.equal(flood.filter((c) => c.spam.state === 'spam').length, 1, 'the 11th email in an hour is spam');
+  assert.ok(flood.find((c) => c.spam.state === 'spam').reasons.includes('volume:sender_flood'));
+  // The same text twice from one sender is noted.
+  await deliverWebhook(x, inbound(x, { from: 'twice@customer.test', subject: 'A', text: 'Exactly the same words.', html: '' }));
+  await deliverWebhook(x, inbound(x, { from: 'twice@customer.test', subject: 'B', text: 'Exactly   the same words.', html: '' }));
+  assert.ok(conversations(x).filter((c) => c.customer.email === 'twice@customer.test')[1].reasons.includes('volume:repeated_content'));
+  // A different, genuine sender is untouched.
+  await deliverWebhook(x, inbound(x, { from: 'ada@customer.test', subject: 'Login', text: 'I cannot sign in.', html: '' }));
+  assert.equal(conversations(x).find((c) => c.customer.email === 'ada@customer.test').spam.state, 'none');
+}));
+
+test('block: blocked senders are kept in Spam without notifications; unblock restores delivery', route(async () => {
+  const x = world();
+  await deliverWebhook(x, inbound(x, { from: 'pest@agency.test', subject: 'Hello', text: 'Just checking in.', html: '' }));
+  const conv = conversations(x)[0];
+  assert.equal(x.db.rows('notifications').length, 3);
+  const blocked = await call(x.r.senders, { method: 'POST', token: x.T.admin, body: { action: 'block', scope: 'email', value: 'Pest@Agency.test', reason: 'repeated sales email', conversationId: conv._id, version: conv.version } });
+  assert.equal(blocked.statusCode, 200);
+  assert.equal(blocked.body.rule.value, 'pest@agency.test');
+  assert.equal(blocked.body.conversation.spam.state, 'spam', 'the conversation it came from moves to Spam');
+  await deliverWebhook(x, inbound(x, { from: 'pest@agency.test', subject: 'Second', text: 'Another note.', html: '' }));
+  const second = conversations(x).find((c) => c.subject === 'Second');
+  assert.equal(second.spam.state, 'spam');
+  assert.ok(second.reasons.includes('blocked:email'));
+  assert.equal(x.db.rows('notifications').length, 3, 'no notification for blocked mail');
+  const rules = await call(x.r.senders, { token: x.T.admin });
+  assert.deepEqual(rules.body.rules.map((r) => r.value), ['pest@agency.test']);
+  const unblocked = await call(x.r.senders, { method: 'POST', token: x.T.admin2, body: { action: 'unblock', scope: 'email', value: 'pest@agency.test' } });
+  assert.equal(unblocked.statusCode, 200);
+  await deliverWebhook(x, inbound(x, { from: 'pest@agency.test', subject: 'Third', text: 'Back again.', html: '' }));
+  assert.equal(conversations(x).find((c) => c.subject === 'Third').spam.state, 'none');
+  const actions = x.db.rows('adminAuditLog').map((a) => a.action);
+  assert.ok(actions.includes('inbox_sender_blocked') && actions.includes('inbox_sender_unblocked'));
+  assert.equal(messages(x, 'inbound').length, 3, 'blocked mail was kept');
+  // A domain block covers every address there.
+  await call(x.r.senders, { method: 'POST', token: x.T.admin, body: { action: 'block', scope: 'domain', value: 'spamco.test' } });
+  await deliverWebhook(x, inbound(x, { from: 'anyone@spamco.test', subject: 'Domain', text: 'Hi.', html: '' }));
+  assert.ok(conversations(x).find((c) => c.subject === 'Domain').reasons.includes('blocked:domain'));
+}));
+
+test('block: public mail domains, ForexOrbit addresses and bad values are refused; staff only', route(async () => {
+  const x = world();
+  const post = (body, token = x.T.admin) => call(x.r.senders, { method: 'POST', token, body });
+  assert.equal((await post({ action: 'block', scope: 'domain', value: 'gmail.com' })).statusCode, 400, 'blocking gmail.com would cut off real students');
+  assert.equal((await post({ action: 'block', scope: 'email', value: SUPPORT })).statusCode, 400);
+  assert.equal((await post({ action: 'block', scope: 'domain', value: 'forexorbit-academy.top' })).statusCode, 400);
+  assert.equal((await post({ action: 'block', scope: 'email', value: 'not an email' })).statusCode, 400);
+  assert.equal((await post({ action: 'block', scope: 'domain', value: 'bad domain!' })).statusCode, 400);
+  assert.equal((await post({ action: 'block', scope: 'ip', value: '1.2.3.4' })).statusCode, 400);
+  assert.equal((await post({ action: 'unblock', scope: 'email', value: 'never@blocked.test' })).statusCode, 404);
+  for (const token of [x.T.student, x.T.instructor]) {
+    assert.equal((await post({ action: 'block', scope: 'email', value: 'x@y.test' }, token)).statusCode, 403);
+    assert.equal((await call(x.r.senders, { token })).statusCode, 403);
+  }
+  assert.equal(x.db.rows('inboxMessages').filter((m) => m.kind === 'sender_rule').length, 0);
+}));
+
+test('welfare: a possible risk is kept in the inbox, flagged for a person and notified plainly', route(async () => {
+  const x = world();
+  // Even a blocked sender's welfare message reaches a person.
+  await call(x.r.senders, { method: 'POST', token: x.T.admin, body: { action: 'block', scope: 'email', value: 'paul@customer.test' } });
+  await deliverWebhook(x, inbound(x, { from: 'paul@customer.test', fromHeader: 'Paul Sanders <paul@customer.test>', subject: 'My will', text: MY_WILL, html: '' }));
+  const [conv] = conversations(x);
+  assert.equal(conv.spam.state, 'none');
+  assert.equal(conv.welfare.state, 'needs_review');
+  const notes = x.db.rows('notifications');
+  assert.equal(notes.length, 3);
+  assert.match(notes[0].title, /needs a person to read it/);
+  assert.doesNotMatch(JSON.stringify(notes), /emergency|we will help|crisis/i, 'no promise of help is made automatically');
+  assert.equal(x.provider.sends.length, 0, 'nothing is sent to the person automatically');
+  // Listed first under Needs review, counted.
+  await deliverWebhook(x, inbound(x, { from: 'sam@customer.test', subject: 'Odd', text: 'Your account will be suspended, verify your account', html: '' }));
+  const review = await list(x, { view: 'review' });
+  assert.equal(review.body.rows[0].welfare.state, 'needs_review');
+  assert.equal(review.body.stats.welfare, 1);
+  // A person marks it reviewed (audited); it is not moved or deleted.
+  const done = await call(x.r.conversation, { method: 'PATCH', token: x.T.admin, query: { id: conv._id }, body: { action: 'welfare_reviewed', version: conv.version } });
+  assert.equal(done.body.conversation.welfare.state, 'reviewed');
+  assert.ok(x.db.rows('adminAuditLog').some((a) => a.action === 'inbox_welfare_reviewed'));
+  // A welfare reply in a thread that was in Spam brings it back.
+  await deliverWebhook(x, inbound(x, { from: 'promo@seo-agency.test', subject: 'SEO', text: SEO_PITCH, html: '' }));
+  const spamConv = conversations(x).find((c) => c.customer.email === 'promo@seo-agency.test');
+  const spamMsg = messages(x, 'inbound').find((m) => m.conversationId === spamConv._id);
+  assert.equal(spamConv.spam.state, 'spam');
+  await deliverWebhook(x, inbound(x, { from: 'promo@seo-agency.test', subject: 'Re: SEO', text: 'I want to end my life.', html: '', inReplyTo: spamMsg.messageId }));
+  const back = conversations(x).find((c) => c._id === spamConv._id);
+  assert.equal(back.spam.state, 'none');
+  assert.equal(back.welfare.state, 'needs_review');
+}));
+
+test('report and category: staff can report or re-file; Super Admins are told in the app', route(async () => {
+  const x = world();
+  await deliverWebhook(x, inbound(x, { from: 'odd@unknown.test', subject: 'Invoice', text: 'Please see the invoice.', html: '' }));
+  const conv = conversations(x)[0];
+  const before = x.db.rows('notifications').length;
+  const reported = await call(x.r.conversation, { method: 'PATCH', token: x.T.admin, query: { id: conv._id }, body: { action: 'report', note: 'Looks like a fake invoice', version: conv.version } });
+  assert.equal(reported.statusCode, 200);
+  assert.equal(reported.body.conversation.category, 'suspicious');
+  assert.ok(reported.body.conversation.reported);
+  assert.equal(x.db.rows('notifications').length, before + 1, 'the Super Admin is told');
+  const refiled = await call(x.r.conversation, { method: 'PATCH', token: x.T.admin, query: { id: conv._id }, body: { action: 'category', category: 'genuine', version: reported.body.conversation.version } });
+  assert.equal(refiled.body.conversation.category, 'genuine');
+  assert.equal((await call(x.r.conversation, { method: 'PATCH', token: x.T.admin, query: { id: conv._id }, body: { action: 'category', category: 'nonsense', version: refiled.body.conversation.version } })).statusCode, 400);
+  for (const token of [x.T.student, x.T.instructor]) {
+    assert.equal((await call(x.r.conversation, { method: 'PATCH', token, query: { id: conv._id }, body: { action: 'not_spam', version: 1 } })).statusCode, 403);
+  }
+  const actions = x.db.rows('adminAuditLog').map((a) => a.action);
+  assert.ok(actions.includes('inbox_reported_suspicious') && actions.includes('inbox_category_changed'));
+}));
+
+test('filters: view, category and source; search still works inside a view', route(async () => {
+  const x = world();
+  await deliverWebhook(x, inbound(x, { from: 'ada@customer.test', subject: 'Login help', text: 'I cannot sign in.', html: '' }));
+  await deliverWebhook(x, inbound(x, { from: 'promo@seo-agency.test', subject: 'SEO', text: SEO_PITCH, html: '' }));
+  await deliverWebhook(x, inboxMail(x, { text: 'Where is my invoice?' }));
+  assert.equal((await list(x, { view: 'all' })).body.rows.length, 3);
+  assert.equal((await list(x, { category: 'marketing', view: 'all' })).body.rows.length, 1);
+  assert.equal((await list(x, { source: 'resend_inbox' })).body.rows.length, 1);
+  assert.equal((await list(x, { source: 'resend_receiving' })).body.rows.length, 1, 'spam is left out of the inbox view');
+  assert.equal((await list(x, { view: 'spam', q: 'seo' })).body.rows.length, 1);
+  assert.equal((await list(x, { view: 'nonsense' })).body.view, 'inbox', 'unknown values fall back safely');
+}));
+
+test('injection: script and HTML in an email never reach previews or the plain text', route(async () => {
+  const x = world();
+  await deliverWebhook(x, inbound(x, { from: 'xss@attack.test', subject: '<img src=x onerror=alert(1)>', text: '', html: '<script>alert(document.cookie)</script><p onclick="steal()">Hello <a href="javascript:alert(1)">click</a></p><style>body{display:none}</style>' }));
+  const [conv] = conversations(x);
+  const [msg] = messages(x, 'inbound');
+  assert.doesNotMatch(msg.text, /<script|alert\(document|onclick|<style/);
+  assert.doesNotMatch(conv.lastPreview, /</);
+  // The HTML is stored for the sandboxed viewer only (components/admin/inbox/EmailBody.tsx: sandbox="" iframe, CSP default-src 'none', DOMPurify).
+  const body = readSrc('components/admin/inbox/EmailBody.tsx');
+  assert.match(body, /sandbox=""/);
+  assert.match(body, /default-src 'none'/);
+  assert.match(body, /DOMPurify\.sanitize/);
+  assert.doesNotMatch(readSrc('components/admin/inbox/ConversationPane.tsx'), /dangerouslySetInnerHTML/);
+  assert.doesNotMatch(readSrc('pages/admin/inbox.tsx'), /dangerouslySetInnerHTML/);
+}));
+
+test('webhook: a signed body that is not JSON, and an unsigned flood, store nothing', route(async () => {
+  const x = world();
+  const raw = 'not json';
+  assert.equal((await postRaw(x.r.webhook, raw, RW.sign(raw, SECRET, { id: 'msg_bad' }))).statusCode, 400);
+  for (let i = 0; i < 20; i += 1) assert.equal((await postRaw(x.r.webhook, JSON.stringify({ type: 'email.received', data: { email_id: `f${i}aaaaaaaaa` } }), {})).statusCode, 400);
+  assert.equal(conversations(x).length, 0);
+
+}));
+
+test('backfill: existing conversations are classified once, never deleted; replied and welfare threads stay out of Spam', async () => {
+  const S = require('../scripts/inbox-classify');
+  const { paymentMemoryDb } = require('./helpers/payment-memory-db');
+  const db = paymentMemoryDb();
+  const conv = (id, subject) => db.rows('inboxConversations').push({ _id: id, inbox: 'support', subject, customer: { email: `${id}@x.test` }, status: 'open', createdAt: new Date() });
+  const msg = (id, cid, text, extra = {}) => db.rows('inboxMessages').push({ _id: id, kind: 'inbound', conversationId: cid, inbox: 'support', from: { email: `${cid}@x.test`, name: null }, subject: 'S', text, providerEmailId: id.slice(3), source: 'receiving', createdAt: new Date(), ...extra });
+  conv('cv_seo00000001', 'SEO'); msg('in_seo00000001', 'cv_seo00000001', SEO_PITCH);
+  conv('cv_seo00000002', 'SEO answered'); msg('in_seo00000002', 'cv_seo00000002', SEO_PITCH);
+  db.rows('inboxMessages').push({ _id: 'out_seo00000002', kind: 'outbound', conversationId: 'cv_seo00000002', state: 'sent', createdAt: new Date(Date.now() + 1000) });
+  conv('cv_will0000001', 'My will'); msg('in_will0000001', 'cv_will0000001', MY_WILL);
+  conv('cv_fb000000001', 'Feedback'); msg('in_fb000000001', 'cv_fb000000001', FEEDBACK_TEXT);
+  const rows = await S.plan(db);
+  assert.equal(rows.length, 4);
+  const by = Object.fromEntries(rows.map((r) => [r.id, r]));
+  assert.equal(by.cv_seo00000001.spam, true);
+  assert.equal(by.cv_seo00000002.spam, false, 'a conversation an administrator replied to is never moved to Spam');
+  assert.equal(by.cv_will0000001.welfare, true);
+  assert.equal(by.cv_will0000001.spam, false);
+  assert.equal(db.rows('inboxConversations').filter((c) => c.category).length, 0, 'the dry run writes nothing');
+  const written = await S.apply(db, rows);
+  assert.equal(written.length, 4);
+  assert.equal((await S.apply(db, rows)).length, 0, 'a second run changes nothing');
+  assert.equal(db.rows('inboxConversations').find((c) => c._id === 'cv_seo00000001').spam.state, 'spam');
+  assert.equal(db.rows('inboxMessages').find((m) => m._id === 'in_fb000000001').origin.via, 'resend_receiving');
+  assert.equal(await S.rollback(db, written), 4);
+  assert.equal(db.rows('inboxConversations').filter((c) => c.category).length, 0);
+  assert.equal(db.rows('inboxConversations').length, 4, 'nothing deleted');
+  assert.equal(db.rows('inboxMessages').length, 5, 'nothing deleted');
 });

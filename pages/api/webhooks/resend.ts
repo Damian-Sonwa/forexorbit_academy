@@ -62,8 +62,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const type = checked.event.type;
     if (type === 'email.received' || type === 'inbox.email.received') {
       const ingest = type === 'inbox.email.received' ? ingestInboxReceived : ingestReceived;
-      const inbound = await ingest(db, checked.event.data, { provider: createInboxProvider(), notify: staffNotifier(db, deliverToRecipients) });
-      console.log(JSON.stringify({ event: 'resendWebhook', type, outcome: inbound.outcome }));
+      const inbound = await ingest(db, checked.event.data, { provider: createInboxProvider(), notify: staffNotifier(db, deliverToRecipients), eventId: checked.event.eventId });
+      console.log(JSON.stringify({ event: 'resendWebhook', type, outcome: inbound.outcome, ...(inbound.category ? { category: inbound.category, spam: Boolean(inbound.spam), welfare: Boolean(inbound.welfare) } : {}) }));
       return res.status(200).json({ received: true });
     }
     if (type.startsWith('inbox.')) {
