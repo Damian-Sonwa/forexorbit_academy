@@ -128,3 +128,32 @@ test('pages: shell, data sources, Super Admin gating, states, no HTML sinks', ()
   const sidebar = read('components/Sidebar.tsx');
   assert.equal((sidebar.match(/\{ href: '\/admin\/overview', label: 'Platform operations', icon: AnalyticsIcon(, group: '[A-Za-z]+')? \}/g) || []).length, 2, 'both admin menus');
 });
+
+test('admin hero: real alerts with links, figures for 30 days, no zeros while loading, Super Admin shortcuts only for the Super Admin', () => {
+  stubs['@/hooks/usePortalResource'] = { usePortalResource: () => ({ data: null, loading: true, error: null }) };
+  const Hero = compile('components/admin/portal/AdminHero.tsx');
+  const metrics = { windowDays: 30, students: 1240, activeStudents: 900, activeLearners: 312, instructors: 8, activeInstructors: 6, admins: 2, suspended: 1, newRegistrations: 86, newStudents: 80, coursesByStatus: { draft: 2, in_review: 1, published: 7, archived: 0 }, enrollments: 2100, newEnrollments: 143, completions: 40, coursesNeedingInstructor: 0 };
+  const alerts = [
+    { id: 'pending_approvals', severity: 'action', title: '3 accounts waiting for your approval', href: '/admin?tab=approvals' },
+    { id: 'courses_in_review', severity: 'action', title: '1 course waiting for review', href: '/admin/courses?status=in_review' },
+  ];
+  const data = { role: 'superadmin', metrics, trend: [], alerts, recentRegistrations: [], finance: null };
+  const busy = html(h(Hero.AdminHeroView, { name: 'Damian Madu', role: 'superadmin', data, loading: false, error: null }));
+  assert.match(busy, /Good to see you, Damian/);
+  assert.match(busy, /1,240 students · 8 instructors · 7 published courses/);
+  assert.match(busy, /data-testid="admin-figures"[\s\S]*86[\s\S]*143[\s\S]*312/);
+  assert.match(busy, /href="\/admin\?tab=approvals"[\s\S]*3 accounts waiting for your approval/);
+  assert.match(busy, />2 items</);
+  assert.match(busy, /data-testid="super-shortcuts"/);
+  const clear = html(h(Hero.AdminHeroView, { name: null, role: 'admin', data: { ...data, alerts: [] }, loading: false, error: null }));
+  assert.match(clear, /All clear/);
+  assert.match(clear, /Nothing needs attention/);
+  assert.doesNotMatch(clear, /super-shortcuts/, 'ordinary admins see no Super Admin shortcuts');
+  const waiting = html(h(Hero.AdminHeroView, { name: 'Ada', role: 'admin', data: null, loading: true, error: null }));
+  assert.match(waiting, /Checking what needs attention…/);
+  assert.doesNotMatch(waiting, />0</, 'no zeros while loading');
+  // The admin home opens with the hero only on its landing view; sections keep the compact heading.
+  const page = read('pages/admin/index.tsx');
+  assert.match(page, /const showHero = router\.isReady && !router\.query\.tab;/);
+  assert.match(page, /\{showHero && <AdminHero name=\{user\?\.name \?\? null\} role=\{user\?\.role \|\| 'admin'\} \/>\}/);
+});

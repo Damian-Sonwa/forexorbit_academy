@@ -10,6 +10,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CourseCover from '@/components/CourseCover';
 import CourseReassignDialog from '@/components/admin/CourseReassignDialog';
+import AdminHero from '@/components/admin/portal/AdminHero';
 import { previewText } from '@/lib/plain-text';
 import Sidebar from '@/components/Sidebar';
 import { ReadoutStrip } from '@/components/ui/PageHeader';
@@ -720,6 +721,8 @@ export default function AdminPanel() {
   // Check if user is admin or superadmin
   const isAdminOrSuperAdmin = user?.role === 'admin' || user?.role === 'superadmin';
   const isSuperAdmin = user?.role === 'superadmin';
+  // The landing view (no ?tab) opens with the hero; a chosen section keeps the compact heading.
+  const showHero = router.isReady && !router.query.tab;
 
   if (authLoading || !isAuthenticated || !isAdminOrSuperAdmin) {
     return <LoadingSpinner message="Loading admin panel..." fullScreen />;
@@ -733,6 +736,8 @@ export default function AdminPanel() {
         <Sidebar />
 
         <main className={`flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 ${user?.role === 'superadmin' ? 'pt-20 lg:pt-8' : 'pt-20 lg:pt-8'}`}>
+        {showHero && <AdminHero name={user?.name ?? null} role={user?.role || 'admin'} />}
+        {!showHero && (
         <div className="mb-8">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -774,8 +779,10 @@ export default function AdminPanel() {
             )}
           </div>
         </div>
+        )}
 
-        {/* Pending Approvals Notification Banner (Super Admin only) */}
+        {/* Pending Approvals Notification Banner (Super Admin only; on the landing view the hero lists approvals). */}
+        {!showHero && (<>
         {isSuperAdmin && pendingUsers.length > 0 && (
           <div className="notice notice-caution mb-6 !p-4">
             <div className="flex items-center justify-between">
@@ -818,6 +825,7 @@ export default function AdminPanel() {
             </div>
           </div>
         )}
+        </>)}
 
         {/* Sections are chosen from the sidebar (?tab=...); no second navigation bar on the page. */}
 
