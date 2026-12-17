@@ -131,7 +131,9 @@ export function signedCourseAssetUrl(asset: CourseAsset, courseId: string): stri
     const r2 = r2FilesConfig();
     if (!r2) throw new Error('R2 file storage is no longer configured');
     // Videos and PDFs open in the browser; other files download under their random name.
-    return signedGetUrl(r2, asset.publicId, { expires: SIGNED_SECONDS, filename: asset.fileName || asset.name, inline: asset.kind === 'video' || asset.kind === 'pdf' });
+    // The download carries the uploader's cleaned file name (lib/course-asset-files.js cleanFileName), not
+    // the random storage name (lib/upload-check.js): students save "Trading plan.pdf", not "51403a…pdf".
+    return signedGetUrl(r2, asset.publicId, { expires: SIGNED_SECONDS, filename: asset.name || asset.fileName, inline: asset.kind === 'video' || asset.kind === 'pdf' });
   }
   if (asset.resourceType === 'video') {
     return cloudinary.url(asset.publicId, { resource_type: 'video', type: 'authenticated', sign_url: true, secure: true, format: asset.format });

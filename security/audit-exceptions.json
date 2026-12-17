@@ -1,0 +1,13 @@
+{
+  "_comment": "Production advisories accepted for a limited time by scripts/audit-gate.js. Each entry needs a reason and an expiry date; after that date CI fails again. Remove an entry as soon as the fix ships. Reviewed 2026-12-17 (docs/security/GITHUB_CI_CD_SECURITY_AUDIT.md, D1). The owner must confirm or remove this entry.",
+  "exceptions": [
+    {
+      "package": "mongodb",
+      "id": "GHSA-qmhq-mh7j-xr7c",
+      "severity": "critical",
+      "reason": "Fixed only in driver 7.8+, a major upgrade that needs owner approval and a full real-MongoDB regression run. Exploitation needs control of the DNS answers for the cluster's SRV record; Atlas connections use TLS. Upgrade tracked in the CI/CD audit report.",
+      "expires": "2027-01-31",
+      "approvedBy": "pending owner approval"
+    }
+  ]
+}

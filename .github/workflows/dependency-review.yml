@@ -1,0 +1,28 @@
+# Dependency review for pull requests: fails when the change adds or upgrades to a runtime
+# dependency with a known high or critical vulnerability, or a licence that cannot be shipped.
+# Uses the read-only pull_request event (never pull_request_target), so fork code gets no secrets.
+name: Dependency review
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions: {}
+
+jobs:
+  review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime
+          deny-licenses: AGPL-3.0, GPL-3.0, GPL-2.0
+          comment-summary-in-pr: never

@@ -1,84 +1,202 @@
-# Continuous integration (Phase 15). Runs on every pull request and every push to master.
-# It never deploys and needs no secrets: unit and route tests use in-memory stand-ins, and the
-# real-MongoDB suites run against a throwaway MongoDB service container. Render still deploys
-# from master on its own; this check tells you before merging whether master would be broken.
+# Continuous integration. Never deploys and needs no repository secrets: unit and route tests use
+# in-memory stand-ins, real-MongoDB suites use a throwaway container, webhooks are signed with
+# per-run test secrets. Render deploys master on its own; see docs/security/GITHUB_CI_CD_IMPLEMENTATION_REPORT.md
+# for making that deploy wait for these checks.
+#
+# Blocking (required) checks: every job in this file. Security scans that report rather than block
+# live in codeql.yml, dependency-review.yml and secret-history.yml.
 name: CI
 
 on:
   pull_request:
-  push:
     branches: [master]
+  push:
+    branches: [master, 'feat/**', 'fix/**', 'security/**', 'ci/**', 'review/**']
+  workflow_dispatch:
 
-permissions:
-  contents: read
+# Nothing by default; each job asks for what it needs.
+permissions: {}
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Superseded pull-request runs are cancelled; pushes to master always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_ENV: test
+  NEXT_TELEMETRY_DISABLED: '1'
+  NODE_VERSION: '22.19.0' # the runtime Render uses (render.yaml NODE_VERSION)
 
 jobs:
-  checks:
-    name: Type-check, lint, tests and build
+  secrets:
+    name: Secret scan (Gitleaks)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      NODE_ENV: test
-      NEXT_TELEMETRY_DISABLED: '1'
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          node-version: '22'
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Gitleaks 8.30.1 (checksum verified)
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tgz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+      - name: Scan the commits in this change
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          # Untrusted event fields arrive as environment variables, never inside the script text.
+          if [ "$EVENT" = "pull_request" ]; then
+            git fetch --no-tags --quiet origin "refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+            RANGE="origin/${BASE_REF}..HEAD"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            RANGE="${BEFORE}..${SHA}"
+          elif git rev-parse --verify --quiet origin/master >/dev/null; then
+            RANGE="origin/master..${SHA}"
+          else
+            RANGE="-1"
+          fi
+          echo "Scanning commit range: $RANGE"
+          /tmp/gitleaks git --redact --no-banner --config .gitleaks.toml --log-opts="$RANGE" .
+      - name: Scan the working tree
+        run: /tmp/gitleaks dir --redact --no-banner --config .gitleaks.toml .
+
+  typecheck-lint:
+    name: Install, type-check and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - run: npm ci
+      - name: Install exactly the lockfile (fails if package.json and package-lock.json disagree)
+        run: npm ci --no-audit --no-fund
       - name: TypeScript
         run: npx tsc --noEmit -p .
-      - name: Lint
+      - name: ESLint
         run: npm run lint
-      - name: Unit and route tests
+
+  unit:
+    name: Backend, route and UI tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Unit, route, access-matrix and UI tests
         run: npm test
-      - name: Dependency audit (production, high and critical fail the build)
-        run: npm audit --omit=dev --audit-level=high
-      - name: Production build
+
+  webhooks:
+    name: Webhook security and rate-limit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Paystack and Resend webhooks (signatures, replay, idempotency, limits)
+        run: npm run test:webhooks
+      - name: API access matrix (anonymous and every role) and portal guards
+        run: npm run test:access
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: next build (catches broken imports, missing modules and type errors in pages)
         run: npm run build
+
+  dependencies:
+    name: Dependency vulnerability gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Production dependencies (high and critical block unless accepted with an expiry)
+        run: node scripts/audit-gate.js
+      - name: All dependencies, including development tools (report only)
+        run: npm audit --package-lock-only --audit-level=critical || echo "::warning::Development dependencies have advisories; see the log above."
 
   mongo:
     name: Real-MongoDB integration tests
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
+    permissions:
+      contents: read
     env:
-      NODE_ENV: test
       MONGODB_URI_TEST: mongodb://127.0.0.1:27017/?replicaSet=rs0
       MONGODB_DB_NAME_TEST: Forex_elearning_ci_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          node-version: '22'
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
-      - run: npm ci
-      # A single-node replica set: the trading and payment code uses transactions.
-      - name: Start MongoDB (replica set)
+      - run: npm ci --no-audit --no-fund
+      # A single-node replica set on the runner: the trading and payment code uses transactions.
+      - name: Start MongoDB (replica set, local to the runner)
         run: |
-          docker run -d --name mongo -p 27017:27017 mongo:8.0 --replSet rs0 --bind_ip_all
+          docker run -d --name mongo -p 127.0.0.1:27017:27017 mongo:8.0 --replSet rs0 --bind_ip_all
           for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval 'db.runCommand({ ping: 1 })' && break; sleep 2; done
           docker exec mongo mongosh --quiet --eval "rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] })"
           for i in $(seq 1 30); do docker exec mongo mongosh --quiet --eval 'db.hello().isWritablePrimary' | grep -q true && break; sleep 2; done
       - name: Integration suites
         run: |
-          npm run test:mongo
-          npm run test:mongo:payments
-          npm run test:mongo:enrollment
-          npm run test:mongo:progress
-          npm run test:mongo:assessments
-          npm run test:mongo:trading
-          npm run test:mongo:market
-          npm run test:mongo:sweep
-          npm run test:mongo:hardkill
-          npm run test:mongo:indexes
-          npm run test:mongo:builder
-          npm run test:mongo:ai
-          npm run test:mongo:r2
+          set -e
+          for suite in test:mongo test:mongo:payments test:mongo:enrollment test:mongo:progress test:mongo:assessments \
+            test:mongo:trading test:mongo:market test:mongo:sweep test:mongo:hardkill test:mongo:indexes \
+            test:mongo:builder test:mongo:ai test:mongo:r2 test:mongo:revocation test:mongo:session-read; do
+            echo "::group::$suite"
+            npm run "$suite"
+            echo "::endgroup::"
+          done
       - name: Backup and restore drill
         env:
           DRILL_MONGO_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0

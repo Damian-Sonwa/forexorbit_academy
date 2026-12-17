@@ -68,7 +68,9 @@ test('real MongoDB: images and course files upload to R2 without Cloudinary and 
       await db.collection('lessons').insertOne({ _id: new ObjectId(lessonId), courseId, title: 'Lesson', order: 1, revision: 0, isFreePreview: true });
 
       // 1. A real PNG goes to the public bucket with the type read from its bytes.
-      const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(64)]);
+      // A real, decodable PNG: uploads are decoded in full (lib/upload-check.js), so a bare signature
+      // followed by zeros is now (correctly) refused as damaged.
+      const png = await require('sharp')({ create: { width: 2, height: 2, channels: 3, background: '#F18F10' } }).png().toBuffer();
       queue.push({ field: 'image', file: temp('chart.png', png, 'image/png') });
       const img = await call(imageRoute, { method: 'POST', token: inst.token });
       assert.equal(img.statusCode, 200, JSON.stringify(img.body));
@@ -82,7 +84,8 @@ test('real MongoDB: images and course files upload to R2 without Cloudinary and 
       const before = r2.objects.size;
       queue.push({ field: 'image', file: temp('evil.png', Buffer.from('<html><script>alert(1)</script></html>'), 'image/png') });
       const evil = await call(imageRoute, { method: 'POST', token: inst.token });
-      assert.equal(evil.statusCode, 400);
+      assert.equal(evil.statusCode, 415, 'refused as Unsupported Media Type (lib/upload-check.js content_mismatch)');
+      assert.equal(evil.body.code, 'content_mismatch');
       assert.equal(r2.objects.size, before);
 
       // 3. A course file goes to the private bucket.
@@ -138,7 +141,7 @@ test('real MongoDB: images and course files upload to R2 without Cloudinary and 
       const imageRoute = loadModule('pages/api/upload/instructor.ts', stubs).default;
       const serve = loadModule('pages/api/course-images/[file].ts', stubs).default;
       const inst = await user(db, 'instructor');
-      const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(200, 7)]);
+      const png = await require('sharp')({ create: { width: 3, height: 3, channels: 3, background: '#141517' } }).png().toBuffer();
       queue.push(temp('a.png', png, 'image/png'));
       const stored = await call(imageRoute, { method: 'POST', token: inst.token });
       assert.equal(stored.statusCode, 200, JSON.stringify(stored.body));
@@ -147,7 +150,9 @@ test('real MongoDB: images and course files upload to R2 without Cloudinary and 
       const file = stored.body.url.split('/').pop();
       const doc = await db.collection('courseImages').findOne({ _id: file.replace('.png', '') });
       assert.equal(doc.mime, 'image/png');
-      assert.equal(doc.size, png.length);
+      // Images are decoded and written again on upload (lib/upload-check.js), so the stored size is
+      // that of the re-encoded image, not of the upload.
+      assert.equal(doc.size, doc.bytes.length());
       assert.equal(doc.ownerId, inst.id);
 
       const got = Object.assign(mockResponse(), { end(b) { this.body = b; return this; } });
@@ -165,7 +170,7 @@ test('real MongoDB: images and course files upload to R2 without Cloudinary and 
       // A file that claims to be an image but is not one is refused.
       queue.push(temp('fake.png', Buffer.from('<svg onload=alert(1)>'), 'image/png'));
       const fake = await call(imageRoute, { method: 'POST', token: inst.token });
-      assert.equal(fake.statusCode, 400);
+      assert.equal(fake.statusCode, 415, 'refused as Unsupported Media Type');
 
       // Students cannot upload.
       const stu = await user(db, 'student');

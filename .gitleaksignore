@@ -1,0 +1,98 @@
+# Reviewed, harmless Gitleaks findings, one fingerprint each (commit:file:rule:line for history,
+# file:rule:line for the working tree). Reviewed 2026-12-17; see docs/security/GITHUB_CI_CD_SECURITY_AUDIT.md.
+# Never add a finding here without reviewing it. Real credentials are NOT listed: they must be rotated.
+
+# IndexNow test key fixture (a1b2c3...)
+f4cf5a4178e76b4a7d82786438b20e85b2b8fa50:tests/indexnow-llms.test.js:generic-api-key:17
+# fake GOCSPX-another-... test secret
+3737010203f5bdab62bb876dfe51a485455bec2f:tests/google-oauth.test.js:assigned-app-secret:250
+# truncated fake OpenAI key inside an error-message fixture
+0ebd1a7317bee0cca12f82379ab7274bb6356acc:tests/ai-lesson.test.js:generic-api-key:242
+# synthetic sk_live_ string in a masking test
+5913cbad0febe3dc120090d2a674085b8b9a4d60:tests/phase-15-readiness.test.js:stripe-access-token:145
+# synthetic sk_live_ string in a masking test
+5913cbad0febe3dc120090d2a674085b8b9a4d60:tests/phase-15-readiness.test.js:stripe-access-token:151
+# RFC 8291 Web Push published test vector
+f826241bfa8357c63884597e8ae6d7e6e796da9e:tests/phase-14-communication.test.js:generic-api-key:339
+# RFC 8291 Web Push published test vector
+f826241bfa8357c63884597e8ae6d7e6e796da9e:tests/phase-14-communication.test.js:generic-api-key:342
+# truncated fake JWT for a legacy-token refusal check
+7dca2c80a2bd7078712a51d6f5c5e1c428de4c32:scripts/acceptance/sessions-e2e.js:generic-api-key:151
+# loopback / .invalid host test URI with a fake password
+d7e0d1de4dc3095d8a9a10bd92e929b6240d1316:tests/rate-limit-index.test.js:mongodb-uri-with-password:34
+# loopback / .invalid host test URI with a fake password
+786313e3d5cb632725585ef6677b66093c06663c:tests/reset-dev-demo-passwords.test.js:mongodb-uri-with-password:15
+# loopback / .invalid host test URI with a fake password
+786313e3d5cb632725585ef6677b66093c06663c:tests/seed-dev.test.js:mongodb-uri-with-password:27
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+e2e4d805ea32ebf964877ec093261deb31a01b81:TROUBLESHOOTING_NETWORK_ERROR.md:curl-auth-header:124
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+e2e4d805ea32ebf964877ec093261deb31a01b81:BROKER_API_SETUP.md:curl-auth-header:197
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+e2e4d805ea32ebf964877ec093261deb31a01b81:BROKER_API_SETUP.md:curl-auth-header:230
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+e2e4d805ea32ebf964877ec093261deb31a01b81:BROKER_API_SETUP.md:generic-api-key:98
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+e2e4d805ea32ebf964877ec093261deb31a01b81:ENV_SETUP_GUIDE.md:curl-auth-header:193
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+e2e4d805ea32ebf964877ec093261deb31a01b81:ENV_SETUP_GUIDE.md:curl-auth-header:221
+# TinyMCE Cloud browser API key (public, domain-bound identifier; editor removed in b289f49)
+34fd6068714d11d872a1d6ee6b616ef6d0f8f3eb:components/RichTextEditor.tsx:generic-api-key:38
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+c9b23ef57249affe676b5ff6e797c878c62f18e5:BROKER_API_SETUP.md:curl-auth-header:197
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+c9b23ef57249affe676b5ff6e797c878c62f18e5:BROKER_API_SETUP.md:curl-auth-header:230
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+c9b23ef57249affe676b5ff6e797c878c62f18e5:BROKER_API_SETUP.md:generic-api-key:98
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+c9b23ef57249affe676b5ff6e797c878c62f18e5:ENV_SETUP_GUIDE.md:curl-auth-header:193
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+c9b23ef57249affe676b5ff6e797c878c62f18e5:ENV_SETUP_GUIDE.md:curl-auth-header:221
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+c9b23ef57249affe676b5ff6e797c878c62f18e5:TROUBLESHOOTING_NETWORK_ERROR.md:curl-auth-header:124
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+0f85cfd3e6f14d83cfe8fadf4f138d83761388cd:ENV_SETUP_GUIDE.md:curl-auth-header:190
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+0f85cfd3e6f14d83cfe8fadf4f138d83761388cd:ENV_SETUP_GUIDE.md:curl-auth-header:218
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+d35535ccf1f5332c1459ef82dcefc4711993f8ed:TROUBLESHOOTING_NETWORK_ERROR.md:curl-auth-header:124
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+0f85cfd3e6f14d83cfe8fadf4f138d83761388cd:BROKER_API_SETUP.md:curl-auth-header:197
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+0f85cfd3e6f14d83cfe8fadf4f138d83761388cd:BROKER_API_SETUP.md:curl-auth-header:230
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+0f85cfd3e6f14d83cfe8fadf4f138d83761388cd:BROKER_API_SETUP.md:generic-api-key:98
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+TROUBLESHOOTING_NETWORK_ERROR.md:curl-auth-header:124
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+BROKER_API_SETUP.md:curl-auth-header:201
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+BROKER_API_SETUP.md:curl-auth-header:234
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+BROKER_API_SETUP.md:generic-api-key:102
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+ENV_SETUP_GUIDE.md:curl-auth-header:193
+# documentation placeholder (YOUR_TOKEN / a1b2c3...)
+ENV_SETUP_GUIDE.md:curl-auth-header:221
+# IndexNow test key fixture (a1b2c3...)
+tests/indexnow-llms.test.js:generic-api-key:17
+# truncated fake OpenAI key inside an error-message fixture
+tests/ai-lesson.test.js:generic-api-key:242
+# RFC 8291 Web Push published test vector
+tests/phase-14-communication.test.js:generic-api-key:339
+# RFC 8291 Web Push published test vector
+tests/phase-14-communication.test.js:generic-api-key:342
+# fake GOCSPX-another-... test secret
+tests/google-oauth.test.js:assigned-app-secret:250
+# loopback / .invalid host test URI with a fake password
+tests/rate-limit-index.test.js:mongodb-uri-with-password:34
+# loopback / .invalid host test URI with a fake password
+tests/reset-dev-demo-passwords.test.js:mongodb-uri-with-password:15
+# loopback / .invalid host test URI with a fake password
+tests/seed-dev.test.js:mongodb-uri-with-password:27
+# truncated fake JWT for a legacy-token refusal check
+scripts/acceptance/sessions-e2e.js:generic-api-key:151
+# synthetic sk_live_ string in a masking test
+tests/phase-15-readiness.test.js:stripe-access-token:145
+# synthetic sk_live_ string in a masking test
+tests/phase-15-readiness.test.js:stripe-access-token:151

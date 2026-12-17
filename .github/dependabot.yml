@@ -1,0 +1,33 @@
+# Dependabot version updates. Security updates (for alerts) are switched on separately in
+# Settings > Code security; they are not limited by the rules below.
+# Major versions are never proposed automatically: they need a planned upgrade and the full test run.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    # Wait a week after a release before proposing it (time for a bad release to be pulled).
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+    groups:
+      development-tools:
+        dependency-type: development
+        update-types: [minor, patch]
+      production-patches:
+        dependency-type: production
+        update-types: [patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    cooldown:
+      default-days: 7
