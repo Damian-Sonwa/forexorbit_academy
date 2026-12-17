@@ -73,3 +73,13 @@ on surfaces that are always light. Use `mark` for the symbol alone.
 
 The lockup SVG files name the site fonts (Poppins, Inter), and the PNG files are the font-independent copies. Use
 the PNGs anywhere the fonts are not available (email, documents, other sites).
+
+## Course covers
+
+Each published course has a branded cover in `public/images/course-covers/<slug>.webp` (1600 × 1000, 16:10,
+the card's own ratio): charcoal with the orange glow and grid, the logo top left, the level and subject in
+amber capitals, the course title in Poppins SemiBold, and artwork drawn for that course on the right
+(December 2026). The covers carry the title, so course cards do not print it again.
+
+`scripts/course-covers.js` points each published course at its cover (dry run by default, `--apply` to write,
+`--rollback` with the list `--apply` prints to restore the previous covers). Deploy the images before running it.
