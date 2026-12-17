@@ -48,6 +48,7 @@ const PUBLIC_ROUTES = {
   'pages/api/courses/[id]/preview.ts': 'public course preview',
   'pages/api/csp-report.ts': 'browser CSP violation reports',
   'pages/api/health.ts': 'health check for the host',
+  'pages/api/edge-check.ts': 'Cloudflare check: says how the request arrived (edge, forwarded, socket); no address, no secret, no cookie',
   'pages/api/instructors/index.ts': 'public instructor list (GET)',
   'pages/api/instructors/[id].ts': 'public instructor profile',
   'pages/api/payments/paystack/init-lesson.ts': 'retired: answers 410',
