@@ -1,0 +1,73 @@
+# Secret scanning (Gitleaks). Used by .github/workflows/security.yml and locally:
+#   gitleaks git --redact --config .gitleaks.toml .     (whole history)
+#   gitleaks dir --redact --config .gitleaks.toml .     (working tree)
+#
+# The built-in rules stay on; the rules below add the services this project uses that the built-in
+# set does not cover precisely. Known harmless findings (placeholders, published test vectors,
+# synthetic fixtures) are listed one by one in .gitleaksignore by fingerprint, after review; there
+# is no path- or rule-wide allowlist, so a real secret added next to a fixture is still caught.
+# Remediation for a real finding: docs/security/GITHUB_CI_CD_SECURITY_AUDIT.md, "Secret findings".
+
+title = "ForexOrbit Academy secret scanning"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "mongodb-uri-with-password"
+description = "MongoDB connection string with an embedded password"
+regex = '''mongodb(?:\+srv)?://[^\s:/@'"`]{1,64}:([^\s@/'"`<>{}$]{6,128})@[A-Za-z0-9.-]+'''
+secretGroup = 1
+keywords = ["mongodb://", "mongodb+srv://"]
+[[rules.allowlists]]
+description = "Documentation placeholders such as <password> or PASSWORD"
+regexTarget = "secret"
+regexes = ['''^(?i)(<?password>?|pass(word)?|xxx+|\*+|changeme|your[_-]?password|secret)$''']
+
+[[rules]]
+id = "paystack-secret-key"
+description = "Paystack secret key"
+regex = '''\b(sk_(?:live|test)_[a-f0-9]{40})\b'''
+keywords = ["sk_live_", "sk_test_"]
+
+[[rules]]
+id = "resend-api-key"
+description = "Resend API key"
+regex = '''\b(re_[A-Za-z0-9]{8}_[A-Za-z0-9]{20,})\b'''
+keywords = ["re_"]
+
+[[rules]]
+id = "svix-webhook-secret"
+description = "Svix/Resend webhook signing secret"
+regex = '''\b(whsec_[A-Za-z0-9+/]{32,}={0,2})'''
+keywords = ["whsec_"]
+
+[[rules]]
+id = "google-oauth-client-secret"
+description = "Google OAuth client secret"
+regex = '''\b(GOCSPX-[A-Za-z0-9_-]{28})\b'''
+keywords = ["GOCSPX-"]
+
+[[rules]]
+id = "render-api-key"
+description = "Render API key"
+regex = '''\b(rnd_[A-Za-z0-9]{32,})\b'''
+keywords = ["rnd_"]
+
+[[rules]]
+id = "assigned-app-secret"
+description = "A value assigned to one of this application's secret settings"
+regex = '''(?:JWT_SECRET|SESSION_SECRET|EDGE_PROXY_SECRET|RESEND_WEBHOOK_SECRET|PAYSTACK_SECRET_KEY|GOOGLE_CLIENT_SECRET|OAUTH_STATE_SECRET|VAPID_PRIVATE_KEY|R2_SECRET_ACCESS_KEY|CLOUDINARY_API_SECRET|AGORA_APP_CERTIFICATE|AI_API_KEY|OPENAI_API_KEY|INDEXNOW_KEY)\s*[:=]\s*['"]?([A-Za-z0-9+/=_\-.]{24,})['"]?'''
+secretGroup = 1
+entropy = 3.5
+keywords = ["_SECRET", "_KEY", "CERTIFICATE"]
+[[rules.allowlists]]
+description = "Values that are visibly not secrets: test fixtures, documentation placeholders, environment lookups"
+regexTarget = "secret"
+regexes = [
+  '''^(?i)(test|your|example|dummy|fake|placeholder|changeme|replace)[-_]''',
+  '''^(?i)GOCSPX-test-''',
+  '''^sk_test_[a-z0-9]+_''',
+  '''^process\.env\.''',
+  '''^NEXT_PUBLIC_''',
+]

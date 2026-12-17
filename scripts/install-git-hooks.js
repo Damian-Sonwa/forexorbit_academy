@@ -12,6 +12,12 @@ const gitDir = path.join(root, '.git');
 if (!fs.existsSync(gitDir)) {
   process.exit(0);
 }
+// In a linked worktree `.git` is a file pointing at the main clone, whose hooks directory every
+// worktree shares; the hook is installed there by the main clone's own `npm install`.
+if (!fs.statSync(gitDir).isDirectory()) {
+  console.log('Git worktree: hooks are shared with the main clone; nothing to install here');
+  process.exit(0);
+}
 
 const source = path.join(root, 'scripts', 'git-hooks', 'pre-commit');
 const targetDir = path.join(gitDir, 'hooks');

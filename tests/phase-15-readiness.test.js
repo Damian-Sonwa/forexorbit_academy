@@ -193,9 +193,12 @@ test('index plan: every Phase 15 index is named and tied to a measured query', (
 
 test('CI workflow: type-check, lint, tests, audit, build and the real-MongoDB suites; no deploy, no secrets', () => {
   const ci = read('.github/workflows/ci.yml');
-  for (const step of ['npx tsc --noEmit', 'npm run lint', 'npm test', 'npm audit --omit=dev --audit-level=high', 'npm run build', 'npm run test:mongo:trading', 'npm run test:mongo:hardkill', 'node scripts/restore-drill.js']) assert.ok(ci.includes(step), step);
-  assert.equal(/secrets\.|deploy-hook|api\.render\.com|RENDER_/i.test(ci), false);
-  assert.match(ci, /permissions:\n  contents: read/);
+  // The dependency audit runs through scripts/audit-gate.js (high/critical block); the Mongo suites
+  // run in a loop over every test:mongo script (tests/ci-pipeline.test.js checks the full list).
+  for (const step of ['npx tsc --noEmit', 'npm run lint', 'npm test', 'node scripts/audit-gate.js', 'npm run build', 'test:mongo:trading', 'test:mongo:hardkill', 'node scripts/restore-drill.js']) assert.ok(ci.includes(step), step);
+  assert.equal(/\$\{\{\s*secrets\.|deploy-hook|api\.render\.com|RENDER_/i.test(ci), false);
+  assert.match(ci, /^permissions: \{\}$/m, 'nothing by default');
+  assert.match(ci, /permissions:\n {6}contents: read/, 'jobs read only');
 });
 
 test('database client: bounded timeouts and pool; a failed connection is retried on the next request', async () => {

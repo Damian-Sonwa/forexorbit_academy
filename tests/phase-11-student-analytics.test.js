@@ -416,7 +416,10 @@ test('routes: students only, GET only, private, rate limited', async () => {
   }
 });
 
-test('routes: a request cannot name another student (query parameters are ignored)', async () => {
+test('routes: a request cannot name another student (query parameters are ignored)', async (t) => {
+  // The route reads the real clock (range=7 days); the fixture is dated around NOW. Pin the clock
+  // to NOW so the test means the same thing on any day it runs (it failed from 28 Nov 2026 on).
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const { db, a, b } = world();
   const { handler } = loadRoute('pages/api/student/dashboard.ts', db);
   const res = mockResponse();
