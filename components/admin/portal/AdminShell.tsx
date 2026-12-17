@@ -36,8 +36,8 @@ const ADMIN_ROLES = new Set(['admin', 'superadmin']);
 export function AdminNav({ pathname, role }: { pathname: string; role: string }) {
   const items = ADMIN_NAV.filter((i) => !i.superOnly || role === 'superadmin');
   return (
-    <nav aria-label="Platform operations" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="inline-flex min-w-max flex-wrap gap-1 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--fo-surface-2)_80%,transparent)] p-1 backdrop-blur">
+    <nav aria-label="Platform operations">
+      <ul className="flex flex-wrap gap-1 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--fo-surface-2)_80%,transparent)] p-1 backdrop-blur">
         {items.map((item) => {
           const active = item.match(pathname);
           return (

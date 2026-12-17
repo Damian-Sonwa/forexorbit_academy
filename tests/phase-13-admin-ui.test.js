@@ -68,6 +68,10 @@ test('navigation: Super Admin areas are not offered to an admin', () => {
   const sa = html(h(Shell.AdminNav, { pathname: '/admin/payments', role: 'superadmin' }));
   assert.match(sa, /href="\/admin\/payments" aria-current="page"/);
   assert.ok(sa.includes('href="/admin/audit"'));
+  // The tabs wrap onto a second line beside the sidebar (90-100% zoom) instead of running past the
+  // header band, which clips them; no fixed min-width row.
+  assert.match(sa, /<ul class="flex flex-wrap gap-1 /);
+  assert.doesNotMatch(sa, /min-w-max/);
 });
 
 test('states: checkout states are labelled honestly, with their meaning', () => {
