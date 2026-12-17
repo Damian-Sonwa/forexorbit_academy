@@ -18,6 +18,7 @@ import { applyProviderEvent } from '@/lib/communication/delivery';
 import { applyOutboundEvent, ingestInboxReceived, ingestReceived, staffNotifier } from '@/lib/communication/inbox';
 import { createInboxProvider } from '@/lib/communication/inbox-provider';
 import { deliverToRecipients } from '@/lib/communication/deliver';
+import { recordWebhookFailure, sendWebhookLimited, webhookGate } from '@/lib/webhook-rate-limit';
 
 export const config = { api: { bodyParser: false } };
 const MAX_BYTES = 256 * 1024;
@@ -41,10 +42,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(405).json({ error: 'Method not allowed' });
   }
   try {
+    // Rate limits run before the body is read or the signature is computed (lib/webhook-rate-limit.js).
+    const gate = await webhookGate('resend', req, { getDb });
+    if (!gate.allowed) {
+      console.warn(JSON.stringify({ event: 'resendWebhook', result: 'rate_limited', reason: gate.reason }));
+      return sendWebhookLimited(res, gate);
+    }
     const body = await rawBody(req);
     if (body === null) return res.status(413).json({ error: 'Too large' });
     const checked = verify(body, req.headers as Record<string, string | string[] | undefined>, process.env.RESEND_WEBHOOK_SECRET || '');
     if (!checked.ok) {
+      // Bad or missing signature, stale timestamp or broken body count towards the failure limit;
+      // 503 (secret not configured here) is our fault, not the sender's, and does not.
+      if (checked.status !== 503) recordWebhookFailure('resend', req);
       console.warn(JSON.stringify({ event: 'resendWebhook', result: 'refused', status: checked.status }));
       return res.status(checked.status).json({ error: 'Refused' });
     }

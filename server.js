@@ -19,6 +19,9 @@ const { readSessionCookie, resolveSession, resolveSocketSession, touchSession } 
 const { decideOnboardingGate } = require('./lib/onboarding-gate');
 const { appOriginConfig, decideSocketOrigin, trustedOrigins } = require('./lib/request-guard');
 const { registerSessionSocketServer } = require('./lib/session-sockets');
+const { decideEdgeLock } = require('./lib/edge-lock');
+const { clientAddress } = require('./lib/client-ip');
+const { createRateLimiter } = require('./lib/rate-limit');
 const communicationMetrics = require('./lib/communication/metrics');
 const {
   decideAccountAccess,
@@ -86,6 +89,16 @@ app.prepare().then(async () => {
     console.warn('Failed to seed rooms');
   }
   const server = createServer(async (req, res) => {
+    // Optional origin lock (lib/edge-lock.js): off unless EDGE_PROXY_REQUIRED=1 and
+    // EDGE_PROXY_SECRET are set. Refuses requests that bypassed Cloudflare, before any work.
+    const lock = decideEdgeLock(req);
+    if (!lock.ok) {
+      res.statusCode = 403;
+      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end('Forbidden');
+      return;
+    }
     try {
       const parsedUrl = parse(req.url, true);
       await handle(req, res, parsedUrl);
@@ -95,6 +108,22 @@ app.prepare().then(async () => {
       res.end('internal server error');
     }
   });
+
+  // Slow-client attacks. headersTimeout: a client must finish sending its request headers within
+  // 30 s (Node 22's default is 60 s). requestTimeout: it must finish sending the WHOLE request
+  // (headers and body) within 300 s, Node's own default made explicit, enough for a 16 MB lesson
+  // upload on a slow line; after that Node answers 408 and closes the connection. Neither limits how
+  // long the app takes to respond, and neither applies to a WebSocket once upgraded. (Behind
+  // Cloudflare the response-side limit is Cloudflare's: about 100 s waiting for the origin, then
+  // error 524.) Render's proxy sits in front, so idle keep-alive timing is left at Node's default.
+  server.headersTimeout = Number(process.env.HTTP_HEADERS_TIMEOUT_MS) > 0 ? Number(process.env.HTTP_HEADERS_TIMEOUT_MS) : 30_000;
+  server.requestTimeout = Number(process.env.HTTP_REQUEST_TIMEOUT_MS) > 0 ? Number(process.env.HTTP_REQUEST_TIMEOUT_MS) : 300_000;
+
+  // Socket.IO handshakes per client address: each new connection (and each polling reconnect)
+  // costs a session lookup, so one address may open at most 120 per minute. Ordinary use (a few
+  // tabs reconnecting after a network change) stays far below. Addresses come from
+  // lib/client-ip.js, so behind Cloudflare the real visitor is counted, never the shared edge.
+  const socketHandshakes = createRateLimiter({ windowMs: 60_000, max: 120, maxKeys: 50_000 });
 
   // Pages, API and sockets share one canonical origin (APP_ORIGIN). Only that exact origin (and,
   // outside production, the local dev server) may open a socket: the session cookie travels with
@@ -107,8 +136,16 @@ app.prepare().then(async () => {
     path: '/api/socket',
     allowRequest: (req, callback) => {
       const decision = decideSocketOrigin({ header: (name) => req.headers[name] });
-      if (!decision.ok) console.warn(JSON.stringify({ event: 'socketOrigin', result: 'refused', code: decision.code }));
-      callback(null, decision.ok);
+      if (!decision.ok) {
+        console.warn(JSON.stringify({ event: 'socketOrigin', result: 'refused', code: decision.code }));
+        return callback(null, false);
+      }
+      const address = clientAddress(req);
+      if (address && !socketHandshakes.check(`socket:${address}`).allowed) {
+        communicationMetrics.count('socketRefused');
+        return callback(null, false);
+      }
+      callback(null, true);
     },
     cors: {
       origin: allowedOrigins,

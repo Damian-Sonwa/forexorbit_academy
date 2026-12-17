@@ -177,6 +177,9 @@ function loadRoute() {
       lookupPaystackRefund: async (id) => (harness.refundProvider ? harness.refundProvider(id) : { outcome: 'not_found' }),
     },
     '@/lib/payment-refunds': require('../lib/payment-refunds'),
+    // The real webhook limiter; deliver() resets it so these tests are about processing, not limits
+    // (the limits are covered in tests/webhook-security.test.js).
+    '@/lib/webhook-rate-limit': require('../lib/webhook-rate-limit'),
   };
   const routeModule = { exports: {} };
   const localRequire = (id) => {
@@ -206,6 +209,7 @@ async function deliver(body, { signature, method = 'POST', raw } = {}) {
   const headers = { 'content-type': 'application/json' };
   const sig = signature === undefined ? sign(buffer) : signature;
   if (sig !== null) headers['x-paystack-signature'] = sig;
+  require('../lib/webhook-rate-limit').resetWebhookLimits();
   const req = Readable.from([buffer]);
   req.method = method;
   req.headers = headers;

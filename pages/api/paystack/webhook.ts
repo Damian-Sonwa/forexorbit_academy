@@ -16,6 +16,7 @@ import { getDb } from '@/lib/mongodb';
 import { decidePaymentEnvironment, processWebhookEvent, verifyWebhookSignature } from '@/lib/course-payment';
 import { processRefundEvent } from '@/lib/payment-refunds';
 import { logPayment, lookupPaystackRefund, lookupPaystackTransaction, newSupportId } from '@/lib/payment-route';
+import { recordWebhookFailure, sendWebhookLimited, webhookGate } from '@/lib/webhook-rate-limit';
 
 export const config = {
   api: {
@@ -50,6 +51,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   const supportId = newSupportId();
+  // Rate limits run before the body is read or any HMAC is computed (lib/webhook-rate-limit.js).
+  const gate = await webhookGate('paystack', req, { getDb });
+  if (!gate.allowed) {
+    logPayment('webhook', { supportId, code: `rate_limited_${gate.reason}` });
+    return sendWebhookLimited(res, gate);
+  }
   const environment = decidePaymentEnvironment(process.env);
   if (!environment.enabled) {
     logPayment('webhook', { supportId, code: environment.reason });
@@ -66,6 +73,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const signature = req.headers['x-paystack-signature'];
   if (!verifyWebhookSignature(rawBody, process.env.PAYSTACK_SECRET_KEY?.trim(), typeof signature === 'string' ? signature : undefined)) {
+    recordWebhookFailure('paystack', req);
     logPayment('webhook', { supportId, code: 'invalid_signature' });
     return res.status(401).json({ message: 'Unauthorized' });
   }
