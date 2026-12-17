@@ -543,3 +543,164 @@
     opacity: 0.6;
   }
 }
+
+/* ---------------------------------------------------------------- Premium pass (December 2026)
+   The homepage hero is a stage inset from the page edges (light in light mode, charcoal in dark
+   mode), headings are two-tone (ink and a soft grey, the orange kept for the hero, buttons and the
+   closing panel), cards are crisper, and on phones the course grid becomes a swipeable rail. */
+
+/* The hero stage, light mode: white fading to ivory, a warm light from the top right, a hairline
+   edge and a soft shadow, with the contours as faint orange hairlines. */
+.lx-stage {
+  color: var(--fo-text);
+  border-radius: 1.75rem;
+  border: 1px solid color-mix(in srgb, var(--fo-text) 7%, transparent);
+  background:
+    radial-gradient(52rem 30rem at 84% -6%, rgba(241, 143, 16, 0.14), transparent 62%),
+    radial-gradient(36rem 24rem at -4% 108%, rgba(241, 143, 16, 0.06), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, #fbf8f3 100%);
+  box-shadow:
+    0 1px 2px rgba(15, 16, 18, 0.04),
+    0 40px 80px -56px rgba(15, 16, 18, 0.35);
+}
+/* Dark mode: charcoal, and the app tokens take their dark-panel values, like .lx-panel. */
+.lx-stage:is(.dark *) {
+  --fo-surface-1: #1f2124;
+  --fo-surface-2: #25272b;
+  --fo-surface-3: #2e3136;
+  --fo-line: rgba(246, 241, 232, 0.1);
+  --fo-line-strong: rgba(246, 241, 232, 0.18);
+  --fo-text: #f6f1e8;
+  --fo-text-muted: #bcb6ab;
+  --fo-text-subtle: #9c968c;
+  --fo-brand-strong: #ffa53a;
+  --fo-brand-tint: rgba(241, 143, 16, 0.14);
+  --fo-grid: rgba(246, 241, 232, 0.035);
+  --fo-focus: #ffa53a;
+  --fo-shadow-lift: 0 24px 48px -24px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(246, 241, 232, 0.06);
+  border-color: rgba(246, 241, 232, 0.07);
+  background:
+    radial-gradient(52rem 30rem at 84% -6%, rgba(241, 143, 16, 0.2), transparent 62%),
+    radial-gradient(36rem 24rem at -4% 108%, rgba(241, 143, 16, 0.08), transparent 70%),
+    linear-gradient(180deg, #1a1c1f 0%, #111214 100%);
+  box-shadow: inset 0 1px 0 rgba(246, 241, 232, 0.06), 0 40px 80px -48px rgba(0, 0, 0, 0.6);
+}
+@media (min-width: 1024px) {
+  .lx-stage {
+    border-radius: 2.25rem;
+  }
+}
+.lx-stage .lx-contours {
+  opacity: 0.55;
+}
+.lx-stage .lx-contours:is(.dark *) {
+  opacity: 0.5;
+}
+.lx-stage .lx-grid-quiet {
+  opacity: 0.8;
+}
+@media (max-width: 1023px) {
+  .lx-home-hero.lx-stage .lx-contours {
+    opacity: 0.4;
+  }
+}
+
+/* Secondary action on the stage: frosted glass in the text colour, so it suits both themes. */
+.lx-btn-glass {
+  border: 1px solid color-mix(in srgb, var(--fo-text) 20%, transparent);
+  background: color-mix(in srgb, var(--fo-surface-1) 60%, transparent);
+  color: var(--fo-text);
+  backdrop-filter: blur(8px);
+}
+.lx-btn-glass:hover {
+  border-color: color-mix(in srgb, var(--fo-text) 36%, transparent);
+  background: var(--fo-brand-tint);
+}
+
+/* Buttons: a touch of depth on the primary, a firmer outline on the ghost. */
+.lx-btn-primary {
+  background: linear-gradient(180deg, #f6a02e 0%, var(--fo-action) 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 0 0 1px rgba(188, 92, 8, 0.35),
+    0 14px 28px -16px rgba(241, 143, 16, 0.75);
+}
+.lx-btn-primary:hover {
+  background: linear-gradient(180deg, #f8ab45 0%, var(--fo-action-hover) 100%);
+}
+.lx-btn-ghost {
+  border-color: color-mix(in srgb, var(--fo-text) 20%, transparent);
+}
+
+/* Two-tone headings: the second phrase in a soft grey. */
+.lx-tone {
+  color: var(--fo-text-subtle);
+}
+.lx h2.lx-serif {
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.lx h1.lx-serif {
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* Cards: hairline edge, layered soft shadow, lift on hover. */
+.lx-card,
+.lx-course {
+  background: var(--fo-surface-1);
+  border: 1px solid color-mix(in srgb, var(--fo-text) 8%, transparent);
+  box-shadow:
+    0 1px 2px rgba(15, 16, 18, 0.04),
+    0 12px 32px -20px rgba(15, 16, 18, 0.18);
+}
+.lx-course {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.lx-course:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--fo-brand) 35%, transparent);
+  box-shadow:
+    0 1px 2px rgba(15, 16, 18, 0.05),
+    0 28px 48px -28px rgba(15, 16, 18, 0.32);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-course,
+  .lx-course:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Glossary ticker: no band, just the line of terms, faded at both ends. */
+.lx-ticker {
+  border-block: 0;
+  background: transparent;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.lx-ticker-item {
+  padding-block: 1.35rem;
+}
+
+/* Phones: the course grid scrolls sideways, one card and a peek of the next. */
+@media (max-width: 767px) {
+  .lx-rail > div {
+    display: flex;
+    gap: 0.875rem;
+    margin-top: 1rem;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+  }
+  .lx-rail > div::-webkit-scrollbar {
+    display: none;
+  }
+  .lx-rail > div > div {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+}

@@ -38,7 +38,7 @@ export default function Community({ signedIn }: { signedIn: boolean }) {
       <div className="lx-reveal">
         <p className="lx-kicker">Learning together</p>
         <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">
-          Self-paced, <em className="text-[var(--fo-brand-strong)]">never alone.</em>
+          Self-paced, <em className="lx-tone">never alone.</em>
         </h2>
         <p className="mt-5 max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)]">
           You study on your own schedule, but questions do not have to wait. Other learners and instructors are a message away.

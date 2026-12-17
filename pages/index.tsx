@@ -44,6 +44,7 @@ import HeroContours from '@/components/landing/HeroContours';
 import { coverCarriesTitle } from '@/lib/course-cover-title';
 import { PageSeo } from '@/components/Seo';
 import { organizationLd, websiteLd } from '@/lib/seo';
+import { COURSE_PRICE_LABEL } from '@/lib/course-price';
 
 const subjectLabels: Record<string, string> = {
   basics: 'Market structure',
@@ -102,7 +103,7 @@ function CatalogEntry({
     .join(' · ');
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[var(--fo-line)] bg-[var(--fo-surface-1)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--fo-shadow-lift)]">
+    <article className="lx-course group relative flex h-full flex-col overflow-hidden rounded-[1.5rem]">
       <Link href={courseHref} className="block overflow-hidden" aria-label={course.title} tabIndex={-1}>
         <CourseCover course={course} onStockPhoto={(stock) => setTitleOnCover(!stock)} className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
       </Link>
@@ -364,10 +365,11 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
 
       <main>
         {/* ---------------------------------------------------------------- Hero */}
-        <section className="lx-hero-bg lx-home-hero relative overflow-hidden">
+        {/* The hero is a stage inset from the page edges: light in light mode, charcoal in dark mode. */}
+        <section className="lx-stage lx-home-hero relative mx-2 mt-2 overflow-hidden sm:mx-3 sm:mt-3 lg:mx-4">
           <HeroContours />
           <div aria-hidden className="lx-grid lx-grid-quiet pointer-events-none absolute inset-0" />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-12 pt-9 sm:gap-12 sm:px-6 sm:pb-16 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:pb-24 lg:pt-20">
+          <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-12 pt-10 sm:gap-12 sm:px-8 sm:pb-16 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-14 lg:px-10 lg:pb-20 lg:pt-20">
             <div>
               <p className="lx-kicker lx-enter">ForexOrbit Academy · forex education and practice</p>
               <h1 className="lx-serif lx-enter mt-4 text-[2.6rem] leading-[1.04] tracking-[-0.02em] sm:mt-6 sm:text-5xl sm:leading-[1.08] xl:text-[3.75rem]" style={{ ['--d' as string]: '0.08s' }}>
@@ -382,24 +384,18 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
                 <Link href={accountHref} className="lx-btn lx-btn-primary !min-h-[3.25rem] !px-7">
                   {accountLabel} <ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
-                <a href="#courses" className="lx-btn lx-btn-ghost !min-h-[3.25rem] !px-7 max-sm:!hidden">Browse the courses</a>
+                <a href="#courses" className="lx-btn lx-btn-glass !min-h-[3.25rem] !px-7 max-sm:!hidden">Browse the courses</a>
                 <a href="#courses" className="mx-auto inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-[var(--fo-text-muted)] underline-offset-4 hover:text-[var(--fo-text)] hover:underline sm:hidden">
                   Or browse the courses first <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                 </a>
               </div>
-              {/* Phones: three black cards (the same in both themes), each with a hairline border, a
-                  soft lift, a faint orange edge and an icon. From sm up: a quiet inline row. */}
-              <ul className="lx-enter mt-7 grid grid-cols-3 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2" style={{ ['--d' as string]: '0.32s' }} data-testid="hero-benefits">
-                {([['No card needed', 'No card', CreditCard], ['Virtual-funds practice desk', 'Virtual funds', Wallet], ['Reviewed by instructors', 'Instructor reviews', BadgeCheck]] as const).map(([item, short, Icon]) => (
-                  <li
-                    key={item}
-                    className="relative flex h-full flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border border-white/[0.08] bg-[linear-gradient(160deg,#212327_0%,#141517_72%)] px-2 pb-3.5 pt-4 text-center text-[0.75rem] font-semibold leading-tight text-[#F3EEE5] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.06)] sm:flex-row sm:gap-2 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-none sm:p-0 sm:text-left sm:text-sm sm:font-normal sm:text-[var(--fo-text-muted)] sm:shadow-none"
-                  >
-                    <span aria-hidden className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-[#F18F10]/70 to-transparent sm:hidden" />
-                    <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#F18F10]/[0.14] text-[#F5A540] ring-1 ring-[#F18F10]/30 sm:hidden">
-                      <Icon className="h-4 w-4" strokeWidth={2} />
+              {/* Three promises under a hairline: icon, label, on every width. */}
+              <ul className="lx-enter mt-9 grid max-w-xl grid-cols-3 gap-3 border-t border-[var(--fo-line)] pt-6 sm:mt-10 sm:gap-5" style={{ ['--d' as string]: '0.32s' }} data-testid="hero-benefits">
+                {([['No card needed', 'No card', CreditCard], ['Virtual-funds desk', 'Virtual funds', Wallet], ['Instructor reviews', 'Instructor reviews', BadgeCheck]] as const).map(([item, short, Icon]) => (
+                  <li key={item} className="flex flex-col items-start gap-2.5 text-[0.8125rem] font-medium leading-snug text-[var(--fo-text-muted)] sm:text-sm">
+                    <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[var(--fo-brand-tint)] text-[var(--fo-brand-strong)] ring-1 ring-[var(--fo-line-strong)]">
+                      <Icon className="h-4 w-4" strokeWidth={1.9} />
                     </span>
-                    <span aria-hidden className="hidden h-1.5 w-1.5 rotate-45 bg-[var(--fo-brand)] sm:block" />
                     <span className="sm:hidden">{short}</span>
                     <span className="hidden sm:inline">{item}</span>
                   </li>
@@ -419,7 +415,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
               <div>
                 <p className="lx-kicker">For students and instructors</p>
                 <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">
-                  Learn forex, <em className="text-[var(--fo-brand-strong)]">or teach it.</em>
+                  Learn forex, <em className="lx-tone">or teach it.</em>
                 </h2>
               </div>
               <p className="max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)] lg:justify-self-end">
@@ -437,7 +433,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
               <div>
                 <p className="lx-kicker">The method</p>
                 <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">
-                  Four steps, <em className="text-[var(--fo-brand-strong)]">each a higher high.</em>
+                  Four steps, <em className="lx-tone">each a higher high.</em>
                 </h2>
               </div>
               <p className="max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)] lg:justify-self-end">
@@ -456,7 +452,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
             <div className="lx-reveal">
               <p className="lx-kicker">What you will learn to read</p>
               <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">
-                A chart that looks like noise today <em className="text-[var(--fo-brand-strong)]">will make sense.</em>
+                A chart that looks like noise today <em className="lx-tone">will make sense.</em>
               </h2>
               <p className="mt-5 max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)]">
                 This is a lesson replay from the first courses. Every mark on it is something you learn to see for yourself:
@@ -486,7 +482,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
             <div className="lx-reveal">
               <p className="lx-kicker">Practice, then feedback</p>
               <h2 className="lx-serif mt-4 text-[2rem] leading-[1.15] sm:text-[2.75rem]">
-                Make the mistakes <em className="text-[var(--fo-brand-strong)]">here,</em> where they cost nothing.
+                Make the mistakes <em className="lx-tone">here,</em> where they cost nothing.
               </h2>
               <p className="mt-6 max-w-lg text-lg leading-relaxed text-[var(--fo-text-muted)]">
                 The practice desk runs on virtual funds and a simulated market. Every order needs a size, a stop and a reason. Then an instructor reads it and tells you, in writing, what to keep and what to change.
@@ -546,14 +542,14 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
               )}
             </div>
 
-            <div className="mt-12 grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
               <input
                 type="search"
                 value={filters.search}
                 onChange={(event) => setFilters({ ...filters, search: event.target.value })}
                 placeholder="Find a course"
                 aria-label="Find a course"
-                className="lx-field"
+                className="lx-field col-span-2 sm:col-span-1"
               />
               <select value={filters.category} onChange={(event) => setFilters({ ...filters, category: event.target.value })} aria-label="Subject" className="lx-field">
                 <option value="">Every subject</option>
@@ -592,6 +588,11 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
               </div>
             ) : (
               <>
+                {/* Phones: the grid becomes a swipeable rail (styles/landing.css, .lx-rail). */}
+                <p className="mt-8 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--fo-text-subtle)] md:hidden" aria-hidden>
+                  Swipe to see all {gallery.length} <ArrowRight className="h-3.5 w-3.5" />
+                </p>
+                <div className="lx-rail">
                 <div id="landing-course-grid" className="mt-8 grid gap-6 md:grid-cols-4 xl:grid-cols-6" data-testid="landing-course-grid">
                   {gallery.map((course, i) => {
                     // Until "View more": hidden only where it would sit on a short last row.
@@ -605,6 +606,7 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
                       </div>
                     );
                   })}
+                </div>
                 </div>
                 {/* "View more": centred on a hairline under the grid, only at widths where a course waits. */}
                 {!filtering && (moreOnTablet > 0 || moreOnWide > 0) && (
@@ -658,7 +660,14 @@ export default function Home({ initialCourses = [], previews: initialPreviews = 
                   </li>
                 ))}
               </ul>
-              <div className="mt-auto flex flex-col gap-3 pt-10 sm:flex-row">
+              {/* The one price, from lib/course-price.js. */}
+              <div className="mt-auto pt-10">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-white/10 pt-6" data-testid="landing-price">
+                  <span className="lx-serif text-4xl leading-none tabular-nums text-[var(--lx-panel-text)]">{COURSE_PRICE_LABEL}</span>
+                  <span className="text-sm lx-panel-muted">per course, paid once, plus the Paystack service fee</span>
+                </div>
+              </div>
+              <div className="flex flex-col gap-3 pt-6 sm:flex-row">
                 <Link href={accountHref} className="lx-btn lx-btn-primary">{accountLabel}</Link>
                 <Link href="/pricing" className="lx-btn border border-white/15 text-[var(--lx-panel-text)] hover:bg-white/5">See pricing</Link>
               </div>

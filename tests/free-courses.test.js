@@ -92,6 +92,6 @@ test('landing gallery: full rows first, the rest behind "View more" (opened in p
     }
   }
   assert.match(read('styles/landing.css'), /\.lx-home-hero \.lx-contours \{/, 'phones: the homepage lines reach the copy');
-  assert.match(landing, /<section className="lx-hero-bg lx-home-hero relative overflow-hidden">/);
+  assert.match(landing, /<section className="lx-stage lx-home-hero relative mx-2 mt-2 overflow-hidden/, 'the hero is the inset stage');
   assert.match(read('pages/dashboard.tsx'), /<Disclosure title=\{extras \? 'Reminders and consultations' : 'Reminders'\}[^>]*defaultOpen testId="reminders-disclosure">/, 'reminders open by default, closable');
 });

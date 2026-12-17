@@ -119,7 +119,7 @@ test('page: no session clock; the glossary ticker, diamond markers and the metho
   assert.equal(fs.existsSync(path.join(ROOT, 'components/landing/SessionClock.tsx')), false);
   assert.doesNotMatch(page, /SessionClock|market-sessions/);
   for (const c of ['<GlossaryTicker />', '<MethodPath steps={METHOD} />']) assert.ok(page.includes(c), c);
-  assert.match(page, /rotate-45 bg-\[var\(--fo-brand\)\]/, 'diamond markers in the hero list');
+  assert.match(page, /rotate-45 bg-\[var\(--fo-brand\)\]/, 'diamond markers in the chart list');
   // December 2026: the hero's orbit rings became topographic contours (the dashboards keep the rings).
   assert.match(page, /<HeroContours \/>/, 'contour artwork in the hero background');
   assert.doesNotMatch(page, /lx-rings/, 'no concentric rings on the homepage');
