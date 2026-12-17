@@ -183,3 +183,43 @@ test('source: responsive two-pane layout, sandboxed HTML, duplicate-safe sending
   assert.equal((read('components/Sidebar.tsx').match(/\/admin\/inbox/g) || []).length, 2, 'Admin and Super Admin navigation');
   assert.match(read('components/admin/portal/AdminShell.tsx'), /href: '\/admin\/inbox', label: 'Communication Centre', match/);
 });
+
+test('review: welfare notice, spam state, reasons, actions and where the email came from', () => {
+  const conv = row({ unreadCount: 0, category: 'uncertain', reasons: ['welfare:possible_risk', 'suspicious:money', 'auth:dmarc_fail'], spam: { state: 'none', by: null, reason: null, at: null }, welfare: { state: 'needs_review', at: iso(3) }, reported: null, origin: { channel: 'email', via: 'resend_inbox', address: 'support@mail.forexorbit-academy.top', receivedAt: iso(5) } });
+  const msg = { id: 'in_1', kind: 'inbound', createdAt: iso(5), receivedAt: iso(5), from: { email: 'paul@customer.test', name: 'Paul Sanders' }, to: ['support@mail.forexorbit-academy.top'], cc: [], replyTo: [], subject: 'My will', text: 'Plain words.', html: null, htmlOmitted: false, textTruncated: false, automated: false, authentication: { spf: 'pass', dkim: 'pass', dmarc: 'fail' }, contentState: 'ready', attachments: [],
+    classification: { category: 'uncertain', spam: false, welfare: true, reasons: ['welfare:possible_risk'] },
+    origin: { channel: 'email', via: 'resend_inbox', inbox: 'support', address: 'support@mail.forexorbit-academy.top', providerEmailId: 'em_123', resendThreadId: 'th_456', webhookEventId: 'msg_evt_9', messageId: '<a@b.test>', receivedAt: iso(5) } };
+  state.resources = { '/admin/inbox/conversations/cv_00000000-aaaa': { data: { ok: true, conversation: conv, messages: [msg], assignees: [] } } };
+  const Pane = compile('components/admin/inbox/ConversationPane.tsx').default;
+  const html = render(h(Pane, { id: 'cv_00000000-aaaa', onBack: () => {}, onChanged: () => {} }));
+  assert.match(html, /data-testid="welfare-notice"/);
+  assert.match(html, /ForexOrbit is not a crisis service/);
+  assert.match(html, /Mark as reviewed by a person/);
+  assert.match(html, /Mark as spam/);
+  assert.match(html, /Report suspicious/);
+  assert.match(html, /Block sender/);
+  assert.match(html, /Money, crypto or inheritance wording · Sender failed DMARC \(may be forged\)/);
+  assert.match(html, /Where it came from/);
+  assert.match(html, /Email \(Resend Inbox\)/);
+  assert.match(html, /em_123/);
+  assert.match(html, /msg_evt_9/);
+  assert.match(html, /names and addresses can be forged/);
+  // A conversation in Spam offers Not spam instead.
+  state.resources['/admin/inbox/conversations/cv_00000000-aaaa'].data.conversation = { ...conv, welfare: { state: 'none', at: null }, spam: { state: 'spam', by: 'auto', reason: 'marketing:seo', at: iso(1) } };
+  const spamHtml = render(h(Pane, { id: 'cv_00000000-aaaa', onBack: () => {}, onChanged: () => {} }));
+  assert.match(spamHtml, /Not spam/);
+  assert.match(spamHtml, /In Spam · SEO or backlink offer/);
+  assert.equal(spamHtml.includes('welfare-notice'), false);
+});
+
+test('page: Inbox, Needs review, Spam and All views with counts; category and source filters; blocked senders', () => {
+  state.resources = { '/admin/inbox?': { data: { ok: true, inbox: 'support', view: 'inbox', stats: stats({ total: 3, spam: 4, review: 2, welfare: 1 }), rows: [row({ unreadCount: 0, category: 'marketing', reasons: [], spam: { state: 'spam', by: 'auto', reason: 'marketing:seo', at: iso(1) }, welfare: { state: 'none', at: null }, reported: null, origin: null })], pagination: { page: 1, pages: 1, total: 1, pageSize: 25 } } } };
+  const html = page();
+  assert.match(html, /data-testid="inbox-views"/);
+  for (const label of ['Inbox', 'Needs review', 'Spam', 'All']) assert.match(html, new RegExp(`>${label}<`));
+  assert.match(html, /aria-label="Category"/);
+  assert.match(html, /aria-label="Source"/);
+  assert.match(html, /Email \(Resend receiving\)/);
+  assert.match(html, />Marketing</);
+  assert.match(html, /data-testid="blocked-senders"/);
+});

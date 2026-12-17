@@ -198,8 +198,9 @@ test('app: one pair of reading fonts everywhere; monospace only where characters
     assert.doesNotMatch(src, /font-serif|Instrument Serif|Big Shoulders|Plex Mono|Georgia/, f);
     if (src.includes('font-mono')) mono.push(f.split(path.sep).join('/'));
   }
-  // Payment references and certificate IDs keep a monospace face so 0/O and 1/l stay distinct.
-  const allowed = ['components/admin/ReconcilePanel.tsx', 'pages/admin/enrollments.tsx', 'pages/admin/payments.tsx', 'pages/admin/purchases.tsx', 'pages/admin/refunds.tsx', 'pages/admin/users/[id].tsx', 'pages/certificates.tsx'];
+  // Payment references, certificate IDs and email ingestion ids (Resend email/thread ids, webhook
+  // event ids, Message-IDs in the Communication Centre) keep a monospace face so 0/O and 1/l stay distinct.
+  const allowed = ['components/admin/ReconcilePanel.tsx', 'components/admin/inbox/ConversationPane.tsx', 'pages/admin/enrollments.tsx', 'pages/admin/payments.tsx', 'pages/admin/purchases.tsx', 'pages/admin/refunds.tsx', 'pages/admin/users/[id].tsx', 'pages/certificates.tsx'];
   assert.deepEqual(mono.sort(), allowed.sort());
 });
 

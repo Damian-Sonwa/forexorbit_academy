@@ -1,5 +1,5 @@
 /**
- * GET /api/admin/inbox?inbox=support|feedback&status=&assigned=&unread=1&q=&sort=&page=
+ * GET /api/admin/inbox?inbox=support|feedback&view=inbox|review|spam|all&category=&source=&status=&assigned=&unread=1&q=&sort=&page=
  * One page of a Communication Centre inbox and its counts (Admin and Super Admin). Counts are
  * computed from stored conversations; nothing is estimated.
  */
@@ -19,6 +19,9 @@ export default communicationRoute('adminInboxList', {
       q: queryText(req.query.q),
       sort: queryText(req.query.sort),
       page: queryText(req.query.page),
+      view: queryText(req.query.view),
+      category: queryText(req.query.category),
+      source: queryText(req.query.source),
     }, member),
   },
 }, INBOX_ROLES);

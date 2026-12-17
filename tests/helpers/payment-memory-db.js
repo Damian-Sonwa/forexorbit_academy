@@ -147,7 +147,9 @@ class MemoryCollection {
         const key = (value) => (value && typeof value.toHexString === 'function' ? String(value) : comparable(value));
         rows = rows.slice().sort((a, b) => {
           for (const [field, direction] of fields) {
-            const [left, right] = [key(a[field]), key(b[field])];
+            // Dotted paths ('welfare.state') resolve into sub-documents, as in MongoDB.
+            const at = (doc) => field.split('.').reduce((v, k) => (v == null ? undefined : v[k]), doc);
+            const [left, right] = [key(at(a)), key(at(b))];
             if (left === right) continue;
             if (left === undefined || left === null) return -direction;
             if (right === undefined || right === null) return direction;

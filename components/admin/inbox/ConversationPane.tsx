@@ -4,10 +4,15 @@
  * and notes are separate modes so a note can never be sent by mistake. Every rule (who may act,
  * sender identity, recipient, duplicate protection) is enforced by the API; this view only shows
  * the state and asks for intent.
+ *
+ * The review panel shows how the email was classified and why (lib/communication/inbox-classify.js),
+ * a welfare notice when the text may describe someone at risk, and the actions: category, Spam /
+ * Not spam, Report suspicious, Block sender. Each email has a "Where it came from" section with
+ * its ingestion metadata (channel, inbox, Resend ids, webhook event, Message-ID, authentication).
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Paperclip } from 'lucide-react';
+import { AlertTriangle, Paperclip, ShieldAlert } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
 import { errorText } from '@/components/communication/CommShell';
 import { ErrorState } from '@/components/student/dashboard/Panels';
@@ -15,7 +20,11 @@ import { InlineLoader } from '@/components/loading';
 import { formatDate, relativeTime } from '@/components/student/dashboard/format';
 import { usePortalResource } from '@/hooks/usePortalResource';
 import EmailBody from './EmailBody';
+import { CATEGORY_META, CATEGORY_ORDER, SOURCE_LABEL, WELFARE_NOTICE, reasonText } from './classification';
 import type { ConversationDetail, ConversationView, InboundView, InboxStatus, MessageView, NoteView, OutboundView } from '@/lib/communication/inbox';
+
+// Whole-domain blocks are refused by the API for these; the button is not offered.
+const PUBLIC_DOMAINS = new Set(['gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'ymail.com', 'outlook.com', 'hotmail.com', 'hotmail.co.uk', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'proton.me', 'protonmail.com', 'gmx.com', 'gmx.net', 'mail.com', 'zoho.com', 'yandex.com', 'yandex.ru']);
 
 export const STATUS_META: Record<InboxStatus, { label: string; chip: string; help: string }> = {
   open: { label: 'Open', chip: 'chip-brand', help: 'Needs a response' },
@@ -67,6 +76,23 @@ function Inbound({ m }: { m: InboundView }) {
           <div className="flex flex-wrap justify-end gap-1"><AuthBadge auth={m.authentication} />{m.automated && <span className="chip">Automatic reply</span>}</div>
         </div>
       </header>
+      {m.origin && (
+        <details className="mt-3 rounded-lg border border-line bg-surface-2 px-3 py-2 text-xs" data-testid="msg-origin">
+          <summary className="cursor-pointer font-medium text-ink-muted">Where it came from</summary>
+          <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-ink-muted">
+            <dt className="text-ink-subtle">Channel</dt><dd>{m.origin.via ? SOURCE_LABEL[m.origin.via] || m.origin.via : 'Email'}</dd>
+            <dt className="text-ink-subtle">Received at</dt><dd className="break-all">{m.origin.address || '-'}</dd>
+            <dt className="text-ink-subtle">Received</dt><dd>{formatDate(m.origin.receivedAt, true)}</dd>
+            <dt className="text-ink-subtle">From (as written)</dt><dd className="break-all">{m.from.name ? `${m.from.name} <${m.from.email || '?'}>` : m.from.email || '-'} <span className="text-ink-subtle">(names and addresses can be forged)</span></dd>
+            <dt className="text-ink-subtle">Sender checks</dt><dd>{m.authentication ? `SPF ${m.authentication.spf || '?'} · DKIM ${m.authentication.dkim || '?'} · DMARC ${m.authentication.dmarc || '?'}` : 'not reported'}</dd>
+            <dt className="text-ink-subtle">Resend email id</dt><dd className="break-all font-mono">{m.origin.providerEmailId || '-'}</dd>
+            {m.origin.resendThreadId && <><dt className="text-ink-subtle">Resend thread</dt><dd className="break-all font-mono">{m.origin.resendThreadId}</dd></>}
+            <dt className="text-ink-subtle">Webhook event</dt><dd className="break-all font-mono">{m.origin.webhookEventId || '-'}</dd>
+            <dt className="text-ink-subtle">Message-ID</dt><dd className="break-all font-mono">{m.origin.messageId || '-'}</dd>
+            {m.classification && <><dt className="text-ink-subtle">Filed as</dt><dd>{m.classification.category ? CATEGORY_META[m.classification.category].label : '-'}{m.classification.spam ? ' · spam' : ''}{m.classification.welfare ? ' · needs a person' : ''}</dd></>}
+          </dl>
+        </details>
+      )}
       {m.replyTo.length > 0 && m.replyTo[0] !== m.from.email && <p className="mt-3 text-xs text-ink-muted">Asked for replies to {m.replyTo.join(', ')}. Replies from ForexOrbit go to the sender address above.</p>}
       <div className="mt-4">
         {m.contentState === 'pending' ? (
@@ -138,6 +164,70 @@ function Note({ m }: { m: NoteView }) {
   );
 }
 
+function ReviewPanel({ c, busy, onChange, onBlock }: { c: ConversationView; busy: boolean; onChange: (body: Record<string, unknown>) => void; onBlock: (scope: 'email' | 'domain') => void }) {
+  const [confirm, setConfirm] = useState<null | 'email' | 'domain' | 'report'>(null);
+  const domain = c.customer.email ? c.customer.email.split('@').pop() || '' : '';
+  const isSpam = c.spam?.state === 'spam';
+  const reasons = (c.reasons || []).filter((r) => r !== 'welfare:possible_risk').slice(0, 6);
+  return (
+    <div className="mt-4 space-y-3" data-testid="review-panel">
+      {c.welfare?.state === 'needs_review' && (
+        <div className="flex gap-3 rounded-xl border border-[color-mix(in_srgb,var(--fo-down)_45%,transparent)] bg-[color-mix(in_srgb,var(--fo-down)_8%,transparent)] p-3" role="note" data-testid="welfare-notice">
+          <AlertTriangle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-down" />
+          <div className="min-w-0 flex-1 text-sm text-ink">
+            <p>{WELFARE_NOTICE}</p>
+            <button type="button" className="btn btn-secondary btn-sm mt-2" disabled={busy} onClick={() => onChange({ action: 'welfare_reviewed' })}>Mark as reviewed by a person</button>
+          </div>
+        </div>
+      )}
+      {c.welfare?.state === 'reviewed' && <p className="text-xs text-ink-subtle">A possible welfare concern in this conversation was reviewed by an administrator.</p>}
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface-2 p-3">
+        <label className="flex items-center gap-2 text-xs text-ink-muted">
+          Category
+          <select className="input !h-8 !w-auto !py-0.5 text-xs" value={c.category || ''} disabled={busy} onChange={(e) => onChange({ action: 'category', category: e.target.value })} data-testid="category-select">
+            {!c.category && <option value="">Not classified</option>}
+            {CATEGORY_ORDER.map((k) => <option key={k} value={k} title={CATEGORY_META[k].help}>{CATEGORY_META[k].label}</option>)}
+          </select>
+        </label>
+        {isSpam ? (
+          <span className="chip" title={c.spam?.by === 'auto' ? 'Filed as spam automatically' : 'Marked as spam by an administrator'}>In Spam{c.spam?.reason ? ` · ${reasonText(c.spam?.reason)}` : ''}</span>
+        ) : null}
+        <span className="ml-auto flex flex-wrap gap-2">
+          {isSpam ? (
+            <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => onChange({ action: 'not_spam' })} data-testid="not-spam">Not spam</button>
+          ) : (
+            <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => onChange({ action: 'spam' })} data-testid="mark-spam">Mark as spam</button>
+          )}
+          {!c.reported && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setConfirm('report')}><ShieldAlert aria-hidden className="h-3.5 w-3.5" /> Report suspicious</button>}
+          {c.customer.email && <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setConfirm('email')}>Block sender</button>}
+        </span>
+      </div>
+      {confirm && (
+        <div className="rounded-xl border border-line bg-surface-1 p-3 text-sm" role="dialog" aria-label="Confirm">
+          {confirm === 'report' ? (
+            <p className="text-ink">Report this email as suspicious? It is marked Suspicious, written to the audit log and Super Admins are told in the app. Nothing is sent to the sender.</p>
+          ) : (
+            <>
+              <p className="text-ink">Block new mail from this sender? It will still be kept, in Spam, with no notification. This conversation moves to Spam too. You can unblock at any time.</p>
+              <div className="mt-2 flex flex-wrap gap-3 text-sm">
+                <label className="flex items-center gap-1.5"><input type="radio" name="block-scope" checked={confirm === 'email'} onChange={() => setConfirm('email')} /> This address ({c.customer.email})</label>
+                {domain && !PUBLIC_DOMAINS.has(domain) && <label className="flex items-center gap-1.5"><input type="radio" name="block-scope" checked={confirm === 'domain'} onChange={() => setConfirm('domain')} /> The whole domain ({domain})</label>}
+              </div>
+            </>
+          )}
+          <div className="mt-3 flex justify-end gap-2">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirm(null)}>Cancel</button>
+            <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => { if (confirm === 'report') onChange({ action: 'report' }); else onBlock(confirm); setConfirm(null); }}>{confirm === 'report' ? 'Report' : 'Block'}</button>
+          </div>
+        </div>
+      )}
+      {reasons.length > 0 && (
+        <p className="text-xs text-ink-muted"><span className="text-ink-subtle">Why it was filed this way:</span> {reasons.map(reasonText).join(' · ')}</p>
+      )}
+    </div>
+  );
+}
+
 export default function ConversationPane({ id, onBack, onChanged }: { id: string; onBack: () => void; onChanged: () => void }) {
   const { data, error, loading, reload } = usePortalResource<ConversationDetail & { ok: boolean }>(`/admin/inbox/conversations/${id}`);
   const [conversation, setConversation] = useState<ConversationView | null>(null);
@@ -183,6 +273,23 @@ export default function ConversationPane({ id, onBack, onChanged }: { id: string
       const ax = err as { response?: { status?: number; data?: { conversation?: ConversationView } } };
       if (ax.response?.status === 409 && ax.response.data?.conversation) setConversation(ax.response.data.conversation);
       setNotice({ tone: 'error', text: errorText(err, 'The change was not saved.') });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function block(scope: 'email' | 'domain') {
+    if (!current || !current.customer.email) return;
+    const value = scope === 'email' ? current.customer.email : current.customer.email.split('@').pop() || '';
+    setBusy(true);
+    setNotice(null);
+    try {
+      const res = await apiClient.post<{ conversation: ConversationView | null }>('/admin/inbox/senders', { action: 'block', scope, value, conversationId: id, version: current.version });
+      if (res.conversation) setConversation(res.conversation);
+      setNotice({ tone: 'ok', text: `Blocked ${value}. New mail from ${scope === 'domain' ? 'this domain' : 'this address'} is kept in Spam; unblock it under Blocked senders.` });
+      onChanged();
+    } catch (err) {
+      setNotice({ tone: 'error', text: errorText(err, 'The sender was not blocked.') });
     } finally {
       setBusy(false);
     }
@@ -280,6 +387,7 @@ export default function ConversationPane({ id, onBack, onChanged }: { id: string
           </label>
           <span className="text-xs text-ink-subtle">{c.messageCount} message{c.messageCount === 1 ? '' : 's'}{counts.notes ? ` · ${counts.notes} note${counts.notes === 1 ? '' : 's'}` : ''}</span>
         </div>
+        <ReviewPanel c={c} busy={busy} onChange={(body) => void change(body)} onBlock={(scope) => void block(scope)} />
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto bg-surface-2 px-3 py-5 sm:px-6" data-testid="history">
