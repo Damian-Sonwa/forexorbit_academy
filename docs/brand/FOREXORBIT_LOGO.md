@@ -1,20 +1,22 @@
 # ForexOrbit Academy logo
 
-December 2026. Replaces the earlier "FX ORBIT ACADEMY" logo everywhere in the app.
+December 2026 (redrawn 17 December 2026: jotter, chart and orbit). Replaces the earlier candlestick mark and the "FX ORBIT ACADEMY" logo everywhere in the app.
 
 ![Logo sheet](forexorbit-logo-sheet.png)
 
 ## Idea
 
-**A candlestick ringed by an orbit.**
+**A jotter with a forex chart, ringed by an orbit.**
 
-- **The candlestick** is the market: the first thing every forex learner learns to read.
-- **The orbit** is the learning path, a steady, repeated loop around the market. Its back passes behind the candle and
-  its front sweeps across it, so the ring clearly goes *around* the market rather than sitting beside it.
+- **The jotter** is the learner's notebook: the place where forex is studied, written down and reviewed. Its
+  spiral rings make it read as a notebook even at favicon size.
+- **The chart** drawn on the page is a rising forex price line, cut out of the jotter so the background shows through.
+- **The orbit** is the learning path, a steady, repeated loop around the work. Its back passes behind the jotter and
+  its front sweeps across it (with a small cut either side), so the ring clearly goes *around* the jotter.
 - **The satellite** on the ring is the learner, in motion, partway round.
 
 The mark says what ForexOrbit Academy does: forex, studied steadily and practised safely. It avoids trading
-clichés (bulls, rockets, dollar signs, arrows), and its silhouette is not shared with any other forex brand.
+clichés (bulls, rockets, dollar signs), and its silhouette is not shared with any other forex brand.
 The name is spelled one way only: **ForexOrbit Academy**.
 
 ## Construction
@@ -23,11 +25,12 @@ Drawn on a 64-unit grid (source: `components/BrandLogo.tsx`, `BrandMarkShapes`).
 
 | Part | Geometry |
 |---|---|
-| Orbit | ellipse, centre (32, 32), radii 26.5 × 9.2, rotated −20°, stroke 4.4 |
-| Wick | (32, 8) to (32, 56), stroke 3.4, round caps |
-| Body | 15 × 28 at (24.5, 18), corner radius 3.6 |
-| Orbit front | the lower half of the same ellipse, drawn over the candle |
-| Satellite | circle r 4.3 at (50.44, 19.6), on the orbit |
+| Jotter page | 32 × 43 at (16, 12.5), corner radius 5, solid |
+| Spiral rings | three strokes at x = 24, 32, 40, from y 8.5 to 15, stroke 3.2, round caps |
+| Chart | polyline 21.5,36.5 · 27,29.5 · 31.5,33 · 42.5,21, stroke 3.4, round joins; cut out of the page |
+| Orbit | ellipse, centre (32, 35.5), radii 28.5 × 9.4, rotated −20°, stroke 4.2; hidden behind the page (2.2-unit clearance) |
+| Orbit front | the lower half of the same ellipse, drawn over the page with an 8.6-unit cut in the page around it |
+| Satellite | circle r 4.2 at (49.75, 22.35), on the orbit |
 
 **Lockup** (230 × 64 units): the mark, then "ForexOrbit" in **Poppins SemiBold** (29 units, −0.02 em tracking), with
 **ACADEMY** below it in **Inter SemiBold** (13 units, 3.2-unit tracking), left-aligned under the wordmark. These are
@@ -38,7 +41,7 @@ the site's own typefaces.
 | Role | Light surfaces | Dark surfaces |
 |---|---|---|
 | Orbit and satellite | Carrot Orange `#F18F10` | Carrot Orange `#F18F10` |
-| Candle and "ForexOrbit" | Ink `#0F1012` | Ivory `#F6F1E8` |
+| Jotter, chart outline and "ForexOrbit" | Ink `#0F1012` | Ivory `#F6F1E8` |
 | "ACADEMY" | `#BC3F0B` | `#FFA53A` |
 | App icon tile | Charcoal `#141517` | Charcoal `#141517` |
 
@@ -63,7 +66,9 @@ on surfaces that are always light. Use `mark` for the symbol alone.
 | `public/brand/forexorbit-mark.svg` / `.png` (256) | Mark, ink candle |
 | `public/brand/forexorbit-mark-light.svg` / `.png` | Mark, ivory candle |
 | `public/favicon.ico` (16/32/48), `favicon-48/96/192.png`, `favicon.svg` | Browser and Google Search icon: mark on a rounded charcoal tile |
-| `public/apple-touch-icon.png` (180), `public/icons/icon-192.png`, `icon-512.png` | Home-screen and PWA icons: full-bleed charcoal, mark inside the maskable safe zone |
+| `public/icons/icon-192.png`, `icon-512.png` | PWA icon (`purpose: any`, desktop and app lists): mark at 84% on a rounded charcoal tile |
+| `public/icons/maskable-192.png`, `maskable-512.png` | PWA icon (`purpose: maskable`, Android): full-bleed charcoal, mark at 74% so it stays inside the 80% safe circle |
+| `public/apple-touch-icon.png` (180) | iPhone and iPad home screen: full-bleed charcoal (iOS rounds the corners), mark at 82% |
 | `public/images/og/forexorbit-academy-og.png` (1200×630) | Social share card |
 
 The lockup SVG files name the site fonts (Poppins, Inter), and the PNG files are the font-independent copies. Use

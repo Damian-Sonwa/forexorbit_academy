@@ -1,17 +1,21 @@
 /**
  * BrandLogo: the ForexOrbit Academy logo (docs/brand/FOREXORBIT_LOGO.md).
  *
- * The mark is a candlestick (the market) ringed by an orbit, with a satellite on the ring (the
- * learner, working steadily around the market). The front of the orbit crosses the candle, so the
- * ring reads as passing around it. Beside it, the wordmark: "ForexOrbit" in Poppins SemiBold and
- * "ACADEMY" in tracked Inter, the site's own typefaces.
+ * The mark is a spiral jotter (the learner's notebook) with a rising forex chart drawn on it,
+ * ringed by an orbit with a satellite (the learner, working steadily around the market). The
+ * front of the orbit crosses the jotter with a small cut, so the ring reads as passing around it.
+ * Beside it, the wordmark: "ForexOrbit" in Poppins SemiBold and "ACADEMY" in tracked Inter, the
+ * site's own typefaces.
  *
- * Inline SVG: sharp at every size, no image request, and it follows the theme.
- *   auto   candle and wordmark use the page text colour, ACADEMY the brand label colour (light/dark)
+ * Inline SVG: sharp at every size, no image request, and it follows the theme. The chart and the
+ * cut are masks, so the page background shows through them on any surface.
+ *   auto   jotter and wordmark use the page text colour, ACADEMY the brand label colour (light/dark)
  *   dark   ink, for light surfaces
  *   light  ivory, for dark surfaces
  * `mark` renders the symbol alone (square), for tight spaces.
  */
+
+import { useId } from 'react';
 
 type Variant = 'auto' | 'dark' | 'light';
 
@@ -33,19 +37,40 @@ const COLORS: Record<Variant, { ink: string; label: string }> = {
   light: { ink: '#F6F1E8', label: '#FFA53A' },
 };
 
+/** Geometry on the 64-unit grid (the static files in public/brand use the same numbers). */
+const ORBIT_FRONT = 'M 5.22 45.25 A 28.5 9.4 -20 0 0 58.78 25.75';
+const CHART = '21.5 36.5 27 29.5 31.5 33 42.5 21';
+const RINGS = [24, 32, 40];
+
 /** The symbol on its 64-unit grid. */
 export function BrandMarkShapes({ ink, orbit = BRAND_ORANGE }: { ink: string; orbit?: string }) {
+  const id = `fo${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <>
-      {/* The orbit behind the candle */}
-      <ellipse cx="32" cy="32" rx="26.5" ry="9.2" transform="rotate(-20 32 32)" fill="none" stroke={orbit} strokeWidth="4.4" />
-      {/* The candlestick: wick and body */}
-      <line x1="32" y1="8" x2="32" y2="56" stroke={ink} strokeWidth="3.4" strokeLinecap="round" />
-      <rect x="24.5" y="18" width="15" height="28" rx="3.6" fill={ink} />
-      {/* The front of the orbit, crossing the candle */}
-      <path d="M 5.5 32 A 26.5 9.2 0 0 0 58.5 32" transform="rotate(-20 32 32)" fill="none" stroke={orbit} strokeWidth="4.4" strokeLinecap="round" />
+      <defs>
+        {/* Cut out of the jotter: the chart line and a gap around the front of the orbit */}
+        <mask id={`${id}p`} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+          <rect width="64" height="64" fill="#fff" />
+          <polyline points={CHART} fill="none" stroke="#000" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={ORBIT_FRONT} fill="none" stroke="#000" strokeWidth="8.6" />
+        </mask>
+        {/* Hides the back of the orbit where it passes behind the jotter */}
+        <mask id={`${id}o`} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+          <rect width="64" height="64" fill="#fff" />
+          <rect x="13.8" y="10.3" width="36.4" height="47.4" rx="7.2" fill="#000" />
+        </mask>
+      </defs>
+      {/* The orbit behind the jotter */}
+      <ellipse cx="32" cy="35.5" rx="28.5" ry="9.4" transform="rotate(-20 32 35.5)" fill="none" stroke={orbit} strokeWidth="4.2" mask={`url(#${id}o)`} />
+      {/* The jotter: a page with the rising chart, and its spiral rings */}
+      <rect x="16" y="12.5" width="32" height="43" rx="5" fill={ink} mask={`url(#${id}p)`} />
+      {RINGS.map((x) => (
+        <line key={x} x1={x} y1="8.5" x2={x} y2="15" stroke={ink} strokeWidth="3.2" strokeLinecap="round" />
+      ))}
+      {/* The front of the orbit, crossing the jotter */}
+      <path d={ORBIT_FRONT} fill="none" stroke={orbit} strokeWidth="4.2" strokeLinecap="round" />
       {/* The satellite: the learner on the orbit */}
-      <circle cx="50.44" cy="19.6" r="4.3" fill={orbit} />
+      <circle cx="49.75" cy="22.35" r="4.2" fill={orbit} />
     </>
   );
 }

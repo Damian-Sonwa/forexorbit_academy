@@ -141,7 +141,7 @@ test('service worker: images fall back to saved copies offline, and the saved-le
     const sw = read(file);
     assert.match(sw, /request\.destination === 'image' \|\| url\.pathname\.startsWith\('\/api\/course-images\/'\)/, file);
     assert.match(sw, /k !== 'forexorbit-offline-media'/, file);
-    assert.match(sw, /const CACHE_VERSION = '2026-12-14-forexorbit-logo-v9';/, file);
+    assert.match(sw, /const CACHE_VERSION = '2026-12-17-forexorbit-logo-v10';/, file);
   }
   assert.match(read('public/offline.html'), /<a href="\/saved">Open your saved lessons<\/a>/);
 });

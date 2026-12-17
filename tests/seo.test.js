@@ -883,7 +883,7 @@ test('logo: one inline SVG lockup, themable, named ForexOrbit Academy, in the br
   assert.doesNotMatch(read('pages/onboarding.tsx'), /brightness-0 invert/, 'the logo keeps its colours on onboarding');
 });
 
-test('logo assets: every file exists at its size; app icons are full-bleed for maskable use', () => {
+test('logo assets: every file exists at its size; normal-size app icons, separate full-bleed maskable icons', () => {
   const png = (rel) => {
     const b = fs.readFileSync(path.join(ROOT, 'public', rel));
     assert.equal(b.toString('latin1', 1, 4), 'PNG', rel);
@@ -893,6 +893,7 @@ test('logo assets: every file exists at its size; app icons are full-bleed for m
     ['brand/forexorbit-logo.png', 920, 256], ['brand/forexorbit-logo-light.png', 920, 256],
     ['brand/forexorbit-mark.png', 256, 256], ['brand/forexorbit-mark-light.png', 256, 256],
     ['icons/icon-192.png', 192, 192], ['icons/icon-512.png', 512, 512], ['apple-touch-icon.png', 180, 180],
+    ['icons/maskable-192.png', 192, 192], ['icons/maskable-512.png', 512, 512],
     ['favicon-48.png', 48, 48], ['favicon-96.png', 96, 96], ['favicon-192.png', 192, 192],
     ['images/og/forexorbit-academy-og.png', 1200, 630],
   ]) assert.deepEqual(png(rel), { w, h }, rel);
@@ -904,8 +905,14 @@ test('logo assets: every file exists at its size; app icons are full-bleed for m
   for (const old of ['brand/fxorbit-logo.png', 'brand/fxorbit-logo-light.png', 'brand/fxorbit-mark.png', 'brand/favicon-64.png']) {
     assert.ok(!fs.existsSync(path.join(ROOT, 'public', old)), `${old} retired`);
   }
+  // PWA icons: a normal-size icon for "any" and a separate safe-zone icon for "maskable", never the same file for both.
+  const manifest = JSON.parse(read('public/manifest.json'));
+  const byPurpose = (purpose) => manifest.icons.filter((i) => i.purpose === purpose).map((i) => i.src);
+  assert.deepEqual(byPurpose('any'), ['/icons/icon-192.png', '/icons/icon-512.png']);
+  assert.deepEqual(byPurpose('maskable'), ['/icons/maskable-192.png', '/icons/maskable-512.png']);
+  for (const icon of manifest.icons) assert.notEqual(icon.purpose, 'any maskable', icon.src);
   // The service worker re-caches the new icons.
-  assert.match(read('src/service-worker.js'), /const CACHE_VERSION = '2026-12-14-forexorbit-logo-v9';/);
+  assert.match(read('src/service-worker.js'), /const CACHE_VERSION = '2026-12-17-forexorbit-logo-v10';/);
 });
 
 // ---------------------------------------------------------------------------------------------

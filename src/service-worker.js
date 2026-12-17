@@ -6,7 +6,7 @@
  * Strategy: network-first for Next hashed assets (/_next/static/) so CSS/JS updates apply;
  * cache-first for other static file extensions as a fallback.
  */
-const CACHE_VERSION = '2026-12-14-forexorbit-logo-v9';
+const CACHE_VERSION = '2026-12-17-forexorbit-logo-v10';
 const STATIC_CACHE = `forexorbit-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `forexorbit-runtime-${CACHE_VERSION}`;
 
@@ -17,6 +17,8 @@ const PRECACHE_URLS = [
   '/favicon.ico',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/maskable-192.png',
+  '/icons/maskable-512.png',
 ];
 
 self.addEventListener('install', (event) => {
