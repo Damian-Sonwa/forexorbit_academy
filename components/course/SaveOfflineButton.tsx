@@ -7,9 +7,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { Check, CloudDownload, Loader2 } from 'lucide-react';
 import type { Block } from '@/lib/course-content';
+import type { VideoCredits } from '@/lib/video-credit';
 import { getSavedLesson, removeSavedLesson, saveLessonOffline } from '@/lib/offline-lessons';
 
-type LessonLike = { _id?: string; id?: string; title?: string; tagline?: string; titleSize?: string; blocks?: Block[] | null; content?: string | null; description?: string | null };
+type LessonLike = { _id?: string; id?: string; title?: string; tagline?: string; titleSize?: string; blocks?: Block[] | null; content?: string | null; description?: string | null; videoCredits?: VideoCredits | null };
 
 export default function SaveOfflineButton({ userId, lesson, courseId, courseTitle }: { userId: string; lesson: LessonLike; courseId: string; courseTitle: string }) {
   const router = useRouter();
@@ -35,6 +36,7 @@ export default function SaveOfflineButton({ userId, lesson, courseId, courseTitl
         blocks: Array.isArray(lesson.blocks) ? lesson.blocks : undefined,
         content: typeof lesson.content === 'string' ? lesson.content : undefined,
         description: typeof lesson.description === 'string' ? lesson.description : undefined,
+        videoCredits: lesson.videoCredits && typeof lesson.videoCredits === 'object' ? lesson.videoCredits : undefined,
       });
       // The Saved lessons page's code, so it opens without a connection later.
       void router.prefetch('/saved');

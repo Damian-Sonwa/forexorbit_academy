@@ -16,6 +16,7 @@ import { ArrowLeft, Eye, FileText, FolderOpen, LayoutList, Rocket, Settings2 } f
 import Header from '@/components/Header';
 import CurriculumPanel, { type OutlineLessonInfo } from '@/components/builder/CurriculumPanel';
 import LessonEditor from '@/components/builder/LessonEditor';
+import { VideoCreditsProvider } from '@/components/course/VideoCredit';
 import { DetailsPanel, FilesPanel, FreePreviewPanel, PublishPanel, STATUS_LABEL } from '@/components/builder/CoursePanels';
 import { copyBlocks } from '@/components/builder/BlockEditors';
 import type { LessonDraft } from '@/components/builder/useLessonAutosave';
@@ -292,6 +293,7 @@ export default function CourseBuilderPage() {
             </aside>
             <section className="min-w-0">
               {lesson ? (
+                <VideoCreditsProvider credits={data.videoCredits}>
                 <LessonEditor
                   key={lesson.id}
                   courseId={courseId}
@@ -317,6 +319,7 @@ export default function CourseBuilderPage() {
                   onSelect={(id) => go({ lesson: id })}
                   renameRequest={rename?.lessonId === lesson.id ? rename.request : undefined}
                 />
+                </VideoCreditsProvider>
               ) : (
                 <div className="rounded-2xl border border-dashed border-line px-6 py-16 text-center" data-testid="empty-course">
                   <FileText className="mx-auto h-8 w-8 text-ink-subtle" aria-hidden />

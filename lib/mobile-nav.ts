@@ -104,6 +104,7 @@ const ADMIN_OPERATIONS: MoreItem[] = [
   { label: 'User management', href: '/admin?tab=users', icon: 'users' },
   { label: 'Course management', href: '/admin?tab=courses', icon: 'courses' },
   { label: 'Enrollments', href: '/admin/enrollments', icon: 'learning' },
+  { label: 'Video credits', href: '/admin/video-credits', icon: 'courses' },
   { label: 'Certificates', href: '/admin?tab=certificates', icon: 'certificates' },
   { label: 'Analytics', href: '/admin?tab=analytics', icon: 'analytics' },
   { label: 'Upcoming classes', href: '/admin?tab=classes', icon: 'calendar' },

@@ -7,6 +7,7 @@
  * device when that account signs out (hooks/useAuth.tsx). Video and file blocks need a connection.
  */
 import type { Block } from '@/lib/course-content';
+import type { VideoCredits } from '@/lib/video-credit';
 
 export type SavedLesson = {
   key: string;
@@ -20,6 +21,8 @@ export type SavedLesson = {
   blocks?: Block[];
   content?: string;
   description?: string;
+  /** Credits shown under YouTube videos (lib/video-credit.js), as they were when saved. */
+  videoCredits?: VideoCredits;
   savedAt: string;
 };
 

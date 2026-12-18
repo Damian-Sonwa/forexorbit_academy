@@ -11,6 +11,8 @@
 import { useRef } from 'react';
 import { AlertTriangle, Download, ExternalLink, FileSpreadsheet, FileText, Info, KeyRound, Lightbulb, Link2, Presentation, X } from 'lucide-react';
 import VideoPlayer from '@/components/VideoPlayer';
+import VideoCreditBox from '@/components/course/VideoCredit';
+import { youtubeVideoId } from '@/lib/youtube-id';
 import RichText from '@/components/course/RichText';
 import { lessonBlocks, type Block, type CalloutTone, type FileKind } from '@/lib/course-content';
 import { sanitizeForStudentView } from '@/lib/html-sanitizer';
@@ -111,6 +113,7 @@ function VideoBlock({ block, mode, resolveAsset, resumeKey, onEnded, onProgress 
   const url = blockUrl(block, mode, resolveAsset);
   const uploaded = Boolean(block.assetId) || (url ? url.startsWith('/api/') : false);
   if (!url || block.available === false) return <Unavailable what={uploaded || block.assetId ? 'This video is not available right now.' : 'No video has been added here yet.'} />;
+  const youtubeId = uploaded ? null : youtubeVideoId(url);
   return (
     <figure>
       <div className="panel-instrument overflow-hidden rounded-2xl border border-line p-1.5 shadow-panel">
@@ -124,6 +127,8 @@ function VideoBlock({ block, mode, resolveAsset, resumeKey, onEnded, onProgress 
           <VideoPlayer url={url} resumeKey={resumeKey ?? null} onEnded={onEnded} onProgress={onProgress} />
         )}
       </div>
+      {/* Third-party YouTube videos credit their creator (components/course/VideoCredit). */}
+      {youtubeId && <VideoCreditBox videoId={youtubeId} />}
       {block.caption && <figcaption className="lesson-caption text-center">{block.caption}</figcaption>}
     </figure>
   );

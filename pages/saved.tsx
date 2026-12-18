@@ -12,6 +12,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import LessonHeader from '@/components/course/LessonHeader';
 import LessonBlocks from '@/components/course/LessonBlocks';
+import { VideoCreditsProvider } from '@/components/course/VideoCredit';
 import { useAuth } from '@/hooks/useAuth';
 import { lastOfflineUser, listSavedLessons, removeSavedLesson, type SavedLesson } from '@/lib/offline-lessons';
 
@@ -60,7 +61,9 @@ export default function SavedLessonsPage() {
             {needsConnection && !online && (
               <p className="mb-5 flex items-center gap-2 rounded-xl border border-line bg-surface-1 px-3.5 py-2.5 text-sm text-ink-muted"><CloudOff className="h-4 w-4 shrink-0" aria-hidden />Videos and files in this lesson need a connection.</p>
             )}
-            <LessonBlocks lesson={{ _id: open.lessonId, blocks: open.blocks || null, content: open.content || null, description: open.description || null }} mode="student" />
+            <VideoCreditsProvider credits={open.videoCredits}>
+              <LessonBlocks lesson={{ _id: open.lessonId, blocks: open.blocks || null, content: open.content || null, description: open.description || null }} mode="student" />
+            </VideoCreditsProvider>
             {online && <Link href={`/courses/${open.courseId}/lessons/${open.lessonId}`} className="btn btn-secondary mt-8">Open the full lesson page (quiz and progress)</Link>}
           </article>
         ) : (

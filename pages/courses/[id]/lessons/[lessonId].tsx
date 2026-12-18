@@ -22,6 +22,7 @@ import Footer from '@/components/Footer';
 import Sidebar from '@/components/Sidebar';
 import BackButton from '@/components/BackButton';
 import LessonBlocks from '@/components/course/LessonBlocks';
+import { VideoCreditsProvider } from '@/components/course/VideoCredit';
 import LessonActivities from '@/components/course/LessonActivities';
 import LessonOutline from '@/components/student/LessonOutline';
 import LessonCompletion from '@/components/student/LessonCompletion';
@@ -344,14 +345,17 @@ export default function LessonPage() {
       {/* Lesson body: the shared renderer (components/course/LessonBlocks). */}
       {!payBlocked && displayLesson && (
         <div className="mb-9">
-          <LessonBlocks
-            lesson={displayLesson as never}
-            mode="student"
-            resolveAsset={isStudent ? undefined : (assetId) => `/api/courses/${courseId}/assets?assetId=${assetId}`}
-            videoResumeKey={user?.id ? playbackKey(user.id, lessonId) : null}
-            onVideoEnded={handleVideoEnd}
-            onVideoProgress={markActive}
-          />
+          {/* Video credits; only admins and the Super Admin may edit them in place. */}
+          <VideoCreditsProvider credits={displayLesson.videoCredits} canEdit={user?.role === 'admin' || user?.role === 'superadmin'}>
+            <LessonBlocks
+              lesson={displayLesson as never}
+              mode="student"
+              resolveAsset={isStudent ? undefined : (assetId) => `/api/courses/${courseId}/assets?assetId=${assetId}`}
+              videoResumeKey={user?.id ? playbackKey(user.id, lessonId) : null}
+              onVideoEnded={handleVideoEnd}
+              onVideoProgress={markActive}
+            />
+          </VideoCreditsProvider>
         </div>
       )}
 

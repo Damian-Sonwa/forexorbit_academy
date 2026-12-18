@@ -15,6 +15,7 @@ import CourseHeroCover from '@/components/CourseHeroCover';
 import CourseIntro from '@/components/course/CourseIntro';
 import LessonOutline, { moduleHeadings } from '@/components/student/LessonOutline';
 import LessonPreview, { PreviewBanner, type PreviewQuiz } from '@/components/course/LessonPreview';
+import { VideoCreditsProvider } from '@/components/course/VideoCredit';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/api-client';
 import { sanitizeForStudentView } from '@/lib/html-sanitizer';
@@ -126,6 +127,7 @@ export default function CoursePreviewPage() {
                 <LessonOutline courseId={courseId} lessons={outlineLessons} currentLessonId={lesson.id} modules={modules} linkFor={(id) => link(id)} />
               </div>
               <div className="min-w-0 lg:order-1">
+                <VideoCreditsProvider credits={data.videoCredits}>
                 <LessonPreview
                   courseId={courseId}
                   lesson={lesson}
@@ -142,6 +144,7 @@ export default function CoursePreviewPage() {
                   prev={position > 1 ? { label: 'Previous lesson', onClick: () => go(order[position - 2]) } : null}
                   next={position < order.length ? { label: 'Next lesson', onClick: () => go(order[position]) } : null}
                 />
+                </VideoCreditsProvider>
               </div>
             </div>
           </>

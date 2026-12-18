@@ -29,6 +29,8 @@ import { allowRequest, authoringLimiter } from '@/lib/content-rate-limit';
 import { deleteImage } from '@/lib/cloudinary';
 import { presentStudentDocuments, setPrivateNoStore } from '@/lib/lesson-documents';
 import { normalizeCurriculumOrder } from '@/lib/course-curriculum';
+import { lessonBlocks } from '@/lib/course-content';
+import { creditsForBlocks } from '@/lib/video-credit';
 
 /** Lesson fields that can hold uploaded course images (lib/media-cleanup.js). */
 const LESSON_MEDIA_PROJECTION = { content: 1, description: 1, summary: 1, title: 1, lessonSummary: 1, videoUrl: 1, pdfUrl: 1, resources: 1, blocks: 1 };
@@ -49,6 +51,12 @@ async function getLesson(req: AuthRequest, res: NextApiResponse) {
     setPrivateNoStore(res);
     if (status !== 200) return res.status(status).json(body);
     const view = stripLessonVisualAidsFields(body);
+    // Credits for the YouTube videos this lesson embeds (lib/video-credit.js). Only for a lesson the
+    // member may open (a locked lesson carries no blocks); a failed read yields placeholders.
+    const record = view as Record<string, unknown> | null;
+    if (record && typeof record === 'object' && (Array.isArray(record.blocks) || typeof record.videoUrl === 'string')) {
+      record.videoCredits = await creditsForBlocks(db, lessonBlocks(record));
+    }
     // Students open documents through GET /api/lessons/:id/document, which re-checks access.
     res.json(req.user!.role === 'student' ? presentStudentDocuments(view) : view);
   } catch {

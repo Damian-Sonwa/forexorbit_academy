@@ -22,6 +22,7 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: '/admin/users?role=instructor', label: 'Instructors', match: () => false },
   { href: '/admin/courses', label: 'Courses', match: (p) => p === '/admin/courses' },
   { href: '/admin/enrollments', label: 'Enrollments', match: (p) => p === '/admin/enrollments' },
+  { href: '/admin/video-credits', label: 'Video credits', match: (p) => p === '/admin/video-credits' },
   { href: '/admin/payments', label: 'Payments', superOnly: true, match: (p) => p === '/admin/payments' || p === '/admin/purchases' },
   { href: '/admin/refunds', label: 'Refunds', superOnly: true, match: (p) => p === '/admin/refunds' },
   { href: '/admin/reconciliation', label: 'Reconciliation', superOnly: true, match: (p) => p === '/admin/reconciliation' },

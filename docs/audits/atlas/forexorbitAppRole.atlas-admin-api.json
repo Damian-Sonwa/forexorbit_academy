@@ -337,6 +337,11 @@
         {
           "cluster": false,
           "db": "Forex_elearning",
+          "collection": "videoCredits"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
           "collection": "adminAuditLog"
         },
         {
@@ -687,6 +692,11 @@
         {
           "cluster": false,
           "db": "Forex_elearning",
+          "collection": "videoCredits"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
           "collection": "adminAuditLog"
         },
         {
@@ -1033,6 +1043,11 @@
           "cluster": false,
           "db": "Forex_elearning",
           "collection": "users"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
+          "collection": "videoCredits"
         }
       ]
     },
@@ -1368,6 +1383,11 @@
           "cluster": false,
           "db": "Forex_elearning",
           "collection": "users"
+        },
+        {
+          "cluster": false,
+          "db": "Forex_elearning",
+          "collection": "videoCredits"
         }
       ]
     },

@@ -50,6 +50,8 @@ export type BuilderCourse = {
   textPreview: import('./lesson-preview').PreviewStatus;
   permissions: { editContent: boolean; transitions: string[]; reassign: boolean; delete: boolean };
   truncated: boolean;
+  /** Credits for the course's YouTube videos (GET /api/courses/:id/builder, lib/video-credit.js). */
+  videoCredits?: import('./video-credit').VideoCredits;
 };
 
 export function normalizeCurriculumOrder(db: Db, courseId: string): Promise<boolean>;

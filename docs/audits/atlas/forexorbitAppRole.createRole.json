@@ -796,6 +796,18 @@
     {
       "resource": {
         "db": "Forex_elearning",
+        "collection": "videoCredits"
+      },
+      "actions": [
+        "find",
+        "insert",
+        "update",
+        "remove"
+      ]
+    },
+    {
+      "resource": {
+        "db": "Forex_elearning",
         "collection": "adminAuditLog"
       },
       "actions": [

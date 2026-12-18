@@ -13,6 +13,7 @@ import { loadOwnedCourse } from '@/lib/course-builder-access';
 import { loadBuilderCourse } from '@/lib/course-curriculum';
 import { setPrivateNoStore } from '@/lib/lesson-documents';
 import { unexpectedBody } from '@/lib/public-error';
+import { creditsForBlocks } from '@/lib/video-credit';
 
 async function handler(req: AuthRequest, res: NextApiResponse) {
   setPrivateNoStore(res);
@@ -21,7 +22,10 @@ async function handler(req: AuthRequest, res: NextApiResponse) {
     const db = await getDb();
     const owned = await loadOwnedCourse(db, req, Array.isArray(req.query.id) ? req.query.id[0] : req.query.id);
     if (!owned.ok) return res.status(owned.status).json({ error: owned.error, code: owned.code });
-    return res.json(await loadBuilderCourse(db, owned.member, owned.course));
+    const view = await loadBuilderCourse(db, owned.member, owned.course);
+    // Credits for the course's YouTube videos, so the student preview matches the lesson page (read-only here).
+    const videoCredits = await creditsForBlocks(db, view.lessons.flatMap((l) => (Array.isArray(l.blocks) ? l.blocks : [])));
+    return res.json({ ...view, videoCredits });
   } catch {
     console.error(JSON.stringify({ event: 'courseBuilderRead', result: 'failed' }));
     return res.status(500).json(unexpectedBody('api'));

@@ -52,6 +52,8 @@ export interface Lesson {
   title: string;
   description?: string;
   videoUrl?: string;
+  /** Credits for the YouTube videos the lesson embeds (lib/video-credit.js), keyed by video id. */
+  videoCredits?: import('@/lib/video-credit').VideoCredits;
   /** For students: the app path GET /api/lessons/:id/document?item=pdf (null when unavailable). */
   pdfUrl?: string | null;
   pdfAvailable?: boolean;
