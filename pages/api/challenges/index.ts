@@ -8,7 +8,7 @@ import { unexpectedBody } from '@/lib/public-error';
 import type { NextApiResponse } from 'next';
 import { withAuth, AuthRequest } from '@/lib/auth-middleware';
 import { getDb } from '@/lib/mongodb';
-import { ObjectId } from 'mongodb';
+import { completeChallenge as recordCompletion, publicChallenge } from '@/lib/daily-challenges';
 
 async function getChallenges(req: AuthRequest, res: NextApiResponse) {
   try {
@@ -42,7 +42,7 @@ async function getChallenges(req: AuthRequest, res: NextApiResponse) {
           });
 
           return {
-            ...challenge,
+            ...publicChallenge(challenge),
             completed: !!completion,
             completedAt: completion?.completedAt || null,
           };
@@ -52,7 +52,8 @@ async function getChallenges(req: AuthRequest, res: NextApiResponse) {
       return res.json(enrichedChallenges);
     }
 
-    res.json(challengesList);
+    // The stored answer stays on the server for every role (lib/daily-challenges.js).
+    res.json(challengesList.map(publicChallenge));
   } catch (error: any) {
     console.error('Get challenges error:');
     res.status(500).json(unexpectedBody('api', error));
@@ -65,63 +66,15 @@ async function completeChallenge(req: AuthRequest, res: NextApiResponse) {
       return res.status(403).json({ error: 'Students only' });
     }
 
-    const { challengeId, answer } = req.body;
-    const userId = req.user!.userId;
-
-    if (!challengeId) {
-      return res.status(400).json({ error: 'Challenge ID required' });
-    }
-
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
     const db = await getDb();
-    const challenges = db.collection('challenges');
-    const challengeCompletions = db.collection('challengeCompletions');
-    const users = db.collection('users');
-
-    // Get challenge
-    const challenge = await challenges.findOne({ _id: new ObjectId(challengeId) });
-    if (!challenge) {
-      return res.status(404).json({ error: 'Challenge not found' });
-    }
-
-    // Check if already completed
-    const existing = await challengeCompletions.findOne({
-      userId,
-      challengeId,
+    // Answer required and checked on the server; one completion per student, atomically.
+    const result = await recordCompletion(db, {
+      userId: req.user!.userId,
+      challengeId: (body as { challengeId?: unknown }).challengeId,
+      answer: (body as { answer?: unknown }).answer,
     });
-
-    if (existing) {
-      return res.status(400).json({ error: 'Challenge already completed' });
-    }
-
-    // Verify answer if provided
-    let isCorrect = true;
-    if (challenge.answer && answer) {
-      isCorrect = answer.toLowerCase().trim() === challenge.answer.toLowerCase().trim();
-    }
-
-    // Record completion
-    await challengeCompletions.insertOne({
-      userId,
-      challengeId,
-      answer,
-      isCorrect,
-      completedAt: new Date(),
-      createdAt: new Date(),
-    });
-
-    // Award points
-    if (isCorrect && challenge.points) {
-      await users.updateOne(
-        { _id: new ObjectId(userId) },
-        { $inc: { points: challenge.points } }
-      );
-    }
-
-    res.json({
-      success: true,
-      isCorrect,
-      pointsEarned: isCorrect ? challenge.points : 0,
-    });
+    res.status(result.status).json(result.body);
   } catch (error: any) {
     console.error('Complete challenge error:');
     res.status(500).json(unexpectedBody('api', error));

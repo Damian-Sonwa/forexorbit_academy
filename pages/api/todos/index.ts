@@ -11,6 +11,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { withAuth, AuthRequest } from '@/lib/auth-middleware';
 import { getDb } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
+import { checkTodo, isObjectIdString } from '@/lib/personal-items';
 
 export interface TodoItem {
   _id?: string;
@@ -79,29 +80,20 @@ async function createTodo(req: AuthRequest, res: NextApiResponse) {
     const db = await getDb();
     const todos = db.collection('todos');
 
-    const {
-      title,
-      description,
-      priority,
-      relatedType,
-      relatedId,
-      dueDate,
-      metadata,
-    } = req.body;
-
-    if (!title) {
-      return res.status(400).json({ error: 'Title is required' });
-    }
+    // Types, allowed values and sizes checked (lib/personal-items.js, penetration test F-07).
+    const checked = checkTodo(req.body);
+    if (!checked.ok) return res.status(checked.status).json({ error: checked.error, field: checked.field });
+    const { title, description, priority, relatedType, relatedId, dueDate, metadata } = checked.value as Partial<TodoItem>;
 
     const todo: Omit<TodoItem, '_id'> = {
       userId: req.user!.userId,
-      title,
+      title: title as string,
       description: description || undefined,
       status: 'pending',
       priority: priority || 'medium',
       relatedType: relatedType || null,
       relatedId: relatedId || undefined,
-      dueDate: dueDate ? new Date(dueDate) : undefined,
+      dueDate: dueDate || undefined,
       createdAt: new Date(),
       metadata: metadata || {},
     };
@@ -132,11 +124,13 @@ async function createTodo(req: AuthRequest, res: NextApiResponse) {
 async function updateTodo(req: AuthRequest, res: NextApiResponse) {
   try {
     const { todoId } = req.query;
-    const updates = req.body;
 
-    if (!todoId || typeof todoId !== 'string') {
+    if (!isObjectIdString(todoId)) {
       return res.status(400).json({ error: 'Todo ID is required' });
     }
+    const checked = checkTodo(req.body, { partial: true });
+    if (!checked.ok) return res.status(checked.status).json({ error: checked.error, field: checked.field });
+    const updates = checked.value as Record<string, any>;
 
     const db = await getDb();
     const todos = db.collection('todos');
@@ -165,7 +159,7 @@ async function updateTodo(req: AuthRequest, res: NextApiResponse) {
     }
     if (updates.priority !== undefined) updateData.priority = updates.priority;
     if (updates.dueDate !== undefined) {
-      updateData.dueDate = updates.dueDate ? new Date(updates.dueDate) : null;
+      updateData.dueDate = updates.dueDate || null;
     }
     if (updates.metadata !== undefined) updateData.metadata = updates.metadata;
 
@@ -193,7 +187,7 @@ async function deleteTodo(req: AuthRequest, res: NextApiResponse) {
   try {
     const { todoId } = req.query;
 
-    if (!todoId || typeof todoId !== 'string') {
+    if (!isObjectIdString(todoId)) {
       return res.status(400).json({ error: 'Todo ID is required' });
     }
 

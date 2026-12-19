@@ -36,6 +36,7 @@ const same = (a, b) => (a instanceof ObjectId || b instanceof ObjectId ? String(
 
 function matches(doc, filter) {
   return Object.entries(filter).every(([key, cond]) => {
+    if (key === '$or') return cond.some((alt) => matches(doc, alt));
     const value = doc[key];
     if (cond === null) return value === null || value === undefined;
     if (cond && typeof cond === 'object' && !(cond instanceof ObjectId) && !(cond instanceof Date)) {
@@ -959,18 +960,61 @@ test('forum posts and replies name their authors without exposing email addresse
     const author = await addUser(db, { name: 'Poster', email: 'poster.private@example.com' });
     const replier = await addUser(db, { name: 'Replier', email: 'replier.private@example.com' });
     const reader = await addUser(db, { email: 'reader@example.com' });
+    const courseId = new ObjectId();
+    db.data.courses = [{ _id: courseId, status: 'published', instructorId: String(new ObjectId()) }];
+    db.data.progress = [{ userId: String(reader._id), courseId: String(courseId), active: true }];
     const postId = new ObjectId();
     db.data.forumPosts = [
-      { _id: postId, userId: String(author._id), content: 'Question', createdAt: new Date(2) },
-      { _id: new ObjectId(), userId: String(replier._id), parentPostId: String(postId), content: 'Answer', createdAt: new Date(3) },
+      { _id: postId, courseId: String(courseId), parentPostId: null, userId: String(author._id), content: 'Question', createdAt: new Date(2) },
+      { _id: new ObjectId(), courseId: String(courseId), userId: String(replier._id), parentPostId: String(postId), content: 'Answer', createdAt: new Date(3) },
     ];
     const forums = loadRoute('pages/api/forums/index.ts', db);
-    const res = await call(forums, { method: 'GET', token: tokenFor(reader) });
+    const res = await call(forums, { method: 'GET', token: tokenFor(reader), query: { courseId: String(courseId) } });
     assert.equal(res.statusCode, 200);
     const text = JSON.stringify(res.body);
     assert.equal(text.includes('poster.private@example.com'), false);
     assert.equal(text.includes('replier.private@example.com'), false);
     assert.ok(text.includes('"name":"Poster"'));
     assert.ok(text.includes('"name":"Replier"'));
+  });
+});
+
+// Penetration test 2026-12-18, F-04: the forum follows the course's lesson access.
+test('forums: only members of the course can read or post; no course means no listing', async () => {
+  await withEnv(ENV, async () => {
+    const db = memoryDb();
+    const member = await addUser(db, { name: 'Member', email: 'member@example.com' });
+    const outsider = await addUser(db, { name: 'Outsider', email: 'outsider@example.com' });
+    const courseId = new ObjectId();
+    const otherCourse = new ObjectId();
+    const lessonId = new ObjectId();
+    db.data.courses = [
+      { _id: courseId, status: 'published', instructorId: String(new ObjectId()) },
+      { _id: otherCourse, status: 'published', instructorId: String(new ObjectId()) },
+    ];
+    db.data.lessons = [{ _id: lessonId, courseId: String(courseId) }];
+    db.data.progress = [{ userId: String(member._id), courseId: String(courseId), active: true }];
+    db.data.forumPosts = [{ _id: new ObjectId(), courseId: String(courseId), parentPostId: null, userId: String(member._id), title: 'Private to the course', content: 'x', createdAt: new Date(1) }];
+    const forums = loadRoute('pages/api/forums/index.ts', db);
+
+    const everything = await call(forums, { method: 'GET', token: tokenFor(outsider) });
+    assert.equal(everything.statusCode, 400, 'no unscoped listing of every post');
+    const read = await call(forums, { method: 'GET', token: tokenFor(outsider), query: { courseId: String(courseId) } });
+    assert.equal(read.statusCode, 403);
+    assert.equal(JSON.stringify(read.body).includes('Private to the course'), false);
+    const viaLesson = await call(forums, { method: 'GET', token: tokenFor(outsider), query: { lessonId: String(lessonId) } });
+    assert.equal(viaLesson.statusCode, 403);
+    const post = await call(forums, { method: 'POST', token: tokenFor(outsider), body: { courseId: String(courseId), title: 'spam', content: 'spam' } });
+    assert.equal(post.statusCode, 403);
+    const crossed = await call(forums, { method: 'POST', token: tokenFor(member), body: { courseId: String(otherCourse), lessonId: String(lessonId), title: 'x', content: 'y' } });
+    assert.equal(crossed.statusCode, 400, 'a lesson from another course is refused');
+
+    const ok = await call(forums, { method: 'POST', token: tokenFor(member), body: { lessonId: String(lessonId), title: 'Hello', content: 'World', userId: 'forged', upvotes: 999 } });
+    assert.equal(ok.statusCode, 201);
+    assert.equal(ok.body.userId, String(member._id), 'author comes from the session');
+    assert.equal(ok.body.upvotes, 0, 'body fields cannot set counters');
+    assert.equal(ok.body.courseId, String(courseId));
+    const typed = await call(forums, { method: 'POST', token: tokenFor(member), body: { courseId: String(courseId), title: { $gt: '' }, content: 'x' } });
+    assert.equal(typed.statusCode, 400);
   });
 });

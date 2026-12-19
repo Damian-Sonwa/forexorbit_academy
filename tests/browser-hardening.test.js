@@ -56,7 +56,7 @@ test('every HTML sink renders through the sanitizer (or is a fixed script)', () 
       const value = match[1];
       // JSON-LD (components/Seo.tsx) is JSON, not HTML: lib/seo.js jsonLdScript escapes <, > and &,
       // so its text can never close the script tag (checked below).
-      const ok = /sanitize(Html|ForStudentView)\(/.test(value) || /^lesson(Desc|Body)Student\b/.test(value.trim()) || (file.endsWith('_document.tsx') && value.trim().startsWith('`(function(){'))
+      const ok = /sanitize(Html|ForStudentView)\(/.test(value) || /^lesson(Desc|Body)Student\b/.test(value.trim()) || (file.endsWith('_document.tsx') && /^THEME_SCRIPT\b/.test(value.trim()))
         || (file === path.join('components', 'Seo.tsx') && value.trim().startsWith('jsonLdScript('));
       assert.ok(ok, `${file}: ${value.trim().slice(0, 60)}`);
     }
@@ -84,19 +84,21 @@ test('every HTML sink renders through the sanitizer (or is a fixed script)', () 
 // Security headers
 // ---------------------------------------------------------------------------
 
-test('every response carries the security headers; scripts and styles are not restricted', async () => {
+test('every response carries the security headers, including an enforced strict CSP', async () => {
   const config = require('../next.config.js');
   const rules = await config.headers();
   const all = rules.find((rule) => rule.source === '/:path*');
   assert.ok(all, 'a rule for every path');
   const headers = Object.fromEntries(all.headers.map((h) => [h.key, h.value]));
-  assert.equal(headers['Content-Security-Policy'], "frame-ancestors 'none'; object-src 'none'; base-uri 'self'");
+  const csp = rules.filter((rule) => rule.source === '/:path*').flatMap((rule) => rule.headers).find((h) => h.key === 'Content-Security-Policy').value;
+  for (const d of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "default-src 'self'"]) assert.ok(csp.includes(d), d);
   assert.equal(headers['X-Frame-Options'], 'DENY');
   assert.equal(headers['X-Content-Type-Options'], 'nosniff');
   assert.equal(headers['Referrer-Policy'], 'strict-origin-when-cross-origin');
   assert.match(headers['Strict-Transport-Security'], /^max-age=31536000/);
   assert.match(headers['Permissions-Policy'], /camera=\(self\), microphone=\(self\)/, 'consultation calls keep camera and microphone');
-  assert.doesNotMatch(headers['Content-Security-Policy'], /script-src|style-src|default-src|connect-src|frame-src/, 'no policy that could block Paystack, fonts, ads, video or calls');
+  // Paystack, calls, video and the editor keep working (pentest F-08; lib/csp.js, tests/pentest-2026-12-remediation.test.js).
+  for (const host of ['https://js.paystack.co', 'wss://*.agora.io', 'https://www.youtube.com', 'https://player.vimeo.com', 'https://www.youtube-nocookie.com']) assert.ok(csp.includes(host), host);
   // The existing cache rules are kept.
   assert.ok(rules.some((rule) => rule.source === '/service-worker.js'));
   assert.ok(rules.some((rule) => rule.source === '/manifest.json'));

@@ -50,9 +50,32 @@ export function adsConfigured(): boolean {
   return getConfiguredAdsConfig().enabled;
 }
 
-/** The ad configuration to use now: off on the server and until the visitor consents to advertising. */
+/**
+ * Public pages that may show ads (owner decision, 2026-12-18): the home page, the course catalogue,
+ * public course pages and previews, and the marketing pages. Never a page that needs an account
+ * (lessons, dashboards, builder, admin, payments, profile): third-party ad scripts run with full
+ * access to the page, so they stay off every signed-in surface. Matched on the browser path.
+ */
+const PUBLIC_AD_PATHS: readonly RegExp[] = Object.freeze([
+  /^\/$/,
+  /^\/courses\/?$/,
+  /^\/courses\/[^/]+\/?$/,
+  /^\/courses\/[^/]+\/preview\/?$/,
+  /^\/(about|how-it-works|pricing|help)\/?$/,
+]);
+
+export function isPublicAdPath(pathname: string): boolean {
+  const path = typeof pathname === 'string' ? pathname.split(/[?#]/)[0] : '';
+  return PUBLIC_AD_PATHS.some((re) => re.test(path));
+}
+
+/**
+ * The ad configuration to use now: off on the server, until the visitor consents to advertising,
+ * and on every page that is not a public page (isPublicAdPath).
+ */
 export function getClientAdsConfig(): AdsConfig {
   if (typeof window === 'undefined') return OFF;
+  if (!isPublicAdPath(window.location.pathname)) return OFF;
   if (!hasConsent('advertising')) return OFF;
   return getConfiguredAdsConfig();
 }

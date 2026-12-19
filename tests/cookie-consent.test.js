@@ -37,7 +37,7 @@ function fakeBrowser(cookies = {}) {
     },
   };
   const window = {
-    location: { protocol: 'https:', search: '' },
+    location: { protocol: 'https:', search: '', pathname: '/' },
     addEventListener: (t, fn) => listeners.set(t, [...(listeners.get(t) || []), fn]),
     removeEventListener: (t, fn) => listeners.set(t, (listeners.get(t) || []).filter((x) => x !== fn)),
     dispatchEvent: (e) => { for (const fn of listeners.get(e.type) || []) fn(e); return true; },
@@ -176,6 +176,12 @@ test('ads: never load without advertising consent, even when a provider is confi
     inBrowser(b, () => {
       assert.equal(loadModule('lib/ads-config.ts').getClientAdsConfig().provider, 'adsense');
     });
+    // Public pages only (2026-12-18): consent and a provider are not enough on a signed-in page.
+    b = fakeBrowser({ fo_consent: 'v1.f0.m0.a1.1765843200' });
+    b.window.location.pathname = '/courses/abc/lessons/def';
+    inBrowser(b, () => {
+      assert.deepEqual(loadModule('lib/ads-config.ts').getClientAdsConfig(), { enabled: false, provider: 'none' });
+    });
     delete process.env.NEXT_PUBLIC_ADS_PROVIDER;
     inBrowser(fakeBrowser(), () => assert.equal(loadModule('lib/ads-config.ts').adsConfigured(), false, 'no provider in production today'));
   } finally {
@@ -217,7 +223,7 @@ test('no third-party requests just to render a page: fonts self-hosted, no analy
   assert.match(fonts, /font-family: 'Poppins'/);
   assert.match(fonts, /U\+20A0-20AB/, 'the naira sign is covered');
   assert.match(read('pages/_app.tsx'), /import '@\/styles\/fonts\.css';\nimport '@\/styles\/globals\.css';/);
-  assert.match(read('next.config.js'), /"font-src 'self' data:",/);
+  assert.match(read('lib/csp.js'), /"font-src 'self' data:",/);
   const scan = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (dir === 'pages' && e.name === 'api' ? [] : scan(`${dir}/${e.name}`)) : /\.(tsx?|js)$/.test(e.name) ? [`${dir}/${e.name}`] : []));
   for (const f of [...scan('pages'), ...scan('components'), ...scan('hooks')]) {
     assert.doesNotMatch(read(f), /googletagmanager|google-analytics|gtag\(|fbq\(|connect\.facebook\.net|hotjar|clarity\.ms|@vercel\/analytics|posthog|mixpanel/i, f);
@@ -271,7 +277,6 @@ test('cookie policy inventory: every cookie and storage key the code writes is l
     ['forexorbit-runtime-', 'public/service-worker.js', /forexorbit-runtime-\$\{CACHE_VERSION\}/],
     ['fo-builder-lesson:', 'components/builder/useLessonAutosave.ts', /`fo-builder-lesson:\$\{lessonId\}`/],
     ['fo-playback:v1:', 'lib/playback-position.ts', /PLAYBACK_KEY_PREFIX = 'fo-playback:v1:'/],
-    ['fo-ad-int-lesson-', 'pages/courses/[id]/lessons/[lessonId].tsx', /storageKey=\{`fo-ad-int-lesson-\$\{String\(lessonId\)\}`\}/],
   ];
   for (const [key, file, pattern] of expected) {
     assert.match(read(file), pattern, `${file} still writes ${key}`);
@@ -280,7 +285,8 @@ test('cookie policy inventory: every cookie and storage key the code writes is l
   const category = (n) => names.find((x) => x.name.split(/,\s*/).some((p) => p.startsWith(n))).category;
   assert.equal(category('fo_ref'), 'functional');
   assert.equal(category('fo-playback'), 'functional');
-  assert.equal(category('fo-ad-int-lesson'), 'advertising');
+  // Lesson pages no longer show ads (public pages only), so the per-lesson interstitial key is gone.
+  assert.equal(listed('fo-ad-int-lesson'), false);
   assert.equal(category('__Host-fo_session'), 'necessary');
 
   // No other cookie is written anywhere: every cookie name the code sets is one of the above.

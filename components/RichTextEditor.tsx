@@ -5,11 +5,13 @@ import dynamic from 'next/dynamic';
 import { apiFetch } from '@/lib/api-fetch';
 import { imageProblem } from '@/components/builder/upload';
 import { prepareImage } from '@/components/builder/image-prepare';
-import 'react-quill/dist/quill.snow.css';
+import { normalizeEditorHtml } from '@/lib/editor-html';
+import 'react-quill-new/dist/quill.snow.css';
 
 const ReactQuill = dynamic(
   async () => {
-    const { default: RQ } = await import('react-quill');
+    // react-quill-new (Quill 2): maintained fork; react-quill is stuck on Quill 1.3.7 (GHSA-4943-9vgg-gr5r).
+    const { default: RQ } = await import('react-quill-new');
     return RQ;
   },
   {
@@ -47,7 +49,7 @@ export default function RichTextEditor({
   onBlur,
   placeholder,
 }: RichTextEditorProps) {
-  // Keep in sync when parent loads content asynchronously (react-quill can miss prop updates)
+  // Keep in sync when parent loads content asynchronously (the editor can miss prop updates)
   const [innerValue, setInnerValue] = React.useState(value ?? '');
   React.useEffect(() => {
     setInnerValue(value ?? '');
@@ -121,7 +123,6 @@ export default function RichTextEditor({
       'underline',
       'strike',
       'list',
-      'bullet',
       'indent',
       'link',
       'image',
@@ -137,7 +138,9 @@ export default function RichTextEditor({
       <ReactQuill
         theme="snow"
         value={innerValue}
-        onChange={(html) => {
+        onChange={(raw) => {
+          // Quill 2's semantic HTML writes every space as &nbsp;, which stops saved text wrapping.
+          const html = normalizeEditorHtml(raw);
           setInnerValue(html);
           onChange(html);
         }}

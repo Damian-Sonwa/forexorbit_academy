@@ -12,6 +12,11 @@ import { updateLearningLevelIfEligible } from '@/lib/learning-level';
 import { communityMember, decideCommunityRoomJoin } from '@/lib/account-access';
 
 async function getRooms(req: AuthRequest, res: NextApiResponse) {
+  // Read-only route: other methods are refused (penetration test 2026-12-18, F-06).
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
   try {
     // Add error handling for database connection
     let db;

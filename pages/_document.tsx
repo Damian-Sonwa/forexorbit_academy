@@ -4,6 +4,7 @@
  */
 
 import { Html, Head, Main, NextScript } from 'next/document';
+import { THEME_SCRIPT } from '@/lib/theme-script';
 
 export default function Document() {
   return (
@@ -31,10 +32,11 @@ export default function Document() {
         <link rel="preload" href="/fonts/poppins-600-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <meta name="theme-color" content="#F6F1E8" />
-        {/* Light is the default; dark only when the visitor chose it (saved by the theme toggle). Runs before paint. */}
+        {/* Light is the default; dark only when the visitor chose it (saved by the theme toggle). Runs before paint.
+            The enforced CSP allows this script by its hash (lib/csp.js); keep it the only inline script. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var dark=localStorage.getItem('theme')==='dark';var root=document.documentElement;root.classList.toggle('dark',dark);var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',dark?'#141517':'#F6F1E8');}catch(e){}})();`,
+            __html: THEME_SCRIPT,
           }}
         />
         <meta name="application-name" content="ForexOrbit Academy" />

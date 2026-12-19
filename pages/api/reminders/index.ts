@@ -11,6 +11,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { withAuth, AuthRequest } from '@/lib/auth-middleware';
 import { getDb } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
+import { checkReminder, isObjectIdString } from '@/lib/personal-items';
 import { createNotification } from '@/lib/notifications';
 
 export interface Reminder {
@@ -79,28 +80,16 @@ async function createReminder(req: AuthRequest, res: NextApiResponse) {
     const db = await getDb();
     const reminders = db.collection('reminders');
 
-    const {
-      type,
-      title,
-      description,
-      scheduledAt,
-      relatedId,
-      metadata,
-    } = req.body;
-
-    if (!type || !title || !scheduledAt) {
-      return res.status(400).json({ error: 'Missing required fields: type, title, scheduledAt' });
-    }
-
-    const scheduledDate = new Date(scheduledAt);
-    if (isNaN(scheduledDate.getTime())) {
-      return res.status(400).json({ error: 'Invalid scheduledAt date' });
-    }
+    // Types, allowed values and sizes checked (lib/personal-items.js, penetration test F-07).
+    const checked = checkReminder(req.body);
+    if (!checked.ok) return res.status(checked.status).json({ error: checked.error, field: checked.field });
+    const { type, title, description, scheduledAt, relatedId, metadata } = checked.value as Partial<Reminder>;
+    const scheduledDate = scheduledAt as Date;
 
     const reminder: Omit<Reminder, '_id'> = {
       userId: req.user!.userId,
-      type,
-      title,
+      type: type as Reminder['type'],
+      title: title as string,
       description: description || undefined,
       scheduledAt: scheduledDate,
       relatedId: relatedId || undefined,
@@ -147,11 +136,13 @@ async function createReminder(req: AuthRequest, res: NextApiResponse) {
 async function updateReminder(req: AuthRequest, res: NextApiResponse) {
   try {
     const { reminderId } = req.query;
-    const updates = req.body;
 
-    if (!reminderId || typeof reminderId !== 'string') {
+    if (!isObjectIdString(reminderId)) {
       return res.status(400).json({ error: 'Reminder ID is required' });
     }
+    const checked = checkReminder(req.body, { partial: true });
+    if (!checked.ok) return res.status(checked.status).json({ error: checked.error, field: checked.field });
+    const updates = checked.value as Record<string, any>;
 
     const db = await getDb();
     const reminders = db.collection('reminders');
@@ -170,13 +161,7 @@ async function updateReminder(req: AuthRequest, res: NextApiResponse) {
     const updateData: any = {};
     if (updates.title !== undefined) updateData.title = updates.title;
     if (updates.description !== undefined) updateData.description = updates.description;
-    if (updates.scheduledAt !== undefined) {
-      const scheduledDate = new Date(updates.scheduledAt);
-      if (isNaN(scheduledDate.getTime())) {
-        return res.status(400).json({ error: 'Invalid scheduledAt date' });
-      }
-      updateData.scheduledAt = scheduledDate;
-    }
+    if (updates.scheduledAt) updateData.scheduledAt = updates.scheduledAt;
     if (updates.completed !== undefined) updateData.completed = updates.completed;
     if (updates.metadata !== undefined) updateData.metadata = updates.metadata;
 
@@ -196,7 +181,7 @@ async function deleteReminder(req: AuthRequest, res: NextApiResponse) {
   try {
     const { reminderId } = req.query;
 
-    if (!reminderId || typeof reminderId !== 'string') {
+    if (!isObjectIdString(reminderId)) {
       return res.status(400).json({ error: 'Reminder ID is required' });
     }
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { getClientAdsConfig } from '@/lib/ads-config';
 import {
   getPropellerPlacementConfig,
   type PropellerPlacement,
@@ -42,6 +43,8 @@ export function PropellerAdSlot({ placement, className = '', minHeightClass = 'm
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    // Same gate as every ad: public pages only, configured provider, advertising consent.
+    if (!getClientAdsConfig().enabled) return;
     const c = getPropellerPlacementConfig(placement);
     if (!c) return;
 

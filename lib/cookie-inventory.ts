@@ -68,7 +68,6 @@ export const FIRST_PARTY: StorageItem[] = [
   { name: 'fo-builder-lesson:<lesson>', provider: 'ForexOrbit Academy', type: 'Local storage', category: 'necessary', purpose: 'Instructors only: a backup of a lesson being edited, so unsaved work is not lost.', duration: 'Until the lesson is saved' },
   { name: 'fo_ref', provider: 'ForexOrbit Academy', type: 'Cookie', category: 'functional', purpose: 'The invite code from a friend’s invite link, so the invite is credited if you sign up on a later visit.', duration: '30 days, or until you sign up' },
   { name: 'fo-playback:v1:<account>:<lesson>', provider: 'ForexOrbit Academy', type: 'Local storage', category: 'functional', purpose: 'Where you stopped in a lesson video, so it can resume there.', duration: 'Until the video ends; ignored after 90 days' },
-  { name: 'fo-ad-int-lesson-<lesson>', provider: 'ForexOrbit Academy', type: 'Session storage', category: 'advertising', purpose: 'Only if ads are switched on: shows a full-screen ad at most once per lesson per visit.', duration: 'Until you close the tab' },
 ];
 
 /** Third parties that can set their own cookies or storage, and when. */

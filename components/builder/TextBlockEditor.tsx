@@ -9,7 +9,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import 'react-quill/dist/quill.snow.css';
+import 'react-quill-new/dist/quill.snow.css';
 import EmojiPicker from '@/components/builder/EmojiPicker';
 import { TEXT_ALIGNS, TEXT_COLORS, TEXT_HIGHLIGHTS, TEXT_SIZES, type DeltaOp } from '@/lib/course-content';
 
@@ -37,8 +37,9 @@ const ICONS: Record<string, string> = {
 
 const ReactQuill = dynamic(
   async () => {
-    const { default: RQ } = await import('react-quill');
-    const icons = (RQ as unknown as { Quill: { import: (name: string) => unknown } }).Quill.import('ui/icons') as Record<string, string>;
+    // react-quill-new (Quill 2): maintained fork; react-quill is stuck on Quill 1.3.7 (GHSA-4943-9vgg-gr5r).
+    const { default: RQ, Quill } = await import('react-quill-new');
+    const icons = (Quill as unknown as { import: (name: string) => unknown }).import('ui/icons') as Record<string, string>;
     Object.assign(icons, ICONS);
     function Forwarded({ forwardedRef, ...props }: Record<string, unknown> & { forwardedRef: React.Ref<QuillHandle> }) {
       const Component = RQ as unknown as React.ComponentType<Record<string, unknown>>;
@@ -49,7 +50,7 @@ const ReactQuill = dynamic(
   { ssr: false, loading: () => <div className="min-h-[9rem] animate-pulse rounded-xl border border-line bg-surface-2" /> }
 ) as unknown as React.ComponentType<Record<string, unknown> & { forwardedRef: React.Ref<QuillHandle> }>;
 
-export const TEXT_FORMATS = ['header', 'size', 'bold', 'italic', 'underline', 'strike', 'script', 'code', 'color', 'background', 'align', 'list', 'bullet', 'indent', 'blockquote', 'link'];
+export const TEXT_FORMATS = ['header', 'size', 'bold', 'italic', 'underline', 'strike', 'script', 'code', 'color', 'background', 'align', 'list', 'indent', 'blockquote', 'link'];
 
 /** Toolbar control -> what it does, for tooltips and screen readers. */
 const LABELS: Array<[string, string]> = [
@@ -189,7 +190,7 @@ export default function TextBlockEditor({ ops, importHtml, onChange, placeholder
         },
       },
     },
-    clipboard: { matchVisual: false, matchers: [[1, cleanPasted]] },
+    clipboard: { matchers: [[1, cleanPasted]] },
   }), []);
 
   // Pasted or dropped images (screenshots, files from the desktop) become image blocks, and every

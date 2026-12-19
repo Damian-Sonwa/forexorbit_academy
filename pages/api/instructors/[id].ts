@@ -16,7 +16,7 @@ async function getInstructor(req: AuthRequest, res: NextApiResponse) {
   try {
     const { id } = req.query;
 
-    if (!id || typeof id !== 'string') {
+    if (typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)) {
       return res.status(400).json({ error: 'Invalid instructor ID' });
     }
 
@@ -42,7 +42,7 @@ async function updateInstructor(req: AuthRequest, res: NextApiResponse) {
     const { id } = req.query;
     const { name, title, description, imageUrl } = req.body;
 
-    if (!id || typeof id !== 'string') {
+    if (typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)) {
       return res.status(400).json({ error: 'Invalid instructor ID' });
     }
 
@@ -80,7 +80,7 @@ async function deleteInstructor(req: AuthRequest, res: NextApiResponse) {
   try {
     const { id } = req.query;
 
-    if (!id || typeof id !== 'string') {
+    if (typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id)) {
       return res.status(400).json({ error: 'Invalid instructor ID' });
     }
 

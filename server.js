@@ -35,6 +35,7 @@ const {
   decideCommunityPresence,
   presenceOfflineTargets,
   canJoinConsultation,
+  publicMemberName,
 } = require('./lib/account-access');
 const { recordLessonCompletion } = require('./lib/course-progress');
 
@@ -600,7 +601,7 @@ app.prepare().then(async () => {
         const db = await getDb();
         const identity = await db.collection('users').findOne(
           { _id: new ObjectId(user.userId) },
-          { projection: { email: 1, role: 1, status: 1, learningLevel: 1, studentDetails: 1 } }
+          { projection: { email: 1, role: 1, status: 1, name: 1, learningLevel: 1, studentDetails: 1 } }
         );
         const access = decideAccountAccess({ userId: user.userId, record: identity });
         if (!access.ok) {
@@ -634,7 +635,8 @@ app.prepare().then(async () => {
         socket.emit('room_joined', { roomId: decision.roomId, roomName: decision.roomName });
         socket.to(`room:${decision.roomId}`).emit('userJoined', {
           userId: access.user.userId,
-          userName: access.user.email,
+          // First name only: other members never receive this member's email address.
+          userName: publicMemberName(identity),
           roomId: decision.roomId,
         });
       } catch (error) {
@@ -651,7 +653,7 @@ app.prepare().then(async () => {
         const db = await getDb();
         const identity = await db.collection('users').findOne(
           { _id: new ObjectId(user.userId) },
-          { projection: { email: 1, role: 1, status: 1, learningLevel: 1, studentDetails: 1 } }
+          { projection: { email: 1, role: 1, status: 1, name: 1, learningLevel: 1, studentDetails: 1 } }
         );
         const access = decideAccountAccess({ userId: user.userId, record: identity });
         let room = null;
@@ -669,6 +671,7 @@ app.prepare().then(async () => {
             userId: access.user.userId,
             role: access.user.role,
             email: access.user.email,
+            name: identity && identity.name,
             learningLevel: identity && identity.learningLevel,
             tradingLevel: identity && identity.studentDetails && identity.studentDetails.tradingLevel,
           } : null,
@@ -691,12 +694,12 @@ app.prepare().then(async () => {
         const db = await getDb();
         const record = await db.collection('users').findOne(
           { _id: new ObjectId(user.userId) },
-          { projection: { email: 1, role: 1, status: 1 } }
+          { projection: { email: 1, role: 1, status: 1, name: 1 } }
         );
         const access = decideAccountAccess({ userId: user.userId, record });
         const session = await db.collection('consultationSessions').findOne({ _id: new ObjectId(sessionId) });
         return decideConsultationTyping({
-          member: access.ok ? access.user : null,
+          member: access.ok ? { ...access.user, name: record && record.name } : null,
           session,
         });
       } catch {
@@ -804,7 +807,7 @@ app.prepare().then(async () => {
       socket.to(decision.channel).emit('typing', {
         roomId: decision.roomId,
         userId: decision.user.userId,
-        userName: decision.user.email,
+        userName: decision.user.name,
       });
     });
 
@@ -860,7 +863,7 @@ app.prepare().then(async () => {
       socket.to(decision.channel).emit('consultationTyping', {
         sessionId: decision.sessionId,
         userId: decision.user.userId,
-        userName: decision.user.email,
+        userName: decision.user.name,
       });
     });
 

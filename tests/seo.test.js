@@ -925,7 +925,8 @@ test('theme: light by default; dark only when the visitor saved it; same rule be
   assert.doesNotMatch(doc, /<Html lang="en" className="dark">/);
   assert.match(doc, /<meta name="theme-color" content="#F6F1E8" \/>/);
   // The pre-paint script, run as a browser would.
-  const script = doc.match(/__html: `([^`]+)`/)[1];
+  assert.match(doc, /__html: THEME_SCRIPT/);
+  const { THEME_SCRIPT: script } = require('../lib/theme-script.js');
   const run = (saved) => {
     const classes = new Set();
     const meta = { value: '#F6F1E8', setAttribute(_, v) { this.value = v; } };

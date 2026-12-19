@@ -89,15 +89,13 @@ test('attachment reads: participants and room members only; signed, uncached red
   assert.equal(signed.length, 2);
 }));
 
-test('headers: no X-Powered-By; full CSP in report-only; private areas noindex; robots and sitemap rewrites', async () => {
+test('headers: no X-Powered-By; full CSP enforced (F-08, was report-only); private areas noindex; robots and sitemap rewrites', async () => {
   const config = require('../next.config.js');
   assert.equal(config.poweredByHeader, false);
   const rules = await config.headers();
-  const all = rules.find((r) => r.source === '/:path*').headers;
+  const all = rules.filter((r) => r.source === '/:path*').flatMap((r) => r.headers);
   const enforced = all.find((h) => h.key === 'Content-Security-Policy').value;
-  assert.match(enforced, /frame-ancestors 'none'/);
-  const report = all.find((h) => h.key === 'Content-Security-Policy-Report-Only').value;
-  for (const d of ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'", 'report-uri /api/csp-report', 'https://js.paystack.co', 'wss://*.agora.io']) assert.ok(report.includes(d), d);
+  for (const d of ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'", 'report-uri /api/csp-report', 'https://js.paystack.co', 'wss://*.agora.io']) assert.ok(enforced.includes(d), d);
   for (const source of ['/admin/:path*', '/api/:path*', '/dashboard', '/settings/:path*', '/instructor/:path*']) {
     assert.ok(rules.some((r) => r.source === source && r.headers.some((h) => h.key === 'X-Robots-Tag' && /noindex/.test(h.value))), source);
   }

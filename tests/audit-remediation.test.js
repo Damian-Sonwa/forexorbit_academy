@@ -97,7 +97,9 @@ test('the theme follows the saved choice and other tabs', () => {
   const hook = read('hooks/useTheme.tsx');
   assert.match(hook, /window\.addEventListener\('storage', onStorage\)/);
   // Light by default (December 2026); a saved dark choice applies before paint.
-  assert.match(read('pages/_document.tsx'), /localStorage\.getItem\('theme'\)==='dark'/);
+  // The pre-paint script lives in lib/theme-script.js (hashed into the CSP, lib/csp.js).
+  assert.match(read('pages/_document.tsx'), /__html: THEME_SCRIPT/);
+  assert.match(read('lib/theme-script.js'), /localStorage\.getItem\('theme'\)==='dark'/);
 });
 
 test('charts take their colours from the theme', () => {

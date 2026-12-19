@@ -39,8 +39,6 @@ import { moduleHeadings } from '@/components/student/LessonOutline';
 import { lessonHref, markCompleted, resolveLessonNavigation } from '@/lib/lesson-navigation';
 import { playbackKey } from '@/lib/playback-position';
 import { LessonSkeleton } from '@/components/loading';
-import { ContentAdBanner } from '@/components/ads/ContentAdBanner';
-import { ContentAdInterstitial } from '@/components/ads/ContentAdInterstitial';
 import { PaystackCourseUnlock } from '@/components/monetization/PaystackCourseUnlock';
 import type { LessonAccessDeniedPayload, LessonMonetization } from '@/hooks/useLesson';
 import { COURSE_PRICE_LABEL } from '@/lib/course-price';
@@ -281,7 +279,6 @@ export default function LessonPage() {
   }
 
   /** Free tier + demo: ads only when full lesson payload is loaded and backend marks showAds. */
-  const freeContentAds = Boolean(displayLesson && monetization?.unlocked && monetization?.showAds === true);
 
   const displayTitleHtml = displayLesson
     ? displayLesson.title
@@ -300,16 +297,7 @@ export default function LessonPage() {
         <SaveOfflineButton userId={user.id} lesson={displayLesson as never} courseId={courseId} courseTitle={courseTitle} />
       )}
 
-      <ContentAdInterstitial
-        storageKey={`fo-ad-int-lesson-${String(lessonId)}`}
-        enabled={freeContentAds}
-      />
-
-      {freeContentAds && (
-        <div className="mb-4">
-          <ContentAdBanner propellerPlacement="freeLessonTop" />
-        </div>
-      )}
+      {/* No ads on lesson pages: ads run on public pages only (lib/ads-config.ts isPublicAdPath). */}
 
       {payBlocked && monetization && lessonId && courseId && (
         <div className="panel-hero mb-8 p-6" data-testid="lesson-locked">
@@ -333,12 +321,6 @@ export default function LessonPage() {
         <div className="notice notice-brand mb-6 flex flex-wrap items-center justify-between gap-3 text-sm" data-testid="staff-lesson-note">
           <span>You are viewing this lesson as students see it.</span>
           <Link href={`/builder/${courseId}?lesson=${lessonId}`} className="btn btn-secondary btn-sm">Edit in course builder</Link>
-        </div>
-      )}
-
-      {!payBlocked && freeContentAds && (
-        <div className="mb-4">
-          <ContentAdBanner format="horizontal" propellerPlacement="freeLessonInline" />
         </div>
       )}
 

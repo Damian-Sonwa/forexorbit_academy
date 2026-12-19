@@ -1,9 +1,25 @@
-/** Internal paths only. Rejects absolute URLs, protocol-relative URLs, and auth pages. */
+/** Any ASCII control character: browsers drop tab/CR/LF from URLs ("/\t/x" -> "//x"). */
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+const PROBE_ORIGIN = 'https://next-path.invalid';
+
+/**
+ * Internal paths only. Rejects absolute URLs, protocol-relative URLs, backslashes, control
+ * characters (which browsers strip, turning "/<TAB>/evil.example" into a protocol-relative URL),
+ * anything that does not resolve on our own origin, and auth pages.
+ */
 export function safeNextPath(value: unknown): string | null {
   const raw = Array.isArray(value) ? value[0] : value;
   if (typeof raw !== 'string') return null;
   const path = raw.trim();
+  if (!path || path.length > 2048 || CONTROL_CHARS.test(path)) return null;
   if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return null;
+  let resolved: URL;
+  try {
+    resolved = new URL(path, PROBE_ORIGIN);
+  } catch {
+    return null;
+  }
+  if (resolved.origin !== PROBE_ORIGIN) return null;
   if (/^\/(login|signup)(\/|\?|$)/.test(path)) return null;
   return path;
 }
