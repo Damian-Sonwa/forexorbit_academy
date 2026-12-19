@@ -55,7 +55,7 @@
     "dotenv": "^16.6.1",
     "formidable": "^3.5.4",
     "jsonwebtoken": "^9.0.2",
-    "libphonenumber-js": "^1.12.40",
+    "libphonenumber-js": "^1.13.18",
     "lucide-react": "^1.61.0",
     "mongodb": "^7.9.1",
     "next": "15.5.29",
